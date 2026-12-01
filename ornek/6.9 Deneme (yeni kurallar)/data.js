@@ -153,10 +153,14 @@ const HW = [
 ];
 
 /* ---- DENEME (yeni kurallar 01.12.2026): 💡 benzetmeler + 📌 çıkmış soru ikizi ---- */
-LV[0].an="Sera gazlarını kapıdaki bir görevli gibi düşünün. Güneş ışığı (kısa dalga) kapıdan rahatça girer. Yer ısınır ve enerjiyi <b>kızılötesi</b> (uzun dalga) olarak geri yollar. Görevli bu kez onu durdurur ve bir kısmını içeri geri gönderir.";
-LV[1].an="Bir küvet düşünün: musluk Güneş'ten gelen enerji, gider uzaya giden kızılötesi. Sera gazı arttıkça gider daralır, su seviyesi (sıcaklık) yükselir. Ama sonsuza dek değil: giriş ve çıkış yeniden eşitlenince <b>yeni, daha yüksek bir dengede</b> durur.";
-LV[2].an="Aynı küvet: egzoz, baca ve orman kesimi giderin önüne yeni tıkaç koyar. Ağaç dikmek, toplu taşıma ve temiz enerji ise tıkaçları azaltır.";
-LV[3].an="Ateşi çıkan bir insanı düşünün: vücut ısısı yalnızca 2 °C artınca bütün vücut etkilenir. Dünya'da da birkaç derecelik artış buzullardan yağışlara kadar her şeyi değiştirir.";
+LV[0].an={q:"Kışın dışarıda montunuzu çıkarırsanız vücudunuzun ısısına ne olur?", o:["Isı hızla kaçar, üşürsünüz.","Hiçbir şey olmaz.","Daha çok ısınırsınız."], a:0,
+ link:"Sera gazları Dünya'nın <b>montu</b> gibidir. Mont olmazsa ısı hızla uzaya kaçar ve Dünya çok soğuk olur."};
+LV[1].an={q:"Üst üste 1, sonra 2, sonra 3 mont giyerseniz ne olur?", o:["Hiç fark etmez.","Her mont sizi biraz daha ısıtır.","Gittikçe üşürsünüz."], a:1,
+ link:"Sera gazı arttıkça Dünya'nın montu <b>kalınlaşır</b>: daha az ısı kaçar, ortalama sıcaklık artar."};
+LV[2].an={q:"Evinizdeki hava temizleyici cihaz bozulursa odadaki toz ne olur?", o:["Azalır.","Değişmez.","Artar."], a:2,
+ link:"Ağaçlar Dünya'nın <b>hava temizleyicisi</b> gibidir: CO₂'yi emer. Ormanlar kesilince CO₂ artar."};
+LV[3].an={q:"Sıcak bir günde dondurmanızı güneşte bırakırsanız ne olur?", o:["Hiç değişmez.","Erir, tabağa su akar.","Büyür."], a:1,
+ link:"Buzullar Dünya'nın <b>dondurması</b> gibidir: Dünya ısınınca erir, suları denize akar ve deniz seviyesi yükselir."};
 const PYQ={q:"Sera etkisi ile ilgili;<br>I. Güneş'ten gelen görünür ışığın büyük kısmı atmosferden geçerek yeryüzüne ulaşır.<br>II. Sera gazları, yeryüzünün yaydığı kızılötesi ışımanın bir kısmını soğurup her yöne yeniden yayar.<br>III. Atmosferdeki sera gazı miktarı bir kez artarsa Dünya'nın ortalama sıcaklığı hiç durmadan artar.<br>yargılarından hangileri doğrudur?",
  o:ROM('I','II','I,II','I,III','I,II,III'), a:2,
  ex:"I ve II doğru. III yanlış: sıcaklık, giren ve çıkan enerji eşitlenince yeni, daha yüksek bir dengede durur.",

@@ -144,12 +144,14 @@ function build(k,fresh){ const el=G('ex'+k); if(!el) return; const l=LV[k], c=co
   if(NOSIM) el.innerHTML = `${expTop(k)}<div class="body"><div id="s3"></div></div>`; else
   el.innerHTML = `${expTop(k)}
   <div class="steps" id="stp">${T.steps.slice(0,l.hq?5:4).map((t,i)=>`<span data-s="${i}">${t}</span>`).join('')}</div>
-  <div class="body stg-p" style="padding-bottom:4px"><span class="tag">${T.predTag}</span><div class="qrow"><span class="qn" style="background:${c}">?</span><div>${l.q}</div></div>
+  ${anaQ(l)}${l.an?`<div class="mi" id="anmsg" style="padding:0 16px;font-size:13.5px">${T.anaLock}</div>`:''}
+  <div class="body stg-p${l.an?' anlock':''}" style="padding-bottom:4px"><span class="tag">${T.predTag}</span><div class="qrow"><span class="qn" style="background:${c}">?</span><div>${l.q}</div></div>
   ${btns(l.o,'o1')}<div class="fb" id="fb1" aria-live="polite"></div></div>
-  <div id="labw"><div class="simroot" style="display:contents"></div><div class="task" id="task">🔬 ${l.task}${T.tip}</div></div>
+  <div id="labw"${l.an?' class="anlock"':''}><div class="simroot" style="display:contents"></div><div class="task" id="task">🔬 ${l.task}${T.tip}</div></div>
   <div class="body"><div id="s2"></div><div id="s3"></div></div>`;
   if(NOSIM){ XS[k].unlocked=true; showPQ(k,false); } else { startSim(k,{}); stepDone(k,-1); }
   cqa(k,'#o1 button').forEach(b=>b.onclick=()=>predict(k,+b.dataset.k));
+  cqa(k,'#oa button').forEach(b=>b.onclick=()=>anaAns(k,+b.dataset.k));
   drawMap(); }
 /* deneyin kendi kutusu: sim.init(root, st, done) */
 function startSim(k,st){ const root=cq(k,'.simroot'); if(!root) return; root.innerHTML=SIM[k].html(); SIM[k].init(root,st,()=>unlock(k)); }
@@ -195,8 +197,13 @@ function qBox(kind,P){ const H=kind==='h', id=H?'hqo':'pq', fb=H?'fbh':'fbq', x=
     <div class="qrow tyt" style="margin-top:2px"><div>${fmtQ(P.q)}</div></div>
     ${optsHTML(P.o,P.cols,id)}
     <div class="fb" id="${fb}" aria-live="polite"></div><div id="${x}"></div></div>`; }
-/* 💡 benzetme (LV[k].an): "Buna göre"den sonra, sorulardan önce */
-const anaBox=l=>l.an?`<div class="ana"><b>${T.anaTag}</b> ${l.an}</div>`:'';
+/* 💡 benzetme (LV[k].an = {q, o, a, link}): Keşif'te deneyin İLK adımı — günlük hayattan kolay bir soru; cevaplanınca bağlantı cümlesi görünür, tahmin + deney açılır. Puan/yanlış kodu yok (ısınma sorusu). Sınıf çalışmasında yalnızca bağlantı cümlesi hatırlatılır */
+const anaBox=l=>l.an&&NOSIM?`<div class="ana"><b>${T.anaTag}</b> ${l.an.link}</div>`:'';
+const anaQ=l=>l.an?`<div class="body ana-q"><span class="tag" style="color:#854d0e;background:#fde68a">${T.anaQTag}</span><div class="qrow"><span class="qn" style="background:#ca8a04">💡</span><div>${l.an.q}</div></div>${btns(l.an.o,'oa')}<div id="anl"></div></div>`:'';
+function anaAns(k,ch){ const a=LV[k].an, ok=ch===a.a; markOpts(cqa(k,'#oa button'),a.a,ch);
+  cid(k,'anl').innerHTML=`<div class="ana" style="margin-top:8px">${ok?T.anaOk:T.anaNo+'ABC'[a.a]+'. '}<br><b>${T.anaTag}</b> ${a.link}</div>`;
+  XS[k].el.querySelectorAll('.anlock').forEach(e=>e.classList.remove('anlock')); const lk=cid(k,'anmsg'); if(lk) lk.remove();
+  setTimeout(()=>{ const p=cq(k,'.stg-p'); if(p) p.scrollIntoView({behavior:'smooth',block:'start'}); },900); }
 /* Keşif: kolay + zor soru birlikte görünür; üstte TEK ⏱ süre */
 const tmrBox=()=>`<div class="tmr tshared"><button class="act tgo" id="tgo">${T.tStart(PQ_SEC)}</button><div class="tbar"><div id="tfill"></div></div><span class="tnum" id="tnum">${T.tFmt(PQ_SEC)}</span></div><div class="fb" id="tmsg" aria-live="polite" style="color:#0891b2">${T.tPress}</div>`;
 function showPQ(k,scroll){ const l=LV[k], s3=cid(k,'s3'); XS[k].aq=XS[k].ah=false;
