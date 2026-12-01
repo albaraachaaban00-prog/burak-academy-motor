@@ -16,7 +16,7 @@ Bu dosya bütün projelerin **tek kural kaynağıdır**. `burak-academy-simulati
 - Önce `motor/KURALLAR.md` (bu dosya), sonra `motor/README.md` okunur (kısayollar ve şablonlar). Motor elle yeniden yazılmaz; proje dokümanlarındaki eski motor kopyaları arşivdir.
 - Konu klasörü: `motor/konular/<no> <ad>/` (başka proje: `motor/konular/<proje>/<no> <ad>/`, ör. `SAT/…`) → yalnızca `data.js` + `sim.js` yazılır → `python3 motor/build.py "<klasör>"` (veri kontrolü yapar).
 - Bitince konu dosyaları GitHub'a push edilir. HTML'ler depoya ve projeye konmaz; öğretmene gönderilir.
-- Örnekler: `ornek/0.0 Sablon Testi/` (kısa yazım), `konular/6.9 Sera Etkisi ve Küresel Isınma/` (tam konu).
+- Örnekler: `ornek/0.0 Sablon Testi/` (kısa yazım), `konular/6.9 Sera Etkisi ve Küresel Isınma/` (tam konu), `ornek/6.9 Deneme (yeni kurallar)/` (💡 benzetme sorusu `an`, ⏱ tek 1 dk süre, 📌 `PYQ` örneği — onaylandı 01.12.2026).
 - Motor değişikliği önce küçük bir örnek konuda denenir; onaydan sonra push edilir. Bütün projeler aynı motoru kullanır: bir iyileştirme hepsine gider.
 
 ## 3. Kısa yazım (her yeni konuda)

@@ -1,5 +1,7 @@
 # Burak Academy – oyun motoru
 
+**Kurallar: önce `KURALLAR.md` okunur.**
+
 Simülasyon oyunlarının motoru: `build.py`, `head.html`, `lang.js` (Türkçe + İngilizce), `helpers.js`, `report.js`, `flow.js`.
 
 ## Kullanım
@@ -19,3 +21,4 @@ python3 motor/build.py "<konu klasörü>"   # klasörde data.js + sim.js
 - **Sorular** (`qhelp.js`): `o:ROM('I','II','I,II','I,III','I,II,III')`, tablo şıkları `o:TBO(['Artırır','Azaltır'],'00','01',…)`, sıralama `o:SEQ('MKNL',…)`. Açıklamada "Cevap: X" gerekmez (motor ekler).
 - **Deneyler** (`tpl.js`): `simButtons` (sırayla düğmeler), `simSlider` (kaydırıcı + isteğe bağlı ölçüm tablosu/grafik), `simToggles` (grup grup açma düğmeleri), `simCases` (durum karşılaştırma). Konu yalnızca `draw(st)` çizimini (ve isterse `panel(st)`) yazar.
 - **Çizim** (`helpers.js`): `zz` dalgalı ok, `seg` aşamalı ok, `cl` aşama, `fx` ondalık, `emo` emoji, `lbl` okunur etiket, `arrow`, `pill`, `therm`, `flame`, `panelH`, `barsH`.
+- **Yeni alanlar (01.12.2026):** `LV[k].an={q,o,a,link}` deneyin ilk adımı olan günlük hayat benzetme sorusu · `const PYQ={q,o,a,ex,mis,src:{exam,year,no,url}}` konu başına 1 çıkmış soru ikizi · Keşif'te kolay+zor soru için tek 1 dk süre (`PQ_SEC=60`).
