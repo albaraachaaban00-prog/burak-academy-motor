@@ -30,6 +30,7 @@ function reportDOM(){ const s=student(), LT='ABCDE', box=document.createElement(
     h+=qBlock(`${T.exp} ${k+1}: ${l.title}`,stars[k]&&!NOSIM?'★'.repeat(stars[k]):'',col(l.part),l.pq,pqa[k],
       (TIMED&&pq[k]===false&&pqa[k]===undefined?`<div style="margin-top:6px;font-size:16px;color:#e5484d;font-weight:800">${T.timeUpPdf(PQ_SEC)}</div>`:'')+(NOSIM?'':`<div style="margin-top:6px;font-size:16px;color:#475569">${T.rPred}<b>${mk(r[0])}</b>${T.rSoQ}<b>${mk(r[1])}</b></div>`));
     if(l.hq) h+=qBlock(T.hardPdf(k+1),'',  '#be123c',l.hq,hqa[k],TIMED&&hq[k]===false&&hqa[k]===undefined?`<div style="margin-top:6px;font-size:16px;color:#e5484d;font-weight:800">${T.timeUpPdf(PQ_SEC)}</div>`:''); });
+  if(HASPYQ) h+=qBlock(T.pyqTag(PYQ.src||{}),'','#1d4ed8',PYQ,pyqA);
   if(PART!=='kesif'&&!HWK&&typeof SUMQ!=='undefined') h+=qBlock(T.sumqPdf,'','#e8590c',SUMQ,sqA);
   if(PART!=='kesif') EXQ.forEach((e,i)=>{ h+=qBlock(`${HWK?T.hwPdf:T.exPdf} ${i+1}`,e.lvl,e.c,e,eans[i]); });
   box.innerHTML=h; document.body.appendChild(box); return box; }
@@ -88,6 +89,7 @@ function reportText(){ const s=student(), p=buildPayload(), R=[];
   if(p.stars!=='-') R.push(T.tStars+': '+p.stars);
   if(!HWK) R.push(T.tEasy+': '+pq.filter(x=>x).length+'/'+LV.length);
   if(!HWK&&LV.some(l=>l.hq)) R.push(T.tHard+': '+hq.filter(x=>x).length+'/'+LV.filter(l=>l.hq).length);
+  if(HASPYQ) R.push(T.pyqShort+' ('+[(PYQ.src||{}).exam,(PYQ.src||{}).year].join(' ')+' · '+(PYQ.src||{}).no+'): '+(pyqOk===null?T.notDone:pyqOk?T.rRight:T.rWrong));
   if(PART!=='kesif'&&!HWK) R.push(T.tSumq+': '+(sqOk===null?T.notDone:sqOk?T.rRight:T.rWrong));
   if(PART!=='kesif') R.push('📝 '+(HWK?T.rHW:T.rExam)+': '+(escore===null?T.notDone:escore+'/'+EXQ.length));
   if(p.skipped) R.push('',T.tSkip+p.skipped);

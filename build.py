@@ -14,7 +14,7 @@ LEVELS=('EASY','MEDIUM','HARD') if EN else ('KOLAY','ORTA','ZOR')
 # ---------- veri kontrolü: cevap anahtarı / şık / boşluk hataları build'den önce yakalanır ----------
 def check():
     if not shutil.which('node'): print('! node yok: veri kontrolü atlandı'); return
-    js=rd(os.path.join(M,'qhelp.js'))+'\n'+_t+"\nconsole.log(JSON.stringify({LV,SUMM,SUMQ:typeof SUMQ!=='undefined'?SUMQ:null,EX,HW:typeof HW!=='undefined'?HW:null}))"
+    js=rd(os.path.join(M,'qhelp.js'))+'\n'+_t+"\nconsole.log(JSON.stringify({LV,SUMM,SUMQ:typeof SUMQ!=='undefined'?SUMQ:null,EX,HW:typeof HW!=='undefined'?HW:null,PYQ:typeof PYQ!=='undefined'?PYQ:null}))"
     r=subprocess.run(['node','-e',js],capture_output=True,text=True)
     if r.returncode: print(r.stderr); sys.exit('✗ data.js çalışmıyor')
     d=json.loads(r.stdout); err=[]; LT='ABCDE'
@@ -42,6 +42,15 @@ def check():
         for j,ln in enumerate(c['lines']):
             if not (0<=ln[2]<len(ln[1])): err.append(f'Özet {i+1}.{j+1}: cevap şık dışında')
     q('Özet sorusu',d['SUMQ'])
+    if d['PYQ']:
+        q('Çıkmış soru',d['PYQ']); s=d['PYQ'].get('src') or {}
+        for f in ('exam','year','no'):
+            if not s.get(f): err.append(f'Çıkmış soru: src.{f} yok (sınav, yıl ve soru no yazılmalı)')
+        print(f"  📌 çıkmış soru: {s.get('exam')} {s.get('year')} · soru {s.get('no')} · link: {'var' if s.get('url') else 'YOK'}")
+    for i,l in enumerate(d['LV']):
+        a=l.get('an')
+        if a and not (isinstance(a,dict) and a.get('q') and a.get('link') and 0<=a.get('a',-1)<len(a.get('o',[]))): err.append(f'Deney {i+1}: benzetme an={{q,o,a,link}} eksik/hatalı')
+    na=sum(1 for l in d['LV'] if l.get('an')); print(f'  💡 benzetme: {na}/{len(d["LV"])} deney')
     for nm,L in (('Sınav',d['EX']),('Ödev',d['HW'] or [])):
         for i,Q in enumerate(L): q(f'{nm} {i+1}',Q)
         if L:
@@ -72,7 +81,14 @@ css='''@media (max-width:520px) { .node { width:22px; height:22px; font-size:11p
 .tbar { flex:1; height:10px; background:#cffafe; border-radius:8px; overflow:hidden; }
 .tbar div { height:100%; width:100%; background:#0891b2; transition:width .1s linear; } .tbar div.low { background:#e5484d; }
 .tnum { font-weight:800; font-size:15px; min-width:48px; text-align:right; color:#0891b2; } .tnum.low { color:#e5484d; }
-.opts.twait { opacity:.45; }
+.opts.twait { opacity:.45; pointer-events:none; }
+.tmr.tshared { margin:10px 0 2px; padding:8px 10px; background:#ecfeff; border:2px solid #a5f3fc; border-radius:12px; }
+.ana { background:#fef9c3; border:2px solid #facc15; border-radius:12px; padding:10px 12px; margin:4px 0 10px; font-size:15.5px; line-height:1.55; color:#713f12; }
+.ana b { color:#854d0e; }
+.anlock { opacity:.35; pointer-events:none; filter:grayscale(.6); }
+.ana-q { background:#fefce8; border-bottom:2px dashed #fde68a; }
+.ana-q button.opt { border-left:6px solid #ca8a04; }
+.pyql { display:block; margin-top:10px; padding:10px 14px; border-radius:12px; background:#1d4ed8; color:#fff; font-weight:800; text-decoration:none; text-align:center; font-size:14.5px; }
 '''
 h=h.replace('</style></head>',css+'</style></head>')
 body=f'''<body><canvas id="conf"></canvas><div class="wrap">
