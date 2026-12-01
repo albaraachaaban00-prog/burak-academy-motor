@@ -1,0 +1,61 @@
+# Burak Academy – simülasyon oyunu kuralları (tek kaynak)
+
+Bu dosya bütün projelerin **tek kural kaynağıdır**. `burak-academy-simulation` skill'i yalnızca bu dosyayı okutur. Kural değişiklikleri Claude tarafından burada yapılır ve push edilir; öğretmenin bir şeyi kaydetmesi gerekmez.
+
+## 1. Kullanım tasarrufu (öğretmenin isteği – her zaman)
+- Her **ağır adımdan önce** dur: adım + ağırlık (hafif/orta/ağır) + daha ucuz yol → onay bekle. Hafif işler (soru cevaplama, küçük düzeltme) doğrudan yapılır.
+- **Her iyileştirme isteğinde:** önce en hafif tasarımı ara (tercihen motora bir kez eklenir, yeni konular hiçbir şey fazladan yazmaz). Yapmadan önce söyle: yeni oyun başına maliyet (yok/hafif/orta/ağır) + bir kerelik maliyet + daha hafif seçenekler ve dezavantajları. Konu başına maliyet ekliyorsa öğretmenin seçimini bekle.
+- Her konu **yeni sohbette**. Öğretmen değişiklikleri toplu gönderir; hepsi tek turda yapılır.
+- Kitap sayfaları: önce içindekilerden sayfa aralığı bulunur, yalnızca o sayfalar okunur.
+- Test: build + tam oynatma (headless, hata kontrolü); ekran görüntüsü en fazla 1.
+- Her yeni karar/kural kaydedilir ve öğretmene "📌 Eklendi: …" diye bildirilir: genel kural → **bu dosya (`KURALLAR.md`) Claude tarafından düzenlenip GitHub'a push edilir (otomatik; öğretmen hiçbir düğmeye basmaz, skill kartı önerilmez)**; yalnızca o projeye ait karar → o projenin hafızası/dokümanı. Güncellemeler yalnızca son oyuna uygulanır; eski oyunlar güncellenmez.
+- **Motor değişikliği:** önce ayrı bir deneme dalında (`deneme-…`) yapılır ve örnek oyunla gösterilir; öğretmen "beğendim" deyince Claude kendisi `main`'e birleştirip push eder (öğretmen GitHub'da bir şey yapmaz).
+
+## 2. Motor ve konu dosyaları (GitHub)
+- `add_repo` (owner: albaraachaaban00-prog, repo: burak-academy-motor, access: push) → `git clone --depth 1 https://github.com/albaraachaaban00-prog/burak-academy-motor motor`.
+- Önce `motor/KURALLAR.md` (bu dosya), sonra `motor/README.md` okunur (kısayollar ve şablonlar). Motor elle yeniden yazılmaz; proje dokümanlarındaki eski motor kopyaları arşivdir.
+- Konu klasörü: `motor/konular/<no> <ad>/` (başka proje: `motor/konular/<proje>/<no> <ad>/`, ör. `SAT/…`) → yalnızca `data.js` + `sim.js` yazılır → `python3 motor/build.py "<klasör>"` (veri kontrolü yapar).
+- Bitince konu dosyaları GitHub'a push edilir. HTML'ler depoya ve projeye konmaz; öğretmene gönderilir.
+- Örnekler: `ornek/0.0 Sablon Testi/` (kısa yazım), `konular/6.9 Sera Etkisi ve Küresel Isınma/` (tam konu).
+- Motor değişikliği önce küçük bir örnek konuda denenir; onaydan sonra push edilir. Bütün projeler aynı motoru kullanır: bir iyileştirme hepsine gider.
+
+## 3. Kısa yazım (her yeni konuda)
+- **Deneyler şablonla** (`tpl.js`): `simButtons` · `simSlider` (+ `meas` ölçüm tablosu/grafik) · `simToggles` · `simCases`. Konu yalnızca `draw(st)` çizimini (gerekirse `panel(st)`) yazar; şablona uymayan deney özel yazılır.
+- **Çizim kısayolları:** `lbl`, `emo`, `zz`, `seg`, `cl`, `fx`, `arrow`, `pill`, `therm`, `panelH`.
+- **Soru şıkları:** `ROM(...)` öncüllü, `TBO(...)` tablo, `SEQ(...)` sıralama. Açıklamada "Cevap: X" yazılmaz (motor ekler).
+
+## 4. 3 dosya
+- **Keşif** (Explore): deneyler. **Sınıf çalışması** (Classwork): deneylerin soruları (deneysiz) → 📋 Özet + özet sorusu → 📝 Sınav pratiği. **Ödev** (Homework): sınavla aynı stillerde yeni sorular.
+- Dil `data.js` → `TOPIC.curriculum`: `'YKS'` / `'MEB'` → Türkçe · `'Cambridge'` → İngilizce. Yeni bir müfredat (ör. SAT, CSCA) gerekiyorsa önce motorda dil/etiket desteği eklenir (lang.js, iki dilde), öğretmene maliyeti söylenerek.
+
+## 5. Planlama (yazmadan önce, öğretmen onayı)
+1. Kaynaktan fikir listesi + müfredat kontrolü (eksik fikir ayrıca söylenir).
+2. Her fikir → 1 deney (kaynak sırası) + hangi şablon. ~6 deneyi geçerse sayfalara böl (CH 2–3 eleman, sayfa başına 3–4 deney).
+3. Sınav pratiği planı: soru sayısı, kolay/orta/zor, her sorunun stili. Ödev aynı stiller.
+
+## 6. Deney (Keşif)
+- Her deney = tek fikir; özet/soruda geçen **her fikir önce bir deneyde görülür**. Animasyon yanlış fikir öğretmez; temsilî değerler "temsilîdir" diye yazılır.
+- Adımlar: 💡 Benzetme sorusu → 🤔 Tahmin (3 şık, biri kavram yanılgısı) → 🔬 Deney (numaralı görev: "1) … 2) …") → "Buna göre," / "So," (2 şık) → ✏️ kolay soru (`pq`) + 💎 zor soru (`hq`).
+- **💡 Benzetme = deneyin İLK adımı:** her deney, öğrencinin kesin bildiği **günlük hayattan kolay bir soruyla** başlar (3 şık). Cevaplayınca **bağlantı cümlesi** çıkar ("Sera gazları Dünya'nın montu gibidir…"); ancak ondan sonra tahmin ve deney açılır. Amaç: öğrenci tahmin sorusunu benzetmeyle çözebilsin. Örnek (6.9): montu çıkarmak = sera gazı yok; 1-2-3 mont = gaz artışı; bozuk hava temizleyici = orman kesimi; güneşte dondurma = buzullar. Benzetme fiziği doğru öğretmeli. Puan/yanlış kodu yok. Sınıf çalışmasında yalnızca bağlantı cümlesi hatırlatılır. Veri: `LV[k].an = {q, o, a, link}`; doğru şıkkın yeri karıştırılır. Planlamada her deneyin benzetmesi yazılır.
+- **⏱ Süre (yalnızca Keşif):** kolay + zor soru birlikte görünür; **tek ortak süre: 1 dakika**. İki soru da "⏱ 1 dk – Başlat"a basılana kadar **kilitli**. Süre bitince cevaplanmamış soru(lar) yanlış sayılır (`Exp n-Q⏰` / `Exp n-H⏰`). Motor: `PQ_SEC = 60`, `qTimerSetup(k)`. Sınıf çalışması, özet, sınav ve ödevde süre yok.
+- İlişki/formül konularında ölçüm tablosu + grafik (`simSlider` + `meas`, en az 3 ölçüm).
+- Kilit yok; "Deneyi tekrar oynat" var. Sade dil: kısa cümle, bir cümlede bir fikir. Türkçede **"siz"** hitabı.
+- SVG yazıları telefonda okunur olmalı (geniş çizimde ≥ 18–20 px; dar çizim + `panel` tercih edilir).
+
+## 7. Sorular
+- Resmî sınav görünümü. **Zorluk ≈ %50 kolay / %30 orta / %20 zor**, kolaydan zora, seviye yazılı. Sınav pratiği ve ödev: konunun bütün soru stillerini kapsayan **en az** soru (genelde 6).
+- **Açıklama (`ex`) kısa: 1–2 cümle.** Doğru şıkların yeri karıştırılır.
+- **`mis`: her soruda yalnızca 1 tane**, en sık yapılan hatanın şıkkına (≈ 6–8 kelime).
+- Ödeve önceki konudan 1 tekrar sorusu eklenebilir: `rev:'<no>'`.
+- **📌 Çıkmış soru – konu başına 1 tane:** Keşif'te son deneyden sonra 1 **çıkmış soru ikizi**: konunun en tipik gerçek çıkmış sorusuyla aynı fikir, stil ve zorluk; sayılar/bağlam/ifade değiştirilir (gerçek soru kopyalanmaz – telif ÖSYM/Cambridge'de, oyunlar herkese açık sitede). Üstünde **sınav, yıl ve soru numarası** ("📌 ÇIKMIŞ SORU TARZI · TYT 2023 · Soru 14" / "PAST-EXAM STYLE · 0625/22 May/June 2024 · Q7"); altında "📄 Asıl soruyu çözün" düğmesi (resmî kitapçık linki). Süresiz, doğru = 20 puan, yanlış kodu `PastQ`. Yıl/numara resmî kaynaktan doğrulanmadan yazılmaz; planlamada hangi soru kullanılacağı yazılır; uyan soru yoksa öğretmene söylenir. Veri: `const PYQ = {q, o, a, ex, mis, src:{exam, year, no, url}}`.
+- **Özet (kısa):** her fikir yer alır ama yakın fikirler aynı satırda birleştirilir; deney başına 2–4 satır, toplam ≈ 10–14 boşluk; 3–5 kart, her kartta küçük çizim. Sınavda ayrıca sorulan kritik bağlantı ayrı satır kalır. **Özet sorusu:** özetin bütün fikirleri, kolay, en az bir öncül kavram yanılgısı.
+
+## 8. Müfredata özel
+- **YKS (TYT/AYT):** kitap 3D Yayınları TYT Fizik; 5 şık A–E; soru kökü kalın; olumsuz ifade <u>altı çizili</u>; öncüllü sorular ÖSYM düzeni (I., II., III. ayrı satırlarda); 2–3 parçalı şıklar tablo (`cols`). Konu no kitaptaki; yoksa sıradaki numara önerilir.
+- **Cambridge (IGCSE 0625):** kitap Marshall Cavendish ("IGCSE Physics 1–5"); G09 = Bölüm 1–14, G10 = 15–22; 4 şık A–D; soru kökü kalın değil; olumsuz kelime "NOT"; müfredat kontrolü güncel 0625 (2026–2028) hedefleriyle (Core + Supplement); eski geçmiş-soru dosyası kullanılmaz. 16.1 ve 16.2 eski düzende kalır.
+- **MEB:** her şey YKS gibi + her TYT sorusundan önce 1 MEB ortak yazılı tarzı soru (kısa cevap / açık uçlu) – motor desteği henüz yok; ayrıntı Curriculums projesindeki "MEB Fizik Kuralları".
+- **Başka projeler (SAT, CSCA, …):** oyun düzeni ve kurallar aynı; yalnızca dil, kaynak, sınav soru stili ve şık sayısı o projenin sınavına göre. İlk oyunda bunlar öğretmenle netleştirilir ve buraya kısa bir madde olarak eklenir.
+
+## 9. Sonuç ve site
+- Sonuç ekranı: PDF raporu → WhatsApp, PDF indir, WhatsApp yazı raporu (motor hazır). Öğretmen WhatsApp: 905537978520.
+- Site: burakacademy.pages.dev (Cloudflare); klasörler `yks/`, `cambridge/`, `meb/` (yeni proje → yeni klasör); dosya adları küçük harf, tireli, Türkçe karaktersiz (ör. `yks/6-9-sera-etkisi-ve-kuresel-isinma-kesif.html`).
