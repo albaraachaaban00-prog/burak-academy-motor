@@ -14,7 +14,7 @@ LEVELS=('EASY','MEDIUM','HARD') if EN else ('KOLAY','ORTA','ZOR')
 # ---------- veri kontrolü: cevap anahtarı / şık / boşluk hataları build'den önce yakalanır ----------
 def check():
     if not shutil.which('node'): print('! node yok: veri kontrolü atlandı'); return
-    js=_t+"\nconsole.log(JSON.stringify({LV,SUMM,SUMQ:typeof SUMQ!=='undefined'?SUMQ:null,EX,HW:typeof HW!=='undefined'?HW:null}))"
+    js=rd(os.path.join(M,'qhelp.js'))+'\n'+_t+"\nconsole.log(JSON.stringify({LV,SUMM,SUMQ:typeof SUMQ!=='undefined'?SUMQ:null,EX,HW:typeof HW!=='undefined'?HW:null}))"
     r=subprocess.run(['node','-e',js],capture_output=True,text=True)
     if r.returncode: print(r.stderr); sys.exit('✗ data.js çalışmıyor')
     d=json.loads(r.stdout); err=[]; LT='ABCDE'
@@ -25,8 +25,7 @@ def check():
         if not Q.get('ex'): err.append(f'{name}: açıklama (ex) yok')
         elif need_letter:
             m=re.search(r'(?:Cevap|Answer):\s*([A-E])',Q['ex'])
-            if not m: err.append(f'{name}: açıklamada "Cevap: X" / "Answer: X" yok')
-            elif LT.index(m.group(1))!=Q['a']: err.append(f'{name}: açıklama "Cevap: {m.group(1)}" diyor ama a={LT[Q["a"]]}')
+            if m and LT.index(m.group(1))!=Q['a']: err.append(f'{name}: açıklama "Cevap: {m.group(1)}" diyor ama a={LT[Q["a"]]}')
         if Q.get('cols'):
             for j,o in enumerate(Q['o']):
                 if len(o.split(' · '))!=len(Q['cols']): err.append(f'{name}: şık {LT[j]} sütun sayısı {len(Q["cols"])} değil')
@@ -83,7 +82,7 @@ body=f'''<body><canvas id="conf"></canvas><div class="wrap">
 </div>
 <script>
 '''
-js=''.join(rd(p)+'\n' for p in [os.path.join(D,'data.js'),os.path.join(M,'lang.js'),os.path.join(M,'helpers.js'),os.path.join(D,'sim.js'),os.path.join(M,'report.js'),os.path.join(M,'flow.js')])
+js=''.join(rd(p)+'\n' for p in [os.path.join(M,'qhelp.js'),os.path.join(D,'data.js'),os.path.join(M,'lang.js'),os.path.join(M,'helpers.js'),os.path.join(M,'tpl.js'),os.path.join(D,'sim.js'),os.path.join(M,'report.js'),os.path.join(M,'flow.js')])
 for part,out,sub in FILES:
     hh=h.replace('@@TITLE@@',f'{NAME} · {sub}')
     bb=body.replace('@@SUB@@',sub)

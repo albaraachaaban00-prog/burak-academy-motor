@@ -1,4 +1,7 @@
 const app = G('app');
+/* açıklamada "Cevap: X" / "Answer: X" yoksa motor doğru harfi ekler */
+const addAns=Q=>{ if(Q&&Q.ex&&!/(Cevap|Answer):\s*[A-E]/.test(Q.ex)) Q.ex+=` <b>${LANG==='en'?'Answer':'Cevap'}: ${'ABCDE'[Q.a]}</b>`; };
+LV.forEach(l=>{ addAns(l.pq); addAns(l.hq); }); CH.forEach(c=>addAns(c.q)); if(typeof SUMQ!=='undefined') addAns(SUMQ); EX.forEach(addAns); if(typeof HW!=='undefined') HW.forEach(addAns);
 let pts = 0, combo = 0, stars = [], res = [], escore = null, sumDone = false, sumDoneC = CH.map(()=>false), pos = 0, pq = [], pqa = [], hq = [], hqa = [], eans = [], sqA, misL = [];
 /* dosya bölme: PART = 'kesif' (yalnız Keşif) · 'test' (Sınıf çalışması: alıştırmalar + Özet + Sınav pratiği) · 'odev' (Ödev) */
 const PART = (typeof PART_SET!=='undefined') ? PART_SET : 'kesif';

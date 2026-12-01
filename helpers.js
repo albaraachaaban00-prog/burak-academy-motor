@@ -44,3 +44,19 @@ function measDraw(el,st,cols,xmax,ymax,note=''){ if(!el) return; const r=st.rows
    <text x="${(W2+x0)/2}" y="${H2-8}" font-size="13" font-weight="700" text-anchor="middle" fill="#334155">${cols[0]}</text><text x="14" y="${y0/2+4}" font-size="13" font-weight="700" text-anchor="middle" fill="#334155" transform="rotate(-90 14 ${y0/2+4})">${cols[1]}</text>
    ${r.length>1?`<polyline fill="none" stroke="#2b8fd6" stroke-width="3" points="${r.map(([x,y])=>xs(x).toFixed(1)+','+ys(y).toFixed(1)).join(' ')}"/>`:''}
    ${r.map(([x,y])=>`<circle cx="${xs(x).toFixed(1)}" cy="${ys(y).toFixed(1)}" r="6" fill="#e8590c"/>`).join('')}</svg>`; }
+
+/* ---------- çizim kısayolları (sim.js) ---------- */
+/* cl(v,a,b): v'nin a→b arasındaki kısmı 0..1 (animasyonu aşamalara bölmek için) */
+const cl=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
+/* seg: (x1,y1)→(x2,y2) okunun f kadarı (0..1) */
+const seg=(x1,y1,x2,y2,f,c,w=4)=> f<=0?'':arrow(x1,y1,x1+(x2-x1)*f,y1+(y2-y1)*f,c,w);
+/* zz: dalgalı ok (ışıma, ısı) – her yönde; f kadarı çizilir */
+const zz=(x1,y1,x2,y2,f=1,c='#ef4444')=>{ if(f<=0) return ''; const L=Math.hypot(x2-x1,y2-y1), ux=(x2-x1)/L, uy=(y2-y1)/L, d=L*f, n=Math.max(2,Math.floor(d/4)); const p=[];
+  for(let i=0;i<=n;i++){ const s=i*d/n, o=Math.sin(s/5)*5*Math.min(1,(d-s)/10); p.push(`${(x1+ux*s-uy*o).toFixed(1)},${(y1+uy*s+ux*o).toFixed(1)}`); }
+  return `<polyline points="${p.join(' ')}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>${AH(x1+ux*d,y1+uy*d,Math.atan2(uy,ux),c,10)}`; };
+/* fx: 1 ondalıklı sayı (Türkçede virgül) */
+const fx=v=>{ const s=v.toFixed(1); return LANG==='tr'?s.replace('.',','):s; };
+/* emo: SVG içinde emoji/yazı (ortalı) */
+const emo=(x,y,t,s=40)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${t}</text>`;
+/* lbl: okunur etiket (varsayılan 18 px, kalın) */
+const lbl=(x,y,t,c='#14213d',s=18,a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="800" text-anchor="${a}" fill="${c}">${t}</text>`;
