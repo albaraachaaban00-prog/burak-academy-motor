@@ -1,7 +1,9 @@
 const app = G('app');
 /* açıklamada "Cevap: X" / "Answer: X" yoksa motor doğru harfi ekler */
 const addAns=Q=>{ if(Q&&Q.ex&&!/(Cevap|Answer):\s*[A-E]/.test(Q.ex)) Q.ex+=` <b>${LANG==='en'?'Answer':'Cevap'}: ${'ABCDE'[Q.a]}</b>`; };
-LV.forEach(l=>{ addAns(l.pq); addAns(l.hq); }); CH.forEach(c=>addAns(c.q)); if(typeof SUMQ!=='undefined') addAns(SUMQ); EX.forEach(addAns); if(typeof HW!=='undefined') HW.forEach(addAns);
+LV.forEach(l=>{ addAns(l.pq); addAns(l.hq); }); CH.forEach(c=>addAns(c.q)); if(typeof SUMQ!=='undefined') addAns(SUMQ); EX.forEach(addAns); if(typeof HW!=='undefined') HW.forEach(addAns); if(typeof PYQ!=='undefined') addAns(PYQ);
+const HASPYQ = typeof PYQ!=='undefined' && (typeof PART_SET==='undefined' || PART_SET==='kesif');   // 📌 çıkmış soru: konu başına 1, Keşif'te son deneyden sonra
+let pyqOk = null, pyqA;
 let pts = 0, combo = 0, stars = [], res = [], escore = null, sumDone = false, sumDoneC = CH.map(()=>false), pos = 0, pq = [], pqa = [], hq = [], hqa = [], eans = [], sqA, misL = [];
 /* dosya bölme: PART = 'kesif' (yalnız Keşif) · 'test' (Sınıf çalışması: alıştırmalar + Özet + Sınav pratiği) · 'odev' (Ödev) */
 const PART = (typeof PART_SET!=='undefined') ? PART_SET : 'kesif';
@@ -9,7 +11,7 @@ const ITEMS = PART==='kesif' ? [{t:'labs'},{t:'end'}] : PART==='odev' ? [{t:'exa
 const HWK = PART==='odev';   // Ödev dosyası: sınav pratiği tarzında farklı sorular
 const EXQ = HWK && typeof HW!=='undefined' ? HW : EX;
 const NOSIM = PART==='test';   // Sınıf çalışması: önce deneylerin soruları (deneysiz), sonra özet ve sınav
-const PQ_SEC = 30;   // Keşif: deney sonrası her alıştırma sorusu için süre (saniye)
+const PQ_SEC = 60;   // Keşif: deney sonrası kolay + zor soru için TEK ortak süre (saniye); iki soru da Başlat'a kadar kilitli
 const TIMED = PART==='kesif';
 const chK = ci => Array.from({length:CH[ci].to-CH[ci].from+1},(_,j)=>CH[ci].from+j);
 const ONE = CH.length===1;   // kısa konu: tek sayfa, sekme ve sayfa özeti yok
@@ -26,15 +28,15 @@ let wrong = [], t0 = 0, attempt = 0, who = {name:'', cls:''};
 const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
 /* ---------- ilerleme kaydı: sayfa yenilenir ya da telefon sekmeyi kapatırsa kaldığı yerden devam ---------- */
 const PKEY = 'lab_prog_'+GAME.id;
-function saveP(){ if(!t0) return; try{ store.set(PKEY, JSON.stringify({pts,combo,stars,res,pq,pqa,hq,hqa,eans,escore,sumDone,sqOk,sqA,sumDoneC,earned,wrong,misL,t0,attempt,saved:Date.now()})); }catch(e){} }
+function saveP(){ if(!t0) return; try{ store.set(PKEY, JSON.stringify({pts,combo,stars,res,pq,pqa,hq,hqa,eans,escore,sumDone,sqOk,sqA,sumDoneC,earned,wrong,misL,t0,attempt,pyqOk,pyqA,saved:Date.now()})); }catch(e){} }
 function loadP(){ try{ const p=JSON.parse(store.get(PKEY)||'null'); return p&&p.t0&&Date.now()-p.saved<14*864e5 ? p : null; }catch(e){ return null; } }
 function clearP(){ try{ localStorage.removeItem(PKEY); }catch(e){} }
 let RESUMED=false;
-function resetVars(){ pos=0; pts=0; combo=0; stars=[]; res=[]; pq=[]; pqa=[]; hq=[]; hqa=[]; eans=[]; sqA=undefined; escore=null; sumDone=false; sqOk=null; sumDoneC=CH.map(()=>false); earned={}; touched={}; wrong=[]; misL=[]; t0=0; RESUMED=false; }
+function resetVars(){ pos=0; pts=0; combo=0; stars=[]; res=[]; pq=[]; pqa=[]; hq=[]; hqa=[]; eans=[]; sqA=undefined; escore=null; sumDone=false; sqOk=null; sumDoneC=CH.map(()=>false); earned={}; touched={}; wrong=[]; misL=[]; t0=0; pyqOk=null; pyqA=undefined; RESUMED=false; }
 function resetAll(){ clearP(); resetVars(); hud(); intro(); }
 const unNull=a=>(a||[]).map(x=>x===null?undefined:x);
 function resumePlay(){ const p=loadP(); if(!p) return startPlay(); resetVars();
-  ({pts,combo,stars,res,pq,pqa,hq,hqa,eans,escore,sumDone,sqOk,sqA,sumDoneC,earned,wrong,misL,t0,attempt}=p);
+  ({pts,combo,stars,res,pq,pqa,hq,hqa,eans,escore,sumDone,sqOk,sqA,sumDoneC,earned,wrong,misL,t0,attempt,pyqOk,pyqA}=p); if(pyqOk===undefined) pyqOk=null; if(pyqA===null) pyqA=undefined;
   pts=pts||0; combo=combo||0; stars=stars||[]; res=(res||[]).map(r=>r||[null,null]); pq=pq||[]; pqa=unNull(pqa); hq=hq||[]; hqa=unNull(hqa); eans=unNull(eans);
   if(escore===undefined) escore=null; if(sqOk===undefined) sqOk=null; if(sqA===null) sqA=undefined; sumDone=!!sumDone; sumDoneC=sumDoneC||CH.map(()=>false); earned=earned||{}; wrong=wrong||[]; misL=misL||[];
   RESUMED=true; hud(); if(HWK) return exam();
@@ -60,7 +62,7 @@ function scoreText(v,n){ return v===null ? 'not done' : v+'/'+n; }
 function buildPayload(){ const s=student(), total=stars.reduce((a,b)=>a+(b||0),0);
   return {curriculum:GAME.curriculum, game:GAME.title, name:s.name, cls:s.cls, attempt,
     minutes:Math.max(1, Math.round((Date.now()-t0)/60000)), stars:NOSIM||HWK?'-':total+'/'+(LV.length*3), points:pts,
-    finalCheck:HWK?'-':['Practice '+pq.filter(x=>x).length+'/'+LV.length, LV.some(l=>l.hq)?'Hard '+hq.filter(x=>x).length+'/'+LV.filter(l=>l.hq).length:'', PART!=='kesif'&&typeof SUMQ!=='undefined'?'SumQ '+(sqOk===null?'-':sqOk?'✓':'✗'):''].filter(Boolean).join(' · '),
+    finalCheck:HWK?'-':['Practice '+pq.filter(x=>x).length+'/'+LV.length, LV.some(l=>l.hq)?'Hard '+hq.filter(x=>x).length+'/'+LV.filter(l=>l.hq).length:'', PART!=='kesif'&&typeof SUMQ!=='undefined'?'SumQ '+(sqOk===null?'-':sqOk?'✓':'✗'):'', HASPYQ?'PastQ '+(pyqOk===null?'-':pyqOk?'✓':'✗'):''].filter(Boolean).join(' · '),
     exam:PART==='kesif'?'-':scoreText(escore, EXQ.length),
     skipped:notDone(), wrong:wrong.join(', '), misconceptions:[...new Set(misL.map(m=>m.txt))].join(' | ')}; }
 // Yalnızca Sheet betiği "ok" cevabı verirse gönderildi sayılır.
@@ -116,8 +118,8 @@ function chapter(ci){ clearT(); const C=CH[ci], ks=chK(ci); pos=0; drawMap();
   app.innerHTML = (ONE?'':`<div class="ctabs">${CH.map((c,j)=>`<button class="ctab ${j===ci?'on':''}" data-c="${j}" style="--c:${c.c}"><b>${chDone(j)?'✓ ':''}${c.num}</b><span>${c.name}</span><small>${tabSmall(j)}</small></button>`).join('')}</div>`) + `
    <div class="card" style="margin-top:${ONE?0:12}px"><div class="top"><span class="lvl" style="background:${C.c}">${NOSIM?T.lvPractice:T.lvExplore}</span><h2>${C.num} ${C.name}</h2></div><div class="body" style="padding-top:8px">
     <p class="mi">${T.bookSec}${[...new Set(ks.map(k=>SEC[k]))].map(s=>`<b>${s}</b> ${SECNAME[s]}`).join(' · ')}.<br>${NOSIM?T.chPractice(ks.length):T.chExplore(ks.length,ONE,TIMED,PQ_SEC)}</p></div></div>`
-   + ks.map(k=>`<div class="card" id="ex${k}" data-k="${k}"></div>`).join('') + (ONE?`<div class="card"><div class="body"><button class="next" id="pgend" onclick="${PART==='kesif'?'end()':'summary()'}">${PART==='kesif'?T.endKesif:T.toSummary}</button></div></div>`:`<div class="card" id="chsum"></div>`);
-  ks.forEach(k=>build(k,false));
+   + ks.map(k=>`<div class="card" id="ex${k}" data-k="${k}"></div>`).join('') + (HASPYQ&&ci===CH.length-1?'<div class="card" id="pyqc"></div>':'') + (ONE?`<div class="card"><div class="body"><button class="next" id="pgend" onclick="${PART==='kesif'?'end()':'summary()'}">${PART==='kesif'?T.endKesif:T.toSummary}</button></div></div>`:`<div class="card" id="chsum"></div>`);
+  ks.forEach(k=>build(k,false)); pyqRender();
   app.querySelectorAll('.ctab').forEach(b=>b.onclick=()=>chapter(+b.dataset.c));
   renderChSum(ci); fchip();
   window.scrollTo({top:0,behavior:'smooth'}); }
@@ -130,7 +132,7 @@ const cid = (k,id) => cq(k,'#'+id);
 const useExp = k => { sec='exp'+k; };   // puan bu deneyin bölümüne yazılır
 const bindRedo=el=>el.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>activate(+b.dataset.redo));
 function build(k,fresh){ const el=G('ex'+k); if(!el) return; const l=LV[k], c=col(l.part);
-  pqTimerStop(k+'q'); pqTimerStop(k+'h'); XS[k]={el, unlocked:false, pick:null};
+  pqTimerStop(k); XS[k]={el, unlocked:false, pick:null, aq:false, ah:false};
   /* biten deney: kısa özet kartı (cevap sonuçları) + tekrar düğmesi */
   if(!fresh&&stars[k]){ const mk=(t,v)=>`<span class="dchip ${v===true?'ok':v===false?'no':'na'}">${t} ${v===true?'✓':v===false?'✗':'—'}</span>`, r=res[k]||[null,null];
     el.innerHTML=expTop(k,`<span style="color:#f59e0b;font-size:15px;white-space:nowrap">${NOSIM?'':'★'.repeat(stars[k])+'☆'.repeat(3-stars[k])}</span>${hq[k]?'<span class="gem">💎</span>':''}`)
@@ -190,36 +192,39 @@ function ans(k,step,ch){ const l=LV[k], cor=step===1?l.a:l.a2, ok=ch===cor; useE
 /* deney sonrası 2 soru: ✏️ kolay (pq) + 💎 zor (hq); Keşif'te ikisi de ⏱ 30 sn (zoru bitiren beklemez) */
 function qBox(kind,P){ const H=kind==='h', id=H?'hqo':'pq', fb=H?'fbh':'fbq', x=H?'hqx':'pqx', g=H?'hgo':'tgo', f=H?'hfill':'tfill', n=H?'hnum':'tnum';
   return `<div class="so ${H?'stg-h':'stg-q'}" style="background:${H?'#fff1f2':'#ecfeff'}"><span class="tag" style="color:#fff;background:${H?'#be123c':'#0891b2'}">${H?T.hardTag:T.easyTag} · ${STYLE_TAG}</span>${H?`<span class="mi" style="margin-left:6px;font-size:13px;font-weight:700">${T.hard20}</span>`:''}
-    ${TIMED?`<div class="tmr"><button class="act tgo" id="${g}">${T.tStart(PQ_SEC)}</button><div class="tbar"><div id="${f}"></div></div><span class="tnum" id="${n}">${PQ_SEC} ${T.s}</span></div>`:''}
     <div class="qrow tyt" style="margin-top:2px"><div>${fmtQ(P.q)}</div></div>
     ${optsHTML(P.o,P.cols,id)}
     <div class="fb" id="${fb}" aria-live="polite"></div><div id="${x}"></div></div>`; }
-function showPQ(k,scroll){ const l=LV[k], s3=cid(k,'s3');
-  s3.innerHTML=qBox('q',l.pq)+`<div id="s5"></div><div id="s4"></div>`;
+/* 💡 benzetme (LV[k].an): "Buna göre"den sonra, sorulardan önce */
+const anaBox=l=>l.an?`<div class="ana"><b>${T.anaTag}</b> ${l.an}</div>`:'';
+/* Keşif: kolay + zor soru birlikte görünür; üstte TEK ⏱ süre */
+const tmrBox=()=>`<div class="tmr tshared"><button class="act tgo" id="tgo">${T.tStart(PQ_SEC)}</button><div class="tbar"><div id="tfill"></div></div><span class="tnum" id="tnum">${T.tFmt(PQ_SEC)}</span></div><div class="fb" id="tmsg" aria-live="polite" style="color:#0891b2">${T.tPress}</div>`;
+function showPQ(k,scroll){ const l=LV[k], s3=cid(k,'s3'); XS[k].aq=XS[k].ah=false;
+  s3.innerHTML=anaBox(l)+(TIMED?tmrBox():'')+qBox('q',l.pq)+`<div id="s5">${TIMED&&l.hq?qBox('h',l.hq):''}</div><div id="s4"></div>`;
   cqa(k,'#pq button').forEach(b=>b.onclick=()=>practice(k,+b.dataset.k));
-  if(TIMED) qTimerSetup(k,'q');
+  if(TIMED){ if(l.hq) cqa(k,'#hqo button').forEach(b=>b.onclick=()=>hard(k,+b.dataset.k)); qTimerSetup(k); }
   if(scroll) setTimeout(()=>s3.scrollIntoView({behavior:'smooth',block:'start'}),400); }
 function showHQ(k){ const l=LV[k], s5=cid(k,'s5'); if(!l.hq||!s5) return; s5.innerHTML=qBox('h',l.hq);
-  cqa(k,'#hqo button').forEach(b=>b.onclick=()=>hard(k,+b.dataset.k));
-  if(TIMED) qTimerSetup(k,'h'); }
+  cqa(k,'#hqo button').forEach(b=>b.onclick=()=>hard(k,+b.dataset.k)); }
 
-/* ⏱ süre: şıklar Başlat'a basınca açılır; süre biterse soru yanlış sayılır. TM'ye eklenmez: "deneyi tekrar oynat" süreyi durdurmasın */
+/* ⏱ TEK süre (Keşif): kolay + zor sorunun şıkları Başlat'a basınca birlikte açılır; süre bitince cevaplanmamış soru(lar) yanlış sayılır. TM'ye eklenmez */
 const PQT = {};
-function pqTimerStop(key){ if(PQT[key]){ clearInterval(PQT[key]); PQT[key]=null; } }
-function qTimerSetup(k,kind){ const H=kind==='h', key=k+kind, opId=H?'hqo':'pq', fbId=H?'fbh':'fbq', gId=H?'hgo':'tgo', fId=H?'hfill':'tfill', nId=H?'hnum':'tnum', cb=H?hard:practice;
-  pqTimerStop(key); const op=cid(k,opId), go=cid(k,gId), fb=cid(k,fbId), obs=cqa(k,'#'+opId+' button');
-  op.classList.add('twait'); obs.forEach(b=>b.disabled=true);
-  fb.textContent=T.tPress; fb.className='fb'; fb.style.color='#0891b2';
+function pqTimerStop(k){ if(PQT[k]){ clearInterval(PQT[k]); PQT[k]=null; } }
+function qTimerSetup(k){ pqTimerStop(k); const go=cid(k,'tgo'), msg=cid(k,'tmsg'), ops=['pq','hqo'].map(id=>cid(k,id)).filter(Boolean), obs=ops.flatMap(o=>[...o.querySelectorAll('button')]);
+  ops.forEach(o=>o.classList.add('twait')); obs.forEach(b=>b.disabled=true);
   go.onclick=()=>{ const end=Date.now()+PQ_SEC*1000; go.disabled=true; go.textContent=T.tRun;
-    op.classList.remove('twait'); obs.forEach(b=>b.disabled=false); fb.textContent=''; fb.style.color='';
-    const tickT=()=>{ const f=cid(k,fId), n=cid(k,nId); if(!f||!n) return pqTimerStop(key);
-      const left=Math.max(0,end-Date.now()), s=Math.ceil(left/1000); f.style.width=(left/(PQ_SEC*1000)*100)+'%'; n.textContent=s+' '+T.s; const low=s<=10; f.classList.toggle('low',low); n.classList.toggle('low',low);
-      if(left<=0){ pqTimerStop(key); cb(k,-1); } };
-    tickT(); PQT[key]=setInterval(tickT,100); }; }
-function timerDone(k,kind,timeout){ if(!TIMED) return; pqTimerStop(k+kind); const tg=cid(k,kind==='h'?'hgo':'tgo'); if(tg){ tg.disabled=true; tg.textContent=timeout?T.tUp:T.tAns; } }
+    ops.forEach(o=>o.classList.remove('twait')); obs.forEach(b=>b.disabled=false); msg.textContent='';
+    const tickT=()=>{ const f=cid(k,'tfill'), n=cid(k,'tnum'); if(!f||!n) return pqTimerStop(k);
+      const left=Math.max(0,end-Date.now()), s=Math.ceil(left/1000); f.style.width=(left/(PQ_SEC*1000)*100)+'%'; n.textContent=T.tFmt(s); const low=s<=10; f.classList.toggle('low',low); n.classList.toggle('low',low);
+      if(left<=0){ pqTimerStop(k); const X=XS[k]; if(!X.aq) practice(k,-1); if(LV[k].hq&&!X.ah) hard(k,-1); } };
+    tickT(); PQT[k]=setInterval(tickT,100); }; }
+/* iki soru da bitince (ya da süre dolunca) süre durur */
+function timerDone(k,timeout){ if(!TIMED) return; const X=XS[k]; if(!timeout&&!(X.aq&&(X.ah||!LV[k].hq))) return;
+  pqTimerStop(k); const tg=cid(k,'tgo'); if(tg){ tg.disabled=true; tg.textContent=timeout?T.tUp:T.tAns; } }
+const expFinish=k=>{ XS[k].el.dataset.todo='0'; afterExp(k); };
 
-function practice(k,ch){ const l=LV[k], P=l.pq, timeout=ch<0, ok=ch===P.a, LT='ABCDE'; useExp(k); pq[k]=ok; pqa[k]=timeout?undefined:ch;
-  timerDone(k,'q',timeout); markOpts(cqa(k,'#pq button'),P.a,ch);
+function practice(k,ch){ const l=LV[k], P=l.pq, timeout=ch<0, ok=ch===P.a, LT='ABCDE'; useExp(k); pq[k]=ok; pqa[k]=timeout?undefined:ch; XS[k].aq=true;
+  timerDone(k,timeout); markOpts(cqa(k,'#pq button'),P.a,ch);
   const fb=cid(k,'fbq'); fb.style.color=''; fb.className='fb '+(ok?'ok':'no');
   if(ok){ combo++; const gain=10+(combo>=2?5:0); addPts(gain); popText('+'+gain+(combo>=2?' 🔥':'')); fb.textContent=T.ok+(combo>=2?T.combo(combo):''); }
   else { combo=0; addPts(0); markWrong('Exp'+(k+1)+'-Q'+(timeout?'⏰':''),P,ch); fb.textContent=(timeout?T.noTime:T.no)+LT[P.a]+'.'; }
@@ -227,15 +232,27 @@ function practice(k,ch){ const l=LV[k], P=l.pq, timeout=ch<0, ok=ch===P.a, LT='A
   const nc=(res[k][0]?1:0)+(res[k][1]?1:0)+(ok?1:0), s=NOSIM?1:Math.max(1,nc); stars[k]=s; stepDone(k,3);
   cid(k,'s4').innerHTML=NOSIM?'':`<div class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</div>`;
   if(s===3&&!NOSIM) confetti(40);
-  hud(); if(l.hq) showHQ(k); else { XS[k].el.dataset.todo='0'; afterExp(k); } }
-function hard(k,ch){ const l=LV[k], P=l.hq, timeout=ch<0, ok=ch===P.a, LT='ABCDE'; useExp(k); hq[k]=ok; hqa[k]=timeout?undefined:ch;
-  timerDone(k,'h',timeout); markOpts(cqa(k,'#hqo button'),P.a,ch);
+  hud(); if(l.hq){ if(!TIMED) showHQ(k); else if(XS[k].ah) expFinish(k); } else expFinish(k); }
+function hard(k,ch){ const l=LV[k], P=l.hq, timeout=ch<0, ok=ch===P.a, LT='ABCDE'; useExp(k); hq[k]=ok; hqa[k]=timeout?undefined:ch; XS[k].ah=true;
+  timerDone(k,timeout); markOpts(cqa(k,'#hqo button'),P.a,ch);
   const fb=cid(k,'fbh'); fb.style.color=''; fb.className='fb '+(ok?'ok':'no');
   if(ok){ addPts(20); popText('+20 💎'); fb.textContent=T.hardOk; }
   else { addPts(0); markWrong('Exp'+(k+1)+'-H'+(timeout?'⏰':''),P,ch); fb.textContent=(timeout?T.noTime:T.no)+LT[P.a]+'.'; }
   cid(k,'hqx').innerHTML=exBox(P,ch,ok); stepDone(k,4);
-  const el=XS[k].el; el.dataset.todo='0'; const tp=el.querySelector('.top'); if(ok&&tp&&!tp.querySelector('.gem')) tp.insertAdjacentHTML('beforeend',`<span class="gem" title="${T.gemTitle}">💎</span>`);
-  hud(); afterExp(k); }
+  const el=XS[k].el; const tp=el.querySelector('.top'); if(ok&&tp&&!tp.querySelector('.gem')) tp.insertAdjacentHTML('beforeend',`<span class="gem" title="${T.gemTitle}">💎</span>`);
+  hud(); if(!TIMED||XS[k].aq) expFinish(k); }
+/* 📌 çıkmış soru ikizi (PYQ): gerçek sorunun aynı fikri/stili, kopya değil; üstte sınav + yıl + soru no, altta resmî kitapçık linki; süresiz */
+function pyqRender(){ const el=G('pyqc'); if(!el) return; const P=PYQ, s=P.src||{};
+  el.innerHTML=`<div class="top"><span class="lvl" style="background:#1d4ed8">📌</span><h2>${T.pyqTitle}</h2></div><div class="body"><div class="so" style="background:#eff6ff;border-left:5px solid #1d4ed8"><span class="tag" style="color:#fff;background:#1d4ed8">${T.pyqTag(s)}</span>
+    <div class="mi" style="font-size:13px;margin:6px 0 2px">${T.pyqNote}</div><div class="qrow tyt" style="margin-top:2px"><div>${fmtQ(P.q)}</div></div>${optsHTML(P.o,P.cols,'pyqo')}
+    <div class="fb" id="fbp" aria-live="polite"></div><div id="pyqx"></div></div>${s.url?`<a class="pyql" href="${s.url}" target="_blank" rel="noopener">${T.pyqLink(s)}</a>`:''}</div>`;
+  const bs=el.querySelectorAll('#pyqo button');
+  if(pyqOk!==null){ el.dataset.todo='0'; markOpts(bs,P.a,pyqA); G('pyqx').innerHTML=exBox(P,pyqA,pyqOk); return; }
+  el.dataset.todo='1'; bs.forEach(b=>b.onclick=()=>pyqAns(+b.dataset.k)); }
+function pyqAns(ch){ const P=PYQ, ok=ch===P.a; sec='pyq'; touched.pyq=false; pyqOk=ok; pyqA=ch; dropWrong(/^PastQ$/);
+  markOpts(G('pyqc').querySelectorAll('#pyqo button'),P.a,ch); const fb=G('fbp'); fb.className='fb '+(ok?'ok':'no');
+  if(ok){ addPts(20); popText('+20 📌'); fb.textContent=T.pyqOk; } else { addPts(0); markWrong('PastQ',P,ch); fb.textContent=T.no+'ABCDE'[P.a]+'.'; }
+  G('pyqx').innerHTML=exBox(P,ch,ok); G('pyqc').dataset.todo='0'; hud(); fchip(); }
 function afterExp(k){ const ci=chOf(k), nextK=chK(ci).find(j=>!stars[j]); drawMap(); refreshTabs(); fchip();
   if(nextK===undefined&&!ONE){ renderChSum(ci); setTimeout(()=>G('chsum').scrollIntoView({behavior:'smooth',block:'start'}),300); } }
 
@@ -336,7 +353,7 @@ function end(){ pdfReset(); clearT(); pos=ITEMS.length; drawMap(); const TT=NOSI
    <svg class="badge" viewBox="0 0 150 150"><path d="M45 92 L30 145 L55 132 L68 148 L75 100 Z M105 92 L120 145 L95 132 L82 148 L75 100 Z" fill="#e8590c"/>
    <circle cx="75" cy="70" r="56" fill="${medal}" stroke="#14213d" stroke-width="5"/><circle cx="75" cy="70" r="42" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/>
    <text x="75" y="86" font-size="44" text-anchor="middle">${TOPIC.icon}</text></svg>
-   <h2>${title}!</h2><div class="sub">${HWK?`⭐ ${pts}${T.pts} · ${T.hw}: ${escore===null?T.notDone:escore+' / '+EXQ.length}`:[TT?'':`${total} / ${max}${T.starsW}`, `⭐ ${pts}${T.pts}`, `${T.easy}: ${pq.filter(x=>x).length} / ${LV.length}`, LV.some(l=>l.hq)?`${T.hard}: ${hq.filter(x=>x).length} / ${LV.filter(l=>l.hq).length}`:'', PART==='kesif'?'':`${T.sumq}: ${sqOk===null?T.notDone:sqOk?'✓':'✗'}`, PART==='kesif'?'':`${T.exam}: ${escore===null?T.notDone:escore+' / '+EXQ.length}`].filter(Boolean).join(' · ')}</div>
+   <h2>${title}!</h2><div class="sub">${HWK?`⭐ ${pts}${T.pts} · ${T.hw}: ${escore===null?T.notDone:escore+' / '+EXQ.length}`:[TT?'':`${total} / ${max}${T.starsW}`, `⭐ ${pts}${T.pts}`, `${T.easy}: ${pq.filter(x=>x).length} / ${LV.length}`, LV.some(l=>l.hq)?`${T.hard}: ${hq.filter(x=>x).length} / ${LV.filter(l=>l.hq).length}`:'', PART==='kesif'?'':`${T.sumq}: ${sqOk===null?T.notDone:sqOk?'✓':'✗'}`, HASPYQ?`${T.pyqShort}: ${pyqOk===null?T.notDone:pyqOk?'✓':'✗'}`:'', PART==='kesif'?'':`${T.exam}: ${escore===null?T.notDone:escore+' / '+EXQ.length}`].filter(Boolean).join(' · ')}</div>
    <div class="sendbox no-pdf">${pdfBoxHTML()}</div>
    <div style="margin-top:14px;font-weight:800;font-size:14px;letter-spacing:1.5px;color:#64748b">${TT?T.mainIdeas:T.discovered}</div>
    ${LV.map((l,k)=>`<div class="li"><span class="d" style="background:${col(l.part)}">${k+1}</span><span>${l.idea}${hq[k]?' 💎':''}</span>${TT?'':`<span class="st">${stars[k]?'★'.repeat(stars[k]):`<span style="color:#94a3b8">${T.notDone}</span>`}</span>`}</div>`).join('')}
