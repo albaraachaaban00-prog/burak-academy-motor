@@ -2,14 +2,16 @@ const app = G('app');
 /* açıklamada "Cevap: X" / "Answer: X" yoksa motor doğru harfi ekler */
 const addAns=Q=>{ if(Q&&Q.ex&&!/(Cevap|Answer):\s*[A-E]/.test(Q.ex)) Q.ex+=` <b>${LANG==='en'?'Answer':'Cevap'}: ${'ABCDE'[Q.a]}</b>`; };
 LV.forEach(l=>{ addAns(l.pq); addAns(l.hq); }); CH.forEach(c=>addAns(c.q)); if(typeof SUMQ!=='undefined') addAns(SUMQ); EX.forEach(addAns); if(typeof HW!=='undefined') HW.forEach(addAns); if(typeof PYQ!=='undefined') addAns(PYQ);
-const HASPYQ = typeof PYQ!=='undefined' && (typeof PART_SET==='undefined' || PART_SET==='kesif');   // 📌 çıkmış soru: konu başına 1, Keşif'te son deneyden sonra
+const HASPYQ = typeof PYQ!=='undefined' && (typeof PART_SET==='undefined' || PART_SET==='kesif' || PART_SET==='test');   // 📌 çıkmış soru: konu başına 1, Keşif'te ve Sınıf çalışmasında son deneyden/alıştırmadan sonra
 let pyqOk = null, pyqA;
 let pts = 0, combo = 0, stars = [], res = [], escore = null, sumDone = false, sumDoneC = CH.map(()=>false), pos = 0, pq = [], pqa = [], hq = [], hqa = [], eans = [], sqA, misL = [];
 /* dosya bölme: PART = 'kesif' (yalnız Keşif) · 'test' (Sınıf çalışması: alıştırmalar + Özet + Sınav pratiği) · 'odev' (Ödev) */
 const PART = (typeof PART_SET!=='undefined') ? PART_SET : 'kesif';
 const ITEMS = PART==='kesif' ? [{t:'labs'},{t:'end'}] : PART==='odev' ? [{t:'exam'}] : [{t:'labs'},{t:'final'},{t:'exam'}];
 const HWK = PART==='odev';   // Ödev dosyası: sınav pratiği tarzında farklı sorular
-const EXQ = HWK && typeof HW!=='undefined' ? HW : EX;
+/* sorular her zaman kolay → orta → zor sırasında (🔁 tekrar sorusu da kendi seviyesine girer) */
+const lvRank=e=>{ const i=T.lv.indexOf(e.lvl); return i<0?9:i; };
+const EXQ = (HWK && typeof HW!=='undefined' ? HW : EX).map((e,i)=>[e,i]).sort((x,y)=>lvRank(x[0])-lvRank(y[0])||x[1]-y[1]).map(x=>x[0]);
 const NOSIM = PART==='test';   // Sınıf çalışması: önce deneylerin soruları (deneysiz), sonra özet ve sınav
 const PQ_SEC = 60;   // Keşif: deney sonrası kolay + zor soru için TEK ortak süre (saniye); iki soru da Başlat'a kadar kilitli
 const TIMED = PART==='kesif';
@@ -145,8 +147,8 @@ function build(k,fresh){ const el=G('ex'+k); if(!el) return; const l=LV[k], c=co
   el.innerHTML = `${expTop(k)}
   <div class="steps" id="stp">${T.steps.slice(0,l.hq?5:4).map((t,i)=>`<span data-s="${i}">${t}</span>`).join('')}</div>
   ${anaQ(l)}${l.an?`<div class="mi" id="anmsg" style="padding:0 16px;font-size:13.5px">${T.anaLock}</div>`:''}
-  <div class="body stg-p${l.an?' anlock':''}" style="padding-bottom:4px"><span class="tag">${T.predTag}</span><div class="qrow"><span class="qn" style="background:${c}">?</span><div>${l.q}</div></div>
-  ${btns(l.o,'o1')}<div class="fb" id="fb1" aria-live="polite"></div></div>
+  <div class="body stg-p${l.an?' anlock':''}" style="padding-bottom:4px"><span class="tag">${l.an?T.predTagAna:T.predTag}</span><div class="qrow"><span class="qn" style="background:${c}">?</span><div>${l.q}</div></div>
+  ${btns(l.o,'o1')}<div class="fb" id="fb1" aria-live="polite"></div><div id="anlk"></div></div>
   <div id="labw"${l.an?' class="anlock"':''}><div class="simroot" style="display:contents"></div><div class="task" id="task">🔬 ${l.task}${T.tip}</div></div>
   <div class="body"><div id="s2"></div><div id="s3"></div></div>`;
   if(NOSIM){ XS[k].unlocked=true; showPQ(k,false); } else { startSim(k,{}); stepDone(k,-1); }
@@ -176,6 +178,7 @@ function addReplay(k){ if(cid(k,'rpl')) return; const t=cid(k,'task'); if(!t) re
   cid(k,'rpl').onclick=()=>{ clearT(); startSim(k,{replay:1}); }; }
 
 function predict(k,ch){ const X=XS[k], l=LV[k]; X.pick=ch; useExp(k); stepDone(k,0);
+  if(l.an&&!NOSIM){ const n=cid(k,'anlk'); if(n) n.innerHTML=`<div class="ana" style="margin-top:8px"><b>${T.anaTag}</b> ${l.an.link}</div>`; }
   cqa(k,'#o1 button').forEach(b=>{ b.disabled=true; if(+b.dataset.k===ch) b.classList.add('pick'); else b.classList.add('dim'); });
   if(X.unlocked||NOSIM){ X.unlocked=true; ans(k,1,ch); return; }
   const fb=cid(k,'fb1'); fb.className='fb'; fb.style.color='#7c3aed'; fb.textContent=T.predSaved;
@@ -197,11 +200,11 @@ function qBox(kind,P){ const H=kind==='h', id=H?'hqo':'pq', fb=H?'fbh':'fbq', x=
     <div class="qrow tyt" style="margin-top:2px"><div>${fmtQ(P.q)}</div></div>
     ${optsHTML(P.o,P.cols,id)}
     <div class="fb" id="${fb}" aria-live="polite"></div><div id="${x}"></div></div>`; }
-/* 💡 benzetme (LV[k].an = {q, o, a, link}): Keşif'te deneyin İLK adımı — günlük hayattan kolay bir soru; cevaplanınca bağlantı cümlesi görünür, tahmin + deney açılır. Puan/yanlış kodu yok (ısınma sorusu). Sınıf çalışmasında yalnızca bağlantı cümlesi hatırlatılır */
-const anaBox=l=>l.an&&NOSIM?`<div class="ana"><b>${T.anaTag}</b> ${l.an.link}</div>`:'';
+/* 💡 benzetme (LV[k].an = {q, o, a, link}): Keşif'te deneyin İLK adımı — günlük hayattan kolay bir soru; cevaplanınca "Buna göre" tahmin sorusu + deney açılır; 💡 bağlantı cümlesi tahmin seçildikten SONRA görünür (cevabı önceden vermesin). Puan/yanlış kodu yok (ısınma sorusu). Sınıf çalışmasında benzetme yok */
+const anaBox=l=>'';   // Sınıf çalışmasında benzetme notu yok (yalnızca Keşif'te)
 const anaQ=l=>l.an?`<div class="body ana-q"><span class="tag" style="color:#854d0e;background:#fde68a">${T.anaQTag}</span><div class="qrow"><span class="qn" style="background:#ca8a04">💡</span><div>${l.an.q}</div></div>${btns(l.an.o,'oa')}<div id="anl"></div></div>`:'';
 function anaAns(k,ch){ const a=LV[k].an, ok=ch===a.a; markOpts(cqa(k,'#oa button'),a.a,ch);
-  cid(k,'anl').innerHTML=`<div class="ana" style="margin-top:8px">${ok?T.anaOk:T.anaNo+'ABC'[a.a]+'. '}<br><b>${T.anaTag}</b> ${a.link}</div>`;
+  cid(k,'anl').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?T.anaOk:T.anaNo+'ABC'[a.a]+'.'}</div>`;
   XS[k].el.querySelectorAll('.anlock').forEach(e=>e.classList.remove('anlock')); const lk=cid(k,'anmsg'); if(lk) lk.remove();
   setTimeout(()=>{ const p=cq(k,'.stg-p'); if(p) p.scrollIntoView({behavior:'smooth',block:'start'}); },900); }
 /* Keşif: kolay + zor soru birlikte görünür; üstte TEK ⏱ süre */
