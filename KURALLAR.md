@@ -61,7 +61,7 @@ Bu dosya bütün projelerin **tek kural kaynağıdır**. `burak-academy-simulati
 ## 8. Müfredata özel
 - **YKS (TYT/AYT):** kitap 3D Yayınları TYT Fizik; 5 şık A–E; soru kökü kalın; olumsuz ifade <u>altı çizili</u>; öncüllü sorular ÖSYM düzeni (I., II., III. ayrı satırlarda); 2–3 parçalı şıklar tablo (`cols`). Konu no kitaptaki; yoksa sıradaki numara önerilir.
 - **Cambridge (IGCSE 0625):** kitap Marshall Cavendish ("IGCSE Physics 1–5"); G09 = Bölüm 1–14, G10 = 15–22; 4 şık A–D; soru kökü kalın değil; olumsuz kelime "NOT"; müfredat kontrolü güncel 0625 (2026–2028) hedefleriyle (Core + Supplement); eski geçmiş-soru dosyası kullanılmaz (2023 ve sonrası geçmiş sorular verilirse sınav pratiği için ek kaynak). Kitabın başka bölümünde anlatılan hedef o bölümün oyununa bırakılır (ör. elektrik alan 16.2, "coulomb" ve a.c./d.c. 16.3, a.c. jeneratör 18.2). Cambridge birim ve terimleri ("thermal energy", "N/kg"). Site kartı etiketi: G09/G10 · CH n. 16.1 ve 16.2 eski düzende kalır.
-- **MEB:** her şey YKS gibi + her TYT sorusundan önce 1 MEB ortak yazılı tarzı soru (kısa cevap / açık uçlu) – motor desteği henüz yok; ayrıntı Curriculums projesindeki "MEB Fizik Kuralları".
+- **MEB:** her şey YKS gibi + her TYT sorusundan önce 1 MEB ortak yazılı tarzı soru (kısa cevap / açık uçlu) – motor desteği henüz yok; ayrıntı Education projesindeki "Rules/MEB Physics Rules".
 - **Başka projeler (SAT, CSCA, …):** oyun düzeni ve kurallar aynı; yalnızca dil, kaynak, sınav soru stili ve şık sayısı o projenin sınavına göre. İlk oyunda bunlar öğretmenle netleştirilir ve buraya kısa bir madde olarak eklenir.
 
 ## 9. Sonuç ve site
