@@ -32,6 +32,10 @@ Bu dosya bütün projelerin **tek kural kaynağıdır**. `burak-academy-simulati
 1. Kaynaktan fikir listesi + müfredat kontrolü (eksik fikir ayrıca söylenir).
 2. Her fikir → 1 deney (kaynak sırası) + hangi şablon. ~6 deneyi geçerse sayfalara böl (CH 2–3 eleman, sayfa başına 3–4 deney).
 3. Sınav pratiği planı: soru sayısı, kolay/orta/zor, her sorunun stili. Ödev aynı stiller.
+- Konu numarası belli değilse öğretmene sorulur. Bir konu = bir oyun; çok büyük konu bölünebilir, çok küçük iki konu birleştirilebilir (öğretmene önerilir).
+- Kitapta olmayan ama sınavda gereken bilgi eklenirse öğretmene söylenir; kitapta çelişkili bilgi oyuna alınmaz, öğretmene söylenir. Kitabın yan notlarındaki önemli fikir ya kendi deneyini alır ya da özete/sorulara hiç girmez.
+- 100 sayfadan uzun PDF'lerde yalnızca metin okunur; büyük kitaplar ≤100 sayfalık parçalara bölünür.
+- **Teslimden önce kapsam tablosu:** her özet satırı/soru → hangi deney; her deneyin fikir parçaları → kolay soru ve özet satırı; özet sorusu → özetin bütün fikirleri; ödev → konunun her fikri en az bir soruda.
 
 ## 6. Deney (Keşif)
 - Her deney = tek fikir; özet/soruda geçen **her fikir önce bir deneyde görülür**. Animasyon yanlış fikir öğretmez; temsilî değerler "temsilîdir" diye yazılır.
@@ -47,15 +51,19 @@ Bu dosya bütün projelerin **tek kural kaynağıdır**. `burak-academy-simulati
 - **Açıklama (`ex`) kısa: 1–2 cümle.** Doğru şıkların yeri karıştırılır.
 - **`mis`: her soruda yalnızca 1 tane**, en sık yapılan hatanın şıkkına (≈ 6–8 kelime).
 - Ödeve önceki konudan 1 tekrar sorusu eklenebilir: `rev:'<no>'`.
+- Ödev soruları sınav pratiğinin tekrarı değildir: aynı stiller, farklı olay/örnek/şekil.
+- Öğretmen cevap anahtarı PDF'i yapılmaz (cevaplar ve açıklamalar oyunun içinde).
 - **📌 Çıkmış soru – konu başına 1 tane:** Keşif'te son deneyden sonra 1 **çıkmış soru ikizi**: konunun en tipik gerçek çıkmış sorusuyla aynı fikir, stil ve zorluk; sayılar/bağlam/ifade değiştirilir (gerçek soru kopyalanmaz – telif ÖSYM/Cambridge'de, oyunlar herkese açık sitede). Üstünde **sınav, yıl ve soru numarası** ("📌 ÇIKMIŞ SORU TARZI · TYT 2023 · Soru 14" / "PAST-EXAM STYLE · 0625/22 May/June 2024 · Q7"); altında "📄 Asıl soruyu çözün" düğmesi (resmî kitapçık linki). Süresiz, doğru = 20 puan, yanlış kodu `PastQ`. Yıl/numara resmî kaynaktan doğrulanmadan yazılmaz; planlamada hangi soru kullanılacağı yazılır; uyan soru yoksa öğretmene söylenir. Veri: `const PYQ = {q, o, a, ex, mis, src:{exam, year, no, url}}`.
 - **Özet (kısa):** her fikir yer alır ama yakın fikirler aynı satırda birleştirilir; deney başına 2–4 satır, toplam ≈ 10–14 boşluk; 3–5 kart, her kartta küçük çizim. Sınavda ayrıca sorulan kritik bağlantı ayrı satır kalır. **Özet sorusu:** özetin bütün fikirleri, kolay, en az bir öncül kavram yanılgısı.
 
 ## 8. Müfredata özel
 - **YKS (TYT/AYT):** kitap 3D Yayınları TYT Fizik; 5 şık A–E; soru kökü kalın; olumsuz ifade <u>altı çizili</u>; öncüllü sorular ÖSYM düzeni (I., II., III. ayrı satırlarda); 2–3 parçalı şıklar tablo (`cols`). Konu no kitaptaki; yoksa sıradaki numara önerilir.
-- **Cambridge (IGCSE 0625):** kitap Marshall Cavendish ("IGCSE Physics 1–5"); G09 = Bölüm 1–14, G10 = 15–22; 4 şık A–D; soru kökü kalın değil; olumsuz kelime "NOT"; müfredat kontrolü güncel 0625 (2026–2028) hedefleriyle (Core + Supplement); eski geçmiş-soru dosyası kullanılmaz. 16.1 ve 16.2 eski düzende kalır.
+- **Cambridge (IGCSE 0625):** kitap Marshall Cavendish ("IGCSE Physics 1–5"); G09 = Bölüm 1–14, G10 = 15–22; 4 şık A–D; soru kökü kalın değil; olumsuz kelime "NOT"; müfredat kontrolü güncel 0625 (2026–2028) hedefleriyle (Core + Supplement); eski geçmiş-soru dosyası kullanılmaz (2023 ve sonrası geçmiş sorular verilirse sınav pratiği için ek kaynak). Kitabın başka bölümünde anlatılan hedef o bölümün oyununa bırakılır (ör. elektrik alan 16.2, "coulomb" ve a.c./d.c. 16.3, a.c. jeneratör 18.2). Cambridge birim ve terimleri ("thermal energy", "N/kg"). Site kartı etiketi: G09/G10 · CH n. 16.1 ve 16.2 eski düzende kalır.
 - **MEB:** her şey YKS gibi + her TYT sorusundan önce 1 MEB ortak yazılı tarzı soru (kısa cevap / açık uçlu) – motor desteği henüz yok; ayrıntı Curriculums projesindeki "MEB Fizik Kuralları".
 - **Başka projeler (SAT, CSCA, …):** oyun düzeni ve kurallar aynı; yalnızca dil, kaynak, sınav soru stili ve şık sayısı o projenin sınavına göre. İlk oyunda bunlar öğretmenle netleştirilir ve buraya kısa bir madde olarak eklenir.
 
 ## 9. Sonuç ve site
 - Sonuç ekranı: PDF raporu → WhatsApp, PDF indir, WhatsApp yazı raporu (motor hazır). Öğretmen WhatsApp: 905537978520.
+- Google Sheet (isteğe bağlı): `RESULTS_URL` = Apps Script (kişisel Gmail, erişim "Anyone"), bütün oyunlar aynı URL. Alanlar: Timestamp · Curriculum · Game · Name · Class · Attempt · Minutes · Stars · Points · FinalCheck · Exam · Skipped · Wrong · misconceptions.
+- Yanlış kodları: `Exp4-P` tahmin, `Exp4-S` "Buna göre", `Exp4-Q` kolay, `Exp4-H` zor (`⏰` = süre bitti), `Sum2.3` özet boşluğu, `SumQ` özet sorusu, `E2=C` sınav/ödev, `PastQ` çıkmış soru.
 - Site: burakacademy.pages.dev (Cloudflare); klasörler `yks/`, `cambridge/`, `meb/` (yeni proje → yeni klasör); dosya adları küçük harf, tireli, Türkçe karaktersiz (ör. `yks/6-9-sera-etkisi-ve-kuresel-isinma-kesif.html`).
