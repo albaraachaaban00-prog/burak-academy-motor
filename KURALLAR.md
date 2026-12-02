@@ -11,6 +11,8 @@ Bu dosya bütün projelerin **tek kural kaynağıdır**. `burak-academy-simulati
 - Her yeni karar/kural kaydedilir ve öğretmene "📌 Eklendi: …" diye bildirilir: genel kural → **bu dosya (`KURALLAR.md`) Claude tarafından düzenlenip GitHub'a push edilir (otomatik; öğretmen hiçbir düğmeye basmaz, skill kartı önerilmez)**; yalnızca o projeye ait karar → o projenin hafızası/dokümanı. Güncellemeler yalnızca son oyuna uygulanır; eski oyunlar güncellenmez.
 - **Motor değişikliği:** önce ayrı bir deneme dalında (`deneme-…`) yapılır ve örnek oyunla gösterilir; öğretmen "beğendim" deyince Claude kendisi `main`'e birleştirip push eder (öğretmen GitHub'da bir şey yapmaz).
 
+- **Language (02.12.2026):** new rules, notes, indexes and docs are written in **English**; old Turkish text is translated to English when it is next edited (no separate translation job). Stays Turkish: everything YKS/MEB students see, quoted exam wording, student file names, code names and repo folder names, book titles.
+
 ## 2. Motor ve konu dosyaları (GitHub)
 - `add_repo` (owner: albaraachaaban00-prog, repo: burak-academy-motor, access: push) → `git clone --depth 1 https://github.com/albaraachaaban00-prog/burak-academy-motor motor`.
 - Önce `motor/KURALLAR.md` (bu dosya), sonra `motor/README.md` okunur (kısayollar ve şablonlar). Motor elle yeniden yazılmaz; proje dokümanlarındaki eski motor kopyaları arşivdir.
