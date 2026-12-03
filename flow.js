@@ -146,12 +146,12 @@ function build(k,fresh){ const el=G('ex'+k); if(!el) return; const l=LV[k], c=co
   if(NOSIM) el.innerHTML = `${expTop(k)}<div class="body"><div id="s3"></div></div>`; else
   el.innerHTML = `${expTop(k)}
   <div class="steps" id="stp">${T.steps.slice(0,l.hq?5:4).map((t,i)=>`<span data-s="${i}">${t}</span>`).join('')}</div>
-  ${anaQ(l)}${l.an?`<div class="mi" id="anmsg" style="padding:0 16px;font-size:13.5px">${T.anaLock}</div>`:''}
-  <div class="body stg-p${l.an?' anlock':''}" style="padding-bottom:4px"><span class="tag">${l.an?T.predTagAna:T.predTag}</span><div class="qrow"><span class="qn" style="background:${c}">?</span><div>${l.q}</div></div>
+  ${anaQ(l)}
+  <div class="body stg-p" style="padding-bottom:4px"><span class="tag">${l.an?T.predTagAna:T.predTag}</span><div class="qrow"><span class="qn" style="background:${c}">?</span><div>${l.q}</div></div>
   ${btns(l.o,'o1')}<div class="fb" id="fb1" aria-live="polite"></div><div id="anlk"></div></div>
-  <div id="labw"${l.an?' class="anlock"':''}><div class="simroot" style="display:contents"></div><div class="task" id="task">🔬 ${l.task}${T.tip}</div></div>
+  <div id="labw"><div class="simroot" style="display:contents"></div><div class="task" id="task">🔬 ${l.task}${T.tip}</div></div>
   <div class="body"><div id="s2"></div><div id="s3"></div></div>`;
-  if(NOSIM){ XS[k].unlocked=true; showPQ(k,false); } else { startSim(k,{}); stepDone(k,-1); }
+  if(NOSIM){ XS[k].unlocked=true; showPQ(k,false); } else { startSim(k,{}); stepDone(k,-1); bqRender(k,false); showPQ(k,false); }   /* kilit yok: bütün adımlar baştan açık */
   cqa(k,'#o1 button').forEach(b=>b.onclick=()=>predict(k,+b.dataset.k));
   cqa(k,'#oa button').forEach(b=>b.onclick=()=>anaAns(k,+b.dataset.k));
   drawMap(); }
@@ -191,9 +191,10 @@ function ans(k,step,ch){ const l=LV[k], cor=step===1?l.a:l.a2, ok=ch===cor; useE
   if(ok){ combo++; const gain=10+(combo>=2?5:0); addPts(gain); popText('+'+gain+(combo>=2?' 🔥':'')); fb.textContent=(step===1&&!NOSIM?T.okPred:T.ok)+(combo>=2?T.combo(combo):''); }
   else { combo=0; addPts(0); wrong.push('Exp'+(k+1)+'-'+(step===1?'P':'S')); fb.textContent=(step===1&&!NOSIM?T.noPred:T.no)+'ABC'[cor]+'.'; }
   hud();
-  if(step===1){ const s2=cid(k,'s2'); s2.innerHTML=`<div class="so stg-s"><div class="bq"><b style="color:#7c3aed">${T.so}</b> ${l.bq}</div>${btns(l.o2,'o2')}<div class="fb" id="fb2" aria-live="polite"></div></div>`;
-    cqa(k,'#o2 button').forEach(b=>b.onclick=()=>ans(k,2,+b.dataset.k)); setTimeout(()=>s2.scrollIntoView({behavior:'smooth',block:'center'}),600); return; }
-  stepDone(k,2); showPQ(k,true); }
+  if(step===1){ if(!cid(k,'o2')) bqRender(k,true); tryFinish(k); return; }
+  stepDone(k,2); if(!cid(k,'pq')) showPQ(k,true); tryFinish(k); }
+function bqRender(k,scroll){ const l=LV[k], s2=cid(k,'s2'); s2.innerHTML=`<div class="so stg-s"><div class="bq"><b style="color:#7c3aed">${T.so}</b> ${l.bq}</div>${btns(l.o2,'o2')}<div class="fb" id="fb2" aria-live="polite"></div></div>`;
+    cqa(k,'#o2 button').forEach(b=>b.onclick=()=>ans(k,2,+b.dataset.k)); if(scroll) setTimeout(()=>s2.scrollIntoView({behavior:'smooth',block:'center'}),600); }
 /* deney sonrası 2 soru: ✏️ kolay (pq) + 💎 zor (hq); Keşif'te ikisi de ⏱ 30 sn (zoru bitiren beklemez) */
 function qBox(kind,P){ const H=kind==='h', id=H?'hqo':'pq', fb=H?'fbh':'fbq', x=H?'hqx':'pqx', g=H?'hgo':'tgo', f=H?'hfill':'tfill', n=H?'hnum':'tnum';
   return `<div class="so ${H?'stg-h':'stg-q'}" style="background:${H?'#fff1f2':'#ecfeff'}"><span class="tag" style="color:#fff;background:${H?'#be123c':'#0891b2'}">${H?T.hardTag:T.easyTag} · ${STYLE_TAG}</span>${H?`<span class="mi" style="margin-left:6px;font-size:13px;font-weight:700">${T.hard20}</span>`:''}
@@ -221,9 +222,8 @@ function showHQ(k){ const l=LV[k], s5=cid(k,'s5'); if(!l.hq||!s5) return; s5.inn
 const PQT = {};
 function pqTimerStop(k){ if(PQT[k]){ clearInterval(PQT[k]); PQT[k]=null; } }
 function qTimerSetup(k){ pqTimerStop(k); const go=cid(k,'tgo'), msg=cid(k,'tmsg'), ops=['pq','hqo'].map(id=>cid(k,id)).filter(Boolean), obs=ops.flatMap(o=>[...o.querySelectorAll('button')]);
-  ops.forEach(o=>o.classList.add('twait')); obs.forEach(b=>b.disabled=true);
   go.onclick=()=>{ const end=Date.now()+PQ_SEC*1000; go.disabled=true; go.textContent=T.tRun;
-    ops.forEach(o=>o.classList.remove('twait')); obs.forEach(b=>b.disabled=false); msg.textContent='';
+    msg.textContent='';
     const tickT=()=>{ const f=cid(k,'tfill'), n=cid(k,'tnum'); if(!f||!n) return pqTimerStop(k);
       const left=Math.max(0,end-Date.now()), s=Math.ceil(left/1000); f.style.width=(left/(PQ_SEC*1000)*100)+'%'; n.textContent=T.tFmt(s); const low=s<=10; f.classList.toggle('low',low); n.classList.toggle('low',low);
       if(left<=0){ pqTimerStop(k); const X=XS[k]; if(!X.aq) practice(k,-1); if(LV[k].hq&&!X.ah) hard(k,-1); } };
@@ -239,10 +239,13 @@ function practice(k,ch){ const l=LV[k], P=l.pq, timeout=ch<0, ok=ch===P.a, LT='A
   if(ok){ combo++; const gain=10+(combo>=2?5:0); addPts(gain); popText('+'+gain+(combo>=2?' 🔥':'')); fb.textContent=T.ok+(combo>=2?T.combo(combo):''); }
   else { combo=0; addPts(0); markWrong('Exp'+(k+1)+'-Q'+(timeout?'⏰':''),P,ch); fb.textContent=(timeout?T.noTime:T.no)+LT[P.a]+'.'; }
   cid(k,'pqx').innerHTML=exBox(P,ch,ok);
-  const nc=(res[k][0]?1:0)+(res[k][1]?1:0)+(ok?1:0), s=NOSIM?1:Math.max(1,nc); stars[k]=s; stepDone(k,3);
-  cid(k,'s4').innerHTML=NOSIM?'':`<div class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</div>`;
-  if(s===3&&!NOSIM) confetti(40);
-  hud(); if(l.hq){ if(!TIMED) showHQ(k); else if(XS[k].ah) expFinish(k); } else expFinish(k); }
+  stepDone(k,3); hud(); if(l.hq&&!TIMED&&!cid(k,'hqo')) showHQ(k); tryFinish(k); }
+/* kilit yok: deney, tahmin, "Buna göre", kolay ve zor soru her sırayla yapılabilir; hepsi bitince deney tamam */
+function tryFinish(k){ const X=XS[k], l=LV[k]; if(!X||!X.aq) return;
+  const nc=(res[k][0]?1:0)+(res[k][1]?1:0)+(pq[k]?1:0), st=NOSIM?1:Math.max(1,nc), s4=cid(k,'s4');
+  if(s4) s4.innerHTML=NOSIM?'':`<div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>`;
+  const all=(NOSIM||(res[k][0]!==null&&res[k][1]!==null))&&(!l.hq||X.ah);
+  if(!all||X.fin) return; X.fin=true; stars[k]=st; if(st===3&&!NOSIM) confetti(40); hud(); expFinish(k); }
 function hard(k,ch){ const l=LV[k], P=l.hq, timeout=ch<0, ok=ch===P.a, LT='ABCDE'; useExp(k); hq[k]=ok; hqa[k]=timeout?undefined:ch; XS[k].ah=true;
   timerDone(k,timeout); markOpts(cqa(k,'#hqo button'),P.a,ch);
   const fb=cid(k,'fbh'); fb.style.color=''; fb.className='fb '+(ok?'ok':'no');
@@ -250,7 +253,7 @@ function hard(k,ch){ const l=LV[k], P=l.hq, timeout=ch<0, ok=ch===P.a, LT='ABCDE
   else { addPts(0); markWrong('Exp'+(k+1)+'-H'+(timeout?'⏰':''),P,ch); fb.textContent=(timeout?T.noTime:T.no)+LT[P.a]+'.'; }
   cid(k,'hqx').innerHTML=exBox(P,ch,ok); stepDone(k,4);
   const el=XS[k].el; const tp=el.querySelector('.top'); if(ok&&tp&&!tp.querySelector('.gem')) tp.insertAdjacentHTML('beforeend',`<span class="gem" title="${T.gemTitle}">💎</span>`);
-  hud(); if(!TIMED||XS[k].aq) expFinish(k); }
+  hud(); tryFinish(k); }
 /* 📌 çıkmış soru ikizi (PYQ): gerçek sorunun aynı fikri/stili, kopya değil; üstte sınav + yıl + soru no, altta resmî kitapçık linki; süresiz */
 function pyqRender(){ const el=G('pyqc'); if(!el) return; const P=PYQ, s=P.src||{};
   el.innerHTML=`<div class="top"><span class="lvl" style="background:#1d4ed8">📌</span><h2>${T.pyqTitle}</h2></div><div class="body"><div class="so" style="background:#eff6ff;border-left:5px solid #1d4ed8"><span class="tag" style="color:#fff;background:#1d4ed8">${T.pyqTag(s)}</span>
@@ -273,7 +276,7 @@ const sumCards=(list)=>list.map(([c,k])=>`<div class="scard" style="--c:${c.c}">
        ${c.lines.map((ln,j)=>`<div class="sline" id="sl${k}_${j}"><span>${ln[0]}</span> <span class="blank">?</span>
          <div class="sopts">${ln[1].map((o,q)=>`<button data-k="${k}" data-j="${j}" data-q="${q}">${o}</button>`).join('')}</div></div>`).join('')}
      </div>`).join('');
-function renderChSum(ci){ const C=CH[ci], el=G('chsum'); if(!el) return; const ks=chK(ci), ready=ks.every(k=>stars[k]);
+function renderChSum(ci){ const C=CH[ci], el=G('chsum'); if(!el) return; const ks=chK(ci), ready=true;   /* kilit yok (03.12.2026): sayfa özeti her zaman açık */
   const head=`<div class="top"><span class="lvl" style="background:${C.c}">${T.sumLv}</span><h2>${C.num} ${C.name}${T.ideas}</h2></div>`;
   if(!ready){ el.innerHTML=head+`<div class="body"><div class="locked" style="margin:6px 0 0">${T.sumLocked(ks.length)}</div></div>`; return; }
   enter('sum'+ci);
@@ -283,7 +286,7 @@ function renderChSum(ci){ const C=CH[ci], el=G('chsum'); if(!el) return; const k
    <div class="sbar"><div id="sfill"></div></div>
    <div class="sgrid">${sumCards(cards.map(k=>[SUMM[k],k]))}</div>
    <div id="csq"></div><div id="cdone"></div>
-   <button class="next" id="sgo" disabled>${T.fill(0,n)}</button></div>`;
+   <button class="next" id="sgo">${T.fill(0,n)}</button></div>`;
   const go=G('sgo'), nextTxt = lastCh ? T.toSummary : `${CH[ci+1].num} ${CH[ci+1].name} ▶`;
   const finish0=()=>{ if(C.q) { go.textContent=T.sumqFirst; sumQ(G('csq'),C.q,false,finish); } else finish(); };
   const finish=()=>{ sumDoneC[ci]=true; drawMap(); refreshTabs(); go.disabled=false; go.textContent=nextTxt;
@@ -319,7 +322,7 @@ function summary(){ clearT(); pos=ITEMS.length-2; enter('sum'); dropWrong(/^Sum/
    <div class="sbar"><div id="sfill"></div></div>
    <div class="sgrid">${sumCards(SUMM.map((c,k)=>[c,k]))}</div>
    <div id="sq"></div>
-   <button class="next" id="sgo" disabled>${T.fill(0,n)}</button></div></div>`;
+   <button class="next" id="sgo">${T.fill(0,n)}</button></div></div>`;
   const go=G('sgo');
   app.querySelectorAll('.sopts button').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k, j=+b.dataset.j, q=+b.dataset.q, ln=SUMM[k].lines[j], row=G(`sl${k}_${j}`);
     if(row.classList.contains('ok')) return;
