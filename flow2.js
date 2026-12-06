@@ -117,7 +117,7 @@ function resumePlay(){ const p=loadP(); if(!p) return startPlay(); resetVars(); 
   R=R||{}; first=first||{}; expl=expl||{}; SF=SF||{}; wrong=wrong||[]; misL=misL||[]; hud(); if(CSF) return chapSum(); if(STU&&pracDone()) return homework(); chapter(curCh||0); }
 
 /* ---------- ilerleme ---------- */
-const expOk = k => KES ? !!(rec('R'+k).ok && rec('Q'+k).ok) : !!(rec('R'+k).ok && rec('Q'+k).ok);
+const expOk = k => KES ? !!(rec('R'+k).ok && rec('Q'+k).ok) : !!rec('Q'+k).ok;   // öğrenci dosyasında "Buna göre" sorusu yok (06.12.2026)
 const sumOk = ci => (CH[ci].cards||[]).every(c=>SUMM[c].lines.every((_,j)=>SF[c+'_'+j])) && (!CH[ci].q || rec('S'+ci).ok);
 const chDone = ci => chK(ci).every(expOk) && (KES ? (!CH[ci].explain || !!expl[ci]) : sumOk(ci));
 const pracDone = () => CH.every((_,ci)=>chDone(ci)) && (!HASPYQ || rec('P').ok);
@@ -179,10 +179,9 @@ function buildExp(k){ const l=LV[k], a=l.an||{}, el=G('ex'+k), S=SIM[k]||{};
   if(TIMED) tmrSetup(k); }
 /* Sınıf çalışması: deneysiz — aynı soru + kolay soru */
 function buildPrac(k){ const l=LV[k], el=G('ex'+k);
-  el.innerHTML=expHead(k)+`<div class="body"><div id="rq${k}"></div><div id="pq${k}" style="margin-top:14px"></div></div>`
+  el.innerHTML=expHead(k)+`<div class="body"><div id="pq${k}"></div></div>`
    +(l.hq?`<details class="gem2"><summary>${T.hardBox}</summary><div><p class="mi" style="margin:0 0 4px;font-size:13.5px">${T.hardNote}</p><div id="hqb${k}"></div></div></details>`:'');
   if(l.hq) askQ(G('hqb'+k),'H'+k,l.hq,{exam:true,tag:T.hardTag+' · '+STYLE_TAG,c:'#be123c',bonus:true,code:`Exp${k+1}-H`,onDone:refresh});
-  askQ(G('rq'+k),'R'+k,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},{tag:T.predTagAna,c:'#7c3aed',code:`Exp${k+1}-R`,onDone:()=>done1(k)});
   askQ(G('pq'+k),'Q'+k,l.pq,{exam:true,tag:T.easyTag+' · '+STYLE_TAG,c:'#0891b2',code:`Exp${k+1}-Q`,onDone:()=>done1(k)}); }
 
 /* ⏱ 1 dk (yalnızca Keşif kolay sorusu): isteğe bağlı; bitince cevap GÖSTERİLMEZ, soru açık kalır, puan yok */
@@ -255,7 +254,7 @@ function homework(){ clearT(); pos=ITEMS.indexOf('hw'); drawMap(); const n=EXQ.l
 /* ---------- sonuç: sayım + ⭐ değerlendirme + rapor ---------- */
 function scored(){ const L=[]; // [key, başlık, soru, renk]
   { if(!CSF) LV.forEach((l,k)=>{ if(KES&&l.an&&l.an.q) L.push(['A'+k,`${T.exp} ${k+1} · ${T.qAna}`,l.an.q,'#ca8a04']);
-      L.push(['R'+k,`${T.exp} ${k+1} · ${T.qReal}`,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},'#1d4ed8']); L.push(['Q'+k,`${T.exp} ${k+1} · ${T.qEasy}`,l.pq,'#0891b2']); });
+      if(KES) L.push(['R'+k,`${T.exp} ${k+1} · ${T.qReal}`,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},'#1d4ed8']); L.push(['Q'+k,`${T.exp} ${k+1} · ${T.qEasy}`,l.pq,'#0891b2']); });
     if(STU) CH.forEach((c,ci)=>{ if(c.q) L.push(['S'+ci,`${T.qSum} · ${c.num}`,c.q,'#e8590c']); }); if(HASPYQ) L.push(['P',T.pyqTitle,PYQ,'#1d4ed8']); if(HASCS) (CHSUM.qs||[]).forEach((Q,i)=>L.push(['C'+i,`${T.qChs} ${i+1}`,Q,'#0f766e']));
     if(STU) EXQ.forEach((e,i)=>L.push(['E'+i,`${T.qHW} ${i+1} · ${e.lvl}`,e,e.c])); }
   return L; }
