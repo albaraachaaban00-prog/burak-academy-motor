@@ -11,6 +11,8 @@ const KES = PART==='kesif', STU = !KES, TST = STU, HWK = false, NOSIM = !KES, TI
 const addAns=Q=>{ if(Q&&Q.ex&&!/(Cevap|Answer):\s*[A-E]/.test(Q.ex)) Q.ex+=` <b>${LANG==='en'?'Answer':'Cevap'}: ${LT[Q.a]}</b>`; };
 LV.forEach(l=>{ addAns(l.pq); addAns(l.hq); }); CH.forEach(c=>addAns(c.q)); if(typeof SUMQ!=='undefined') addAns(SUMQ); if(typeof HW!=='undefined') HW.forEach(addAns); if(typeof PYQ!=='undefined') addAns(PYQ);
 const HASPYQ = typeof PYQ!=='undefined' && STU;
+const HASCS = typeof CHSUM!=='undefined' && STU;   // 📚 bölüm özeti: konu özetlerinden FARKLI (konular arası bağlantılar) + en az soruyla bütün fikirler
+if(typeof CHSUM!=='undefined') (CHSUM.qs||[]).forEach(addAns);
 const lvRank=e=>{ const i=T.lv.indexOf(e.lvl); return i<0?9:i; };
 const EXQ = (typeof HW!=='undefined'?HW:[]).map((e,i)=>[e,i]).sort((x,y)=>lvRank(x[0])-lvRank(y[0])||x[1]-y[1]).map(x=>x[0]);
 const nLv=(L,i)=>L.filter(x=>x.lvl===T.lv[i]).length;
@@ -42,6 +44,7 @@ details.gem2 > div { padding:0 14px 14px; }
 .srt-bins { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
 .srt-bin { cursor:pointer; border:3px dashed var(--c); border-radius:14px; padding:10px; min-height:90px; background:color-mix(in srgb,var(--c) 10%,#fff); }
 .srt-bin > b { display:block; color:var(--c); font-size:15px; margin-bottom:6px; } .srt-in { display:flex; flex-wrap:wrap; gap:6px; }
+.chain { margin-top:10px; } .chR { background:#f0fdfa; border:2px solid #99f6e4; border-radius:12px; padding:8px 10px; } .chR.ok { background:#dcfce7; } .chA { text-align:center; font-size:22px; color:#0f766e; line-height:1.2; }
 .rate2 { display:flex; justify-content:center; gap:6px; margin:8px 0; } .rate2 button { font-size:34px; background:none; border:none; cursor:pointer; filter:grayscale(1); opacity:.5; }
 .rate2 button.on { filter:none; opacity:1; }
 .fbk2 { margin-top:14px; background:#f8fafc; border:2px solid #e2e8f0; border-radius:16px; padding:14px; text-align:left; }
@@ -111,20 +114,21 @@ function intro(){ pos=-1; drawMap(); const rule=(ic,bg,t)=>`<div class="rule"><b
   const s=student(); G('sname').value=s.name; G('sclass').value=s.cls; ['sname','sclass'].forEach(id=>G(id).oninput=()=>nameOk(true)); nameOk(false); fchip(); }
 function startPlay(){ resetVars(); clearP(); attempt=(+store.get('lab_attempts_'+GAME.id)||0)+1; store.set('lab_attempts_'+GAME.id,attempt); t0=Date.now(); hud(); chapter(0); }
 function resumePlay(){ const p=loadP(); if(!p) return startPlay(); resetVars(); ({pts,bonus,R,first,expl,SF,sumDone,rate,sugg,fbSent,wrong,misL,t0,attempt,curCh}=p);
-  R=R||{}; first=first||{}; expl=expl||{}; SF=SF||{}; wrong=wrong||[]; misL=misL||[]; hud(); if(STU&&pracDone()) return homework(); chapter(curCh||0); }
+  R=R||{}; first=first||{}; expl=expl||{}; SF=SF||{}; wrong=wrong||[]; misL=misL||[]; hud(); if(STU&&pracDone()) return HASCS&&!csOk() ? chapSum() : homework(); chapter(curCh||0); }
 
 /* ---------- ilerleme ---------- */
 const expOk = k => KES ? !!(rec('R'+k).ok && rec('Q'+k).ok) : !!(rec('R'+k).ok && rec('Q'+k).ok);
 const sumOk = ci => (CH[ci].cards||[]).every(c=>SUMM[c].lines.every((_,j)=>SF[c+'_'+j])) && (!CH[ci].q || rec('S'+ci).ok);
 const chDone = ci => chK(ci).every(expOk) && (KES ? (!CH[ci].explain || !!expl[ci]) : sumOk(ci));
 const pracDone = () => CH.every((_,ci)=>chDone(ci)) && (!HASPYQ || rec('P').ok);
-const ITEMS = KES ? ['labs','end'] : ['labs','hw','end'];
+const ITEMS = KES ? ['labs','end'] : HASCS ? ['labs','chs','hw','end'] : ['labs','hw','end'];
+const csOk = () => !HASCS || (CHSUM.lines.every((_,j)=>SF['c_'+j]) && (CHSUM.qs||[]).every((_,i)=>rec('C'+i).ok));
 function drawMap(){ const m=G('map'); const nd=CH.filter((_,ci)=>chDone(ci)).length, hwd=EXQ.filter((_,i)=>rec('E'+i).ok).length;
-  const PM={labs:[KES?'🔍':'✏️',KES?T.mapLabs2:T.mapPrac2,nd===CH.length,`${nd}/${CH.length}`], final:['📋',T.mapSum2,sumDone,''], hw:['📝',T.mapHW2,hwd===EXQ.length,`${hwd}/${EXQ.length}`], end:['🏆',T.mapEnd2,pos===ITEMS.length-1,'']};
+  const PM={labs:[KES?'🔍':'✏️',KES?T.mapLabs2:T.mapPrac2,nd===CH.length,`${nd}/${CH.length}`], final:['📋',T.mapSum2,sumDone,''], chs:['📚',T.mapChs,HASCS&&csOk(),''], hw:['📝',T.mapHW2,hwd===EXQ.length,`${hwd}/${EXQ.length}`], end:['🏆',T.mapEnd2,pos===ITEMS.length-1,'']};
   m.innerHTML=ITEMS.map((t,i)=>{ const [ic,nm,dn,sub]=PM[t]; return `<button class="node big ${dn?'done':''} ${i===pos?'cur':''}" data-i="${i}" title="${nm}">${ic}<small class="lb">${i+1}. ${nm}${sub?' · '+sub:''}</small></button>`; }).join('');
   m.querySelectorAll('.node').forEach(b=>b.onclick=()=>goTo(+b.dataset.i)); }
 function goTo(i){ if(!t0){ popText(T.needName); return; } clearT(); const t=ITEMS[i];
-  if(t==='labs') chapter(curCh); else if(t==='hw') homework(); else end(); }
+  if(t==='labs') chapter(curCh); else if(t==='chs') chapSum(); else if(t==='hw') homework(); else end(); }
 function fchip(){ let b=G('fchip'); if(!b){ b=document.createElement('button'); b.id='fchip'; b.className='fchip';
     b.onclick=()=>{ const t=app.querySelector('[data-todo="1"]'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }; document.body.appendChild(b); }
   const n=app.querySelectorAll('[data-todo="1"]').length; b.style.display=n?'':'none'; b.textContent=T.next(n); }
@@ -132,7 +136,7 @@ function refresh(){ drawMap(); fchip(); QSA('.ctab').forEach(b=>{ const j=+b.dat
 
 /* ---------- konu sayfası (Keşif ve Sınıf çalışması) ---------- */
 function chapter(ci){ clearT(); Object.keys(PQT).forEach(pqStop); curCh=ci; pos=0; const C=CH[ci], ks=chK(ci), last=ci===CH.length-1; drawMap(); saveP();
-  const nextBtn = !last ? T.nextTopic(CH[ci+1].num+' '+CH[ci+1].name) : KES ? T.toEnd : T.toHW;
+  const nextBtn = !last ? T.nextTopic(CH[ci+1].num+' '+CH[ci+1].name) : KES ? T.toEnd : HASCS ? T.toChs : T.toHW;
   app.innerHTML = (ONE?'':`<div class="ctabs">${CH.map((c,j)=>`<button class="ctab ${j===ci?'on':''}" data-c="${j}" style="--c:${c.c}"><b>${chDone(j)?'✓ ':''}${c.num}</b><span>${c.name}</span><small>${KES?T.topicLv:T.topicLvT}</small></button>`).join('')}</div>`)
    + ks.map(k=>`<div class="card" id="ex${k}" data-todo="${expOk(k)?0:1}" style="margin-top:12px"></div>`).join('')
    + (KES&&C.explain?`<div class="card" id="expl${ci}" data-todo="${expl[ci]?0:1}"></div>`:'')
@@ -144,7 +148,7 @@ function chapter(ci){ clearT(); Object.keys(PQT).forEach(pqStop); curCh=ci; pos=
   if(STU&&last&&HASPYQ) pyqCard();
   if(STU) topicSum(ci);
   app.querySelectorAll('.ctab').forEach(b=>b.onclick=()=>chapter(+b.dataset.c));
-  G('pgnext').onclick=()=>{ if(!last) chapter(ci+1); else if(KES) end(); else homework(); };
+  G('pgnext').onclick=()=>{ if(!last) chapter(ci+1); else if(KES) end(); else if(HASCS) chapSum(); else homework(); };
   fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
 const expHead=k=>{ const l=LV[k]; return `<div class="top"><span class="lvl" style="background:${col(l.part)}">${T.expLv} ${k+1}</span><h2>${l.title}</h2></div>`; };
 const done1=k=>{ const el=G('ex'+k); if(el&&expOk(k)) el.dataset.todo='0'; refresh(); };
@@ -219,8 +223,24 @@ function topicSum(ci){ const C=CH[ci], el=G('tsum'+ci), cards=C.cards||[]; const
     row.classList.add('ok'); row.querySelector('.blank').textContent=ln[1][q]; SF[k+'_'+j]=true; bar(); hud(); fin(); });
   if(C.q) askQ(G('sq'+ci),'S'+ci,C.q,{exam:true,tag:T.sumqTag+' · '+STYLE_TAG,c:'#e8590c',code:'SumQ'+(ci+1),onDone:fin}); }
 
+/* ---------- 📚 Bölüm özeti (öğrenci dosyası, son konudan sonra): konu özetlerini TEKRARLAMAZ — konular arası büyük resim zinciri + en az soruyla bütün fikirler ---------- */
+function chapSum(){ clearT(); pos=ITEMS.indexOf('chs'); drawMap(); const L=CHSUM.lines, n=L.length;
+  app.innerHTML=`<div class="card"><div class="top"><span class="lvl" style="background:#0f766e">${T.chsTitle}</span><h2>${TOPIC.no} ${TOPIC.name}</h2></div><div class="body">
+   <p class="mi">${T.chsIntro(n)}</p><div class="sbar"><div id="cfill"></div></div>
+   <div class="chain" style="--c:#0f766e">${L.map((ln,j)=>`${j?'<div class="chA">⬇</div>':''}<div class="sline chR" id="cl${j}"><span>${ln[0]}</span> <span class="blank">?</span><div class="sopts">${ln[1].map((o,q)=>`<button data-j="${j}" data-q="${q}">${o}</button>`).join('')}</div></div>`).join('')}</div></div></div>`
+   + (CHSUM.qs||[]).map((_,i)=>`<div class="card" id="cq${i}" data-todo="${rec('C'+i).ok?0:1}"><div class="body" id="cqb${i}"></div></div>`).join('')
+   + `<div class="card"><div class="body"><button class="next" id="cgo">${T.toHW}</button></div></div>`;
+  const bar=()=>{ G('cfill').style.width=(L.filter((_,j)=>SF['c_'+j]).length/n*100)+'%'; };
+  L.forEach((ln,j)=>{ if(SF['c_'+j]){ const r=G('cl'+j); r.classList.add('ok'); r.querySelector('.blank').textContent=ln[1][ln[2]]; } }); bar();
+  app.querySelectorAll('.chain .sopts button').forEach(b=>b.onclick=()=>{ const j=+b.dataset.j, q=+b.dataset.q, ln=L[j], row=G('cl'+j);
+    if(row.classList.contains('ok')) return;
+    if(q!==ln[2]){ b.classList.add('no'); b.disabled=true; const code='ChSum'+(j+1); if(!wrong.includes(code)) wrong.push(code); hud(); return; }
+    row.classList.add('ok'); row.querySelector('.blank').textContent=ln[1][q]; SF['c_'+j]=true; bar(); hud(); refresh(); });
+  (CHSUM.qs||[]).forEach((Q,i)=>askQ(G('cqb'+i),'C'+i,Q,{exam:true,no:i+1,c:'#0f766e',tag:T.chsQTag+' · '+STYLE_TAG,code:'ChSumQ'+(i+1),onDone:()=>{ G('cq'+i).dataset.todo='0'; refresh(); }}));
+  G('cgo').onclick=homework; fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
+
 /* ---------- 📝 Ödev (tek set: kolay → orta → zor) ---------- */
-function homework(){ clearT(); pos=1; drawMap(); const n=EXQ.length;
+function homework(){ clearT(); pos=ITEMS.indexOf('hw'); drawMap(); const n=EXQ.length;
   app.innerHTML=`<div class="card"><div class="top"><span class="lvl" style="background:#e5484d">${T.hwTitle}</span><h2>${TOPIC.no} ${TOPIC.name} · ${n}${T.qWord}</h2></div><div class="body"><p class="mi">${T.hwIntro}</p></div></div>`
    + EXQ.map((e,i)=>`<div class="card" id="eq${i}" data-todo="${rec('E'+i).ok?0:1}"><div class="body" id="eb${i}"></div></div>`).join('')
    + `<div class="card"><div class="body"><button class="next" id="enb">${T.toEnd2}</button></div></div>`;
@@ -232,14 +252,14 @@ function homework(){ clearT(); pos=1; drawMap(); const n=EXQ.length;
 function scored(){ const L=[]; // [key, başlık, soru, renk]
   { LV.forEach((l,k)=>{ if(KES&&l.an&&l.an.q) L.push(['A'+k,`${T.exp} ${k+1} · ${T.qAna}`,l.an.q,'#ca8a04']);
       L.push(['R'+k,`${T.exp} ${k+1} · ${T.qReal}`,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},'#1d4ed8']); L.push(['Q'+k,`${T.exp} ${k+1} · ${T.qEasy}`,l.pq,'#0891b2']); });
-    if(STU) CH.forEach((c,ci)=>{ if(c.q) L.push(['S'+ci,`${T.qSum} · ${c.num}`,c.q,'#e8590c']); }); if(HASPYQ) L.push(['P',T.pyqTitle,PYQ,'#1d4ed8']);
+    if(STU) CH.forEach((c,ci)=>{ if(c.q) L.push(['S'+ci,`${T.qSum} · ${c.num}`,c.q,'#e8590c']); }); if(HASPYQ) L.push(['P',T.pyqTitle,PYQ,'#1d4ed8']); if(HASCS) (CHSUM.qs||[]).forEach((Q,i)=>L.push(['C'+i,`${T.qChs} ${i+1}`,Q,'#0f766e']));
     if(STU) EXQ.forEach((e,i)=>L.push(['E'+i,`${T.qHW} ${i+1} · ${e.lvl}`,e,e.c])); }
   return L; }
 const hardL=()=>STU?LV.map((l,k)=>l.hq?['H'+k,`${T.exp} ${k+1} · ${T.qHard}`,l.hq,'#be123c']:null).filter(Boolean):[];
 const cnt=()=>{ const L=scored(), H=hardL(); return {n:L.length, g:L.filter(([k])=>R[k]&&R[k].f===true).length, d:L.filter(([k])=>R[k]&&R[k].ok).length,
   hn:H.length, hg:H.filter(([k])=>R[k]&&R[k].f===true).length, en:KES?CH.filter(c=>c.explain).length:0, eg:KES?CH.filter((c,ci)=>c.explain&&expl[ci]).length:0,
   tries:L.reduce((a,[k])=>a+(R[k]?R[k].t:0),0)}; };
-function notDone(){ const a=scored().filter(([k])=>!(R[k]&&R[k].ok)).map(([,t])=>t); if(STU) CH.forEach((c,ci)=>{ if(!sumOk(ci)) a.push('Summary '+c.num); }); if(KES) CH.forEach((c,ci)=>{ if(c.explain&&!expl[ci]) a.push('Explain '+c.num); }); return a.join(', '); }
+function notDone(){ const a=scored().filter(([k])=>!(R[k]&&R[k].ok)).map(([,t])=>t); if(STU) CH.forEach((c,ci)=>{ if(!sumOk(ci)) a.push('Summary '+c.num); }); if(HASCS&&!csOk()) a.push('Chapter summary'); if(KES) CH.forEach((c,ci)=>{ if(c.explain&&!expl[ci]) a.push('Explain '+c.num); }); return a.join(', '); }
 function buildPayload(){ const s=student(), c=cnt();
   return {curriculum:GAME.curriculum, game:GAME.title, name:s.name, cls:s.cls, attempt, minutes:Math.max(1,Math.round((Date.now()-t0)/60000)),
     stars:c.hn?`💎 ${c.hg}/${c.hn}`:'-', points:pts, finalCheck:`First try ${c.g}/${c.n} · Tries ${c.tries}`+(c.en?` · Explained ${c.eg}/${c.en}`:''),

@@ -16,7 +16,7 @@ LEVELS=('EASY','MEDIUM','HARD') if EN else ('KOLAY','ORTA','ZOR')
 # ---------- v2 veri kontrolü ----------
 def check2():
     if not shutil.which('node'): print('! node yok: veri kontrolü atlandı'); return
-    js=rd(os.path.join(M,'qhelp.js'))+'\n'+_t+"\nconsole.log(JSON.stringify({LV,CH,SUMM,SUMQ:typeof SUMQ!=='undefined'?SUMQ:null,HW:typeof HW!=='undefined'?HW:[],PYQ:typeof PYQ!=='undefined'?PYQ:null}))"
+    js=rd(os.path.join(M,'qhelp.js'))+'\n'+_t+"\nconsole.log(JSON.stringify({LV,CH,SUMM,SUMQ:typeof SUMQ!=='undefined'?SUMQ:null,HW:typeof HW!=='undefined'?HW:[],PYQ:typeof PYQ!=='undefined'?PYQ:null,CHSUM:typeof CHSUM!=='undefined'?CHSUM:null}))"
     r=subprocess.run(['node','-e',js],capture_output=True,text=True)
     if r.returncode: print(r.stderr); sys.exit('✗ data.js çalışmıyor')
     d=json.loads(r.stdout); err=[]
@@ -46,6 +46,15 @@ def check2():
             if not (0<=ln[2]<len(ln[1])): err.append(f'Özet {i+1}.{j+1}: cevap şık dışında')
     if d['SUMQ']: q('Özet sorusu',d['SUMQ'])
     if d['PYQ']: q('Çıkmış soru',d['PYQ'])
+    cs=d.get('CHSUM')
+    if cs:
+        for j,ln in enumerate(cs.get('lines') or []):
+            if not (0<=ln[2]<len(ln[1])): err.append(f'Bölüm özeti {j+1}: cevap şık dışında')
+        for i,Q in enumerate(cs.get('qs') or []): q(f'Bölüm özet sorusu {i+1}',Q)
+        tl=set(ln[0] for c in d['SUMM'] for ln in c['lines'])
+        for ln in cs.get('lines') or []:
+            if ln[0] in tl: err.append('Bölüm özeti konu özetini tekrar ediyor: '+ln[0])
+    elif len(d['CH'])>1: print('  ! birden çok konu var ama bölüm özeti (CHSUM) yok')
     L=d['HW']
     for i,Q in enumerate(L):
         q(f'Ödev {i+1}',Q)

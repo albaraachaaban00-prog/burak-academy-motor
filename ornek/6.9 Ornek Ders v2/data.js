@@ -1,5 +1,5 @@
 /* ÖRNEK DERS v2 (06.12.2026): 2 konu, her konuda 1 deney — motor değişikliklerini ucuza denemek için.
-   Keşif (öğretmen): 🤔 ilk soru → 💡 BENZETME (1 resim + 1 soru) → 🔬 GERÇEK (+ aynı soru) → ✏️ kolay soru → 🗣️ anlat. Öğrenci dosyası: her deneyin soruları + 💎 zor soru → konu özeti + özet sorusu → en sonda Ödev */
+   Keşif (öğretmen): 🤔 ilk soru → 💡 BENZETME (1 resim + 1 soru) → 🔬 GERÇEK (+ aynı soru) → ✏️ kolay soru → 🗣️ anlat. Öğrenci dosyası: her deneyin soruları + 💎 zor soru → konu özeti + özet sorusu → 📚 bölüm özeti (farklı: büyük resim zinciri) + bölüm soruları → Ödev */
 const TOPIC = {no:'6.9', name:'Sera Etkisi (ÖRNEK v2)', id:'6-9-ornek-v2', welcome:'İklim Laboratuvarına hoş geldiniz! 🌍', badge:'İklim', icon:'🌍', curriculum:'YKS', v:2};
 const LV = [
  {part:'B', title:'Sera gazları Dünya’yı nasıl ısıtır?',
@@ -57,6 +57,23 @@ const SUMM = [
   pic:`<rect width="200" height="115" fill="#f5f3ff"/>${earth(100,'#a3a3a3')}<text x="14" y="88" font-size="28">🏭</text><text x="58" y="88" font-size="28">🪓</text><text x="110" y="88" font-size="28">🚌</text><text x="152" y="88" font-size="28">🌳</text>`,
   lines:[['Baca, egzoz, ısınma gazları →',['musluğu açar','musluğu kısar'],0],['Orman kesimi →',['gideri açar','gideri tıkar'],1],['Toplu taşıma, geri dönüşüm →',['tedbirdir','nedendir'],0],['Ağaçlandırma CO₂’yi →',['artırır','azaltır'],1]]}
 ];
+/* 📚 bölüm özeti (öğrenci dosyası, son konudan sonra): konu özetlerini tekrar etmez — konuları birleştiren neden-sonuç zinciri + en az soruyla bütün fikirler */
+const CHSUM = {
+ lines:[['İnsan faaliyetleri (fabrika, araç, orman kesimi) →',['sera gazını artırır','sera gazını azaltır'],0],
+        ['Sera gazı artınca Dünya’nın “montu” →',['incelir','kalınlaşır'],1],
+        ['Mont kalınlaşınca uzaya kaçan ısı →',['azalır','artar'],0],
+        ['Ortalama sıcaklığın yıllar içinde artmasına →',['küresel ısınma denir','sera etkisi denir'],0],
+        ['Zinciri yavaşlatmak için →',['musluğu kısmak, gideri açık tutmak','musluğu açmak, gideri tıkamak'],0]],
+ qs:[
+  {q:'K: Orman kesimi ve egzoz gazları artar.<br>L: Uzaya kaçan ısı azalır.<br>M: Atmosferdeki sera gazı miktarı artar.<br>N: Dünya’nın ortalama sıcaklığı artar.<br>Bu olayların neden–sonuç sırası aşağıdakilerin hangisinde doğru verilmiştir?',
+   o:SEQ('KMLN','MKLN','KLMN','KMNL','NMLK'), a:0,
+   ex:'İnsan faaliyetleri (K) → sera gazı artar (M) → daha az ısı kaçar (L) → sıcaklık artar (N).',
+   mis:{1:'Sera gazını artıran nedir? Zincirin başını düşünün.',2:'Isının daha az kaçmasının nedeni nedir?',3:'Sıcaklık, ısı daha az kaçtığı için mi artar?',4:'Sıcaklık artışı zincirin başı mı, sonu mu?'}},
+  {q:'I. Güneş ışınlarının bir kısmı uzaya yansır.<br>II. Sera etkisi olmasaydı Dünya daha sıcak olurdu.<br>III. Ağaçlandırma ve toplu taşıma sera gazı artışını yavaşlatır.<br>Yukarıdaki yargılardan hangileri doğrudur?',
+   o:ROM('I','II','I,II','I,III','I,II,III'), a:3,
+   ex:'I ve III doğru. II yanlış: sera etkisi olmasaydı Dünya ≈ −18 °C ile çok daha <b>soğuk</b> olurdu (montsuz kalmak gibi).',
+   mis:{0:'Ağaçlandırma gideri açar mı?',1:'Montsuz kalınca ısınır mısınız?',2:'Montsuz kalınca ısınır mısınız?',4:'Montsuz kalınca ısınır mısınız?'}}]
+};
 /* 📝 ödev: tek set — her fikir en az 1 soruda; 2 kolay, 1 orta, 1 zor */
 const K='#16a34a', O='#e8590c', Z='#e5484d';
 const HW = [
