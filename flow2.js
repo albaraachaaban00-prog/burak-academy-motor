@@ -7,11 +7,11 @@
    Sonuç ekranı: ⭐ değerlendirme + öneri kutusu → rapor. */
 const app = G('app');
 const PART = (typeof PART_SET!=='undefined') ? PART_SET : 'kesif';
-const KES = PART==='kesif', STU = !KES, TST = STU, HWK = false, NOSIM = !KES, TIMED = KES, PQ_SEC = 60, LT = 'ABCDE';
+const KES = PART==='kesif', CSF = PART==='bolum', STU = PART==='ogr', TST = STU, HWK = false, NOSIM = !KES, TIMED = KES, PQ_SEC = 60, LT = 'ABCDE';
 const addAns=Q=>{ if(Q&&Q.ex&&!/(Cevap|Answer):\s*[A-E]/.test(Q.ex)) Q.ex+=` <b>${LANG==='en'?'Answer':'Cevap'}: ${LT[Q.a]}</b>`; };
 LV.forEach(l=>{ addAns(l.pq); addAns(l.hq); }); CH.forEach(c=>addAns(c.q)); if(typeof SUMQ!=='undefined') addAns(SUMQ); if(typeof HW!=='undefined') HW.forEach(addAns); if(typeof PYQ!=='undefined') addAns(PYQ);
 const HASPYQ = typeof PYQ!=='undefined' && STU;
-const HASCS = typeof CHSUM!=='undefined' && STU;   // 📚 bölüm özeti: konu özetlerinden FARKLI (konular arası bağlantılar) + en az soruyla bütün fikirler
+const HASCS = typeof CHSUM!=='undefined' && CSF;     // 📚 bölüm özeti: konu özetlerinden FARKLI (konular arası bağlantılar) + en az soruyla bütün fikirler
 if(typeof CHSUM!=='undefined') (CHSUM.qs||[]).forEach(addAns);
 const lvRank=e=>{ const i=T.lv.indexOf(e.lvl); return i<0?9:i; };
 const EXQ = (typeof HW!=='undefined'?HW:[]).map((e,i)=>[e,i]).sort((x,y)=>lvRank(x[0])-lvRank(y[0])||x[1]-y[1]).map(x=>x[0]);
@@ -53,7 +53,7 @@ details.gem2 > div { padding:0 14px 14px; }
 
 /* ---------- durum ---------- */
 let pts=0, bonus=0, R={}, first={}, expl={}, SF={}, sumDone=false, rate=0, sugg='', fbSent=false, wrong=[], misL=[], t0=0, attempt=0, who={name:'',cls:''}, pos=0, curCh=0;
-const GAME = {curriculum:CURR, id:TOPIC.id+(KES?'-kesif':'-ogrenci'), title:TOPIC.no+' '+TOPIC.name+' · '+(KES?T.partTch:T.partStu)};
+const GAME = {curriculum:CURR, id:TOPIC.id+(KES?'-kesif':CSF?'-bolum-ozeti':'-ogrenci'), title:TOPIC.no+' '+TOPIC.name+' · '+(KES?T.partTch:CSF?T.partChs:T.partStu)};
 const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
 const PKEY = 'lab2_prog_'+GAME.id;
 function saveP(){ if(!t0) return; try{ store.set(PKEY, JSON.stringify({pts,bonus,R,first,expl,SF,sumDone,rate,sugg,fbSent,wrong,misL,t0,attempt,curCh,saved:Date.now()})); }catch(e){} }
@@ -101,27 +101,27 @@ function nameOk(save){ const n=G('sname'), c=G('sclass'), ok=n.value.trim()&&c.v
   G('enter').disabled=!ok; if(G('resume')) G('resume').disabled=!ok; who={name:n.value.trim(), cls:c.value.trim()};
   if(save){ store.set('lab_name',who.name); store.set('lab_class',who.cls); } }
 function intro(){ pos=-1; drawMap(); const rule=(ic,bg,t)=>`<div class="rule"><b class="n" style="background:${bg}">${ic}</b><span>${t}</span></div>`, saved=loadP();
-  const rules = HWK ? rule('📝','#e5484d',T.rAll) : TST ? rule('✏️','#0891b2',T.rAll)+rule('📋','#14213d',T.rSum(typeof SUMQ!=='undefined'))
+  const rules = CSF ? rule('📚','#0f766e',T.rAll) : HWK ? rule('📝','#e5484d',T.rAll) : TST ? rule('✏️','#0891b2',T.rAll)+rule('📋','#14213d',T.rSum(typeof SUMQ!=='undefined'))
     : rule('🤔','#7c3aed',T.rK1)+rule('💡','#ca8a04',T.rK2)+rule('🔬','#2b8fd6',T.rK3)+rule('⭐','#e8590c',T.rAll)+rule('⏱','#0891b2',T.rTime)+rule('🗣️','#14213d',T.rK4);
   app.innerHTML=`<div class="card intro"><div class="top"><span class="lvl" style="background:#7c3aed">${T.start}</span><h2>${TOPIC.no} ${TOPIC.name}</h2></div><div class="body">
   <div class="qrow" style="font-size:22px;font-weight:800;color:#14213d">${TOPIC.welcome}</div>
-  <p>${HWK?T.introH(EXQ.length,nLv(EXQ,0),nLv(EXQ,1),nLv(EXQ,2)):TST?T.introT(LV.length):T.introK(CH.length)}</p>
+  <p>${CSF?T.introC:HWK?T.introH(EXQ.length,nLv(EXQ,0),nLv(EXQ,1),nLv(EXQ,2)):TST?T.introT(LV.length):T.introK(CH.length)}</p>
   <div class="rules">${rules}</div>
   <div class="who"><label>${T.name}<input id="sname" maxlength="60" autocomplete="off" placeholder="${T.namePh}"></label>
    <label>${T.cls}<input id="sclass" maxlength="20" autocomplete="off" placeholder="${T.clsPh}"></label></div>
   ${saved?`<button class="next" id="resume" onclick="resumePlay()" style="background:linear-gradient(135deg,#16a34a,#0891b2)">${T.resume}</button>`:''}
   <button class="next" id="enter" onclick="startPlay()" ${saved?'style="background:#64748b;box-shadow:none"':''}>${saved?T.restart:HWK?T.startHW:T.startLab}</button></div></div>`;
   const s=student(); G('sname').value=s.name; G('sclass').value=s.cls; ['sname','sclass'].forEach(id=>G(id).oninput=()=>nameOk(true)); nameOk(false); fchip(); }
-function startPlay(){ resetVars(); clearP(); attempt=(+store.get('lab_attempts_'+GAME.id)||0)+1; store.set('lab_attempts_'+GAME.id,attempt); t0=Date.now(); hud(); chapter(0); }
+function startPlay(){ resetVars(); clearP(); attempt=(+store.get('lab_attempts_'+GAME.id)||0)+1; store.set('lab_attempts_'+GAME.id,attempt); t0=Date.now(); hud(); CSF ? chapSum() : chapter(0); }
 function resumePlay(){ const p=loadP(); if(!p) return startPlay(); resetVars(); ({pts,bonus,R,first,expl,SF,sumDone,rate,sugg,fbSent,wrong,misL,t0,attempt,curCh}=p);
-  R=R||{}; first=first||{}; expl=expl||{}; SF=SF||{}; wrong=wrong||[]; misL=misL||[]; hud(); if(STU&&pracDone()) return HASCS&&!csOk() ? chapSum() : homework(); chapter(curCh||0); }
+  R=R||{}; first=first||{}; expl=expl||{}; SF=SF||{}; wrong=wrong||[]; misL=misL||[]; hud(); if(CSF) return chapSum(); if(STU&&pracDone()) return homework(); chapter(curCh||0); }
 
 /* ---------- ilerleme ---------- */
 const expOk = k => KES ? !!(rec('R'+k).ok && rec('Q'+k).ok) : !!(rec('R'+k).ok && rec('Q'+k).ok);
 const sumOk = ci => (CH[ci].cards||[]).every(c=>SUMM[c].lines.every((_,j)=>SF[c+'_'+j])) && (!CH[ci].q || rec('S'+ci).ok);
 const chDone = ci => chK(ci).every(expOk) && (KES ? (!CH[ci].explain || !!expl[ci]) : sumOk(ci));
 const pracDone = () => CH.every((_,ci)=>chDone(ci)) && (!HASPYQ || rec('P').ok);
-const ITEMS = KES ? ['labs','end'] : HASCS ? ['labs','chs','hw','end'] : ['labs','hw','end'];
+const ITEMS = KES ? ['labs','end'] : CSF ? ['chs','end'] : ['labs','hw','end'];
 const csIds = () => HASCS ? (CHSUM.full||[]).flatMap(([g,ls],gi)=>ls.map((_,j)=>'f'+gi+'_'+j)).concat((CHSUM.main||CHSUM.lines||[]).map((_,j)=>'m'+j)) : [];
 const csOk = () => !HASCS || (csIds().every(id=>SF['c_'+id]) && (CHSUM.qs||[]).every((_,i)=>rec('C'+i).ok));
 function drawMap(){ const m=G('map'); const nd=CH.filter((_,ci)=>chDone(ci)).length, hwd=EXQ.filter((_,i)=>rec('E'+i).ok).length;
@@ -137,7 +137,7 @@ function refresh(){ drawMap(); fchip(); QSA('.ctab').forEach(b=>{ const j=+b.dat
 
 /* ---------- konu sayfası (Keşif ve Sınıf çalışması) ---------- */
 function chapter(ci){ clearT(); Object.keys(PQT).forEach(pqStop); curCh=ci; pos=0; const C=CH[ci], ks=chK(ci), last=ci===CH.length-1; drawMap(); saveP();
-  const nextBtn = !last ? T.nextTopic(CH[ci+1].num+' '+CH[ci+1].name) : KES ? T.toEnd : HASCS ? T.toChs : T.toHW;
+  const nextBtn = !last ? T.nextTopic(CH[ci+1].num+' '+CH[ci+1].name) : KES ? T.toEnd : T.toHW;
   app.innerHTML = (ONE?'':`<div class="ctabs">${CH.map((c,j)=>`<button class="ctab ${j===ci?'on':''}" data-c="${j}" style="--c:${c.c}"><b>${chDone(j)?'✓ ':''}${c.num}</b><span>${c.name}</span><small>${KES?T.topicLv:T.topicLvT}</small></button>`).join('')}</div>`)
    + ks.map(k=>`<div class="card" id="ex${k}" data-todo="${expOk(k)?0:1}" style="margin-top:12px"></div>`).join('')
    + (KES&&C.explain?`<div class="card" id="expl${ci}" data-todo="${expl[ci]?0:1}"></div>`:'')
@@ -149,7 +149,7 @@ function chapter(ci){ clearT(); Object.keys(PQT).forEach(pqStop); curCh=ci; pos=
   if(STU&&last&&HASPYQ) pyqCard();
   if(STU) topicSum(ci);
   app.querySelectorAll('.ctab').forEach(b=>b.onclick=()=>chapter(+b.dataset.c));
-  G('pgnext').onclick=()=>{ if(!last) chapter(ci+1); else if(KES) end(); else if(HASCS) chapSum(); else homework(); };
+  G('pgnext').onclick=()=>{ if(!last) chapter(ci+1); else if(KES) end(); else homework(); };
   fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
 const expHead=k=>{ const l=LV[k]; return `<div class="top"><span class="lvl" style="background:${col(l.part)}">${T.expLv} ${k+1}</span><h2>${l.title}</h2></div>`; };
 const done1=k=>{ const el=G('ex'+k); if(el&&expOk(k)) el.dataset.todo='0'; refresh(); };
@@ -233,7 +233,7 @@ function chapSum(){ clearT(); pos=ITEMS.indexOf('chs'); drawMap();
    ${CHSUM.full?`<div class="chs-h">${T.chsFull}</div>${CHSUM.full.map(([g,ls],gi)=>`<div class="chs-g" style="--c:#0f766e"><b>${g}</b>${ls.map((ln,j)=>row({id:'f'+gi+'_'+j,ln})).join('')}</div>`).join('')}`:''}
    <div class="chs-h">${T.chsMain}</div><div class="chain" style="--c:#b45309">${Mn.map((x,j)=>`${j?'<div class="chA">⬇</div>':''}${row(x,'chR')}`).join('')}</div></div></div>`
    + (CHSUM.qs||[]).map((_,i)=>`<div class="card" id="cq${i}" data-todo="${rec('C'+i).ok?0:1}"><div class="body" id="cqb${i}"></div></div>`).join('')
-   + `<div class="card"><div class="body"><button class="next" id="cgo">${T.toHW}</button></div></div>`;
+   + `<div class="card"><div class="body"><button class="next" id="cgo">${T.toEnd2}</button></div></div>`;
   const bar=()=>{ G('cfill').style.width=(ALL.filter(x=>SF['c_'+x.id]).length/n*100)+'%'; };
   ALL.forEach(x=>{ if(SF['c_'+x.id]){ const r=G('cl_'+x.id); r.classList.add('ok'); r.querySelector('.blank').textContent=x.ln[1][x.ln[2]]; } }); bar();
   app.querySelectorAll('.sline .sopts button').forEach(b=>b.onclick=()=>{ const id=b.dataset.id, q=+b.dataset.q, ln=ALL.find(x=>x.id===id).ln, r=G('cl_'+id);
@@ -241,7 +241,7 @@ function chapSum(){ clearT(); pos=ITEMS.indexOf('chs'); drawMap();
     if(q!==ln[2]){ b.classList.add('no'); b.disabled=true; const code='ChSum-'+id; if(!wrong.includes(code)) wrong.push(code); hud(); return; }
     r.classList.add('ok'); r.querySelector('.blank').textContent=ln[1][q]; SF['c_'+id]=true; bar(); hud(); refresh(); });
   (CHSUM.qs||[]).forEach((Q,i)=>askQ(G('cqb'+i),'C'+i,Q,{exam:true,no:i+1,c:'#0f766e',tag:T.chsQTag+' · '+STYLE_TAG,code:'ChSumQ'+(i+1),onDone:()=>{ G('cq'+i).dataset.todo='0'; refresh(); }}));
-  G('cgo').onclick=homework; fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
+  G('cgo').onclick=end; fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
 
 /* ---------- 📝 Ödev (tek set: kolay → orta → zor) ---------- */
 function homework(){ clearT(); pos=ITEMS.indexOf('hw'); drawMap(); const n=EXQ.length;
@@ -254,7 +254,7 @@ function homework(){ clearT(); pos=ITEMS.indexOf('hw'); drawMap(); const n=EXQ.l
 
 /* ---------- sonuç: sayım + ⭐ değerlendirme + rapor ---------- */
 function scored(){ const L=[]; // [key, başlık, soru, renk]
-  { LV.forEach((l,k)=>{ if(KES&&l.an&&l.an.q) L.push(['A'+k,`${T.exp} ${k+1} · ${T.qAna}`,l.an.q,'#ca8a04']);
+  { if(!CSF) LV.forEach((l,k)=>{ if(KES&&l.an&&l.an.q) L.push(['A'+k,`${T.exp} ${k+1} · ${T.qAna}`,l.an.q,'#ca8a04']);
       L.push(['R'+k,`${T.exp} ${k+1} · ${T.qReal}`,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},'#1d4ed8']); L.push(['Q'+k,`${T.exp} ${k+1} · ${T.qEasy}`,l.pq,'#0891b2']); });
     if(STU) CH.forEach((c,ci)=>{ if(c.q) L.push(['S'+ci,`${T.qSum} · ${c.num}`,c.q,'#e8590c']); }); if(HASPYQ) L.push(['P',T.pyqTitle,PYQ,'#1d4ed8']); if(HASCS) (CHSUM.qs||[]).forEach((Q,i)=>L.push(['C'+i,`${T.qChs} ${i+1}`,Q,'#0f766e']));
     if(STU) EXQ.forEach((e,i)=>L.push(['E'+i,`${T.qHW} ${i+1} · ${e.lvl}`,e,e.c])); }
@@ -281,7 +281,7 @@ function end(){ pdfReset(); clearT(); pos=ITEMS.length-1; drawMap(); const c=cnt
    <h2>${title}!</h2><div class="sub">${[`⭐ ${pts}${T.pts}`, T.endFirst(c.g,c.n), c.hn?T.endBonus(c.hg,c.hn):'', c.en?T.endExpl(c.eg,c.en):''].filter(Boolean).join(' · ')}</div>
    <div class="fbk2" id="fbk"></div>
    <div class="sendbox no-pdf">${pdfBoxHTML()}</div>
-   ${true?`<div style="margin-top:14px;font-weight:800;font-size:14px;letter-spacing:1.5px;color:#64748b">${T.mainIdeas}</div>${LV.map((l,k)=>`<div class="li"><span class="d" style="background:${col(l.part)}">${k+1}</span><span>${l.idea}</span></div>`).join('')}`:''}
+   ${!CSF?`<div style="margin-top:14px;font-weight:800;font-size:14px;letter-spacing:1.5px;color:#64748b">${T.mainIdeas}</div>${LV.map((l,k)=>`<div class="li"><span class="d" style="background:${col(l.part)}">${k+1}</span><span>${l.idea}</span></div>`).join('')}`:''}
    <button class="next" onclick="resetAll()">${T.again}</button></div></div>`;
   fbBox(); confetti(120); fchip(); window.scrollTo({top:0,behavior:'smooth'}); saveP(); }
 function fbBox(){ const el=G('fbk'); if(fbSent){ el.innerHTML=`<b>${T.rateTitle}</b><div class="fb ok">${T.rateThanks} ${'⭐'.repeat(rate)}</div>`; return; }
