@@ -50,7 +50,7 @@ details.gem2 > div { padding:0 14px 14px; }
 
 /* ---------- durum ---------- */
 let pts=0, bonus=0, R={}, first={}, expl={}, SF={}, sumDone=false, rate=0, sugg='', fbSent=false, wrong=[], misL=[], t0=0, attempt=0, who={name:'',cls:''}, pos=0, curCh=0;
-const GAME = {curriculum:CURR, id:TOPIC.id+(KES?'-kesif':'-ogrenci'), title:TOPIC.no+' '+TOPIC.name+' · '+(KES?T.part.kesif:T.partStu)};
+const GAME = {curriculum:CURR, id:TOPIC.id+(KES?'-kesif':'-ogrenci'), title:TOPIC.no+' '+TOPIC.name+' · '+(KES?T.partTch:T.partStu)};
 const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
 const PKEY = 'lab2_prog_'+GAME.id;
 function saveP(){ if(!t0) return; try{ store.set(PKEY, JSON.stringify({pts,bonus,R,first,expl,SF,sumDone,rate,sugg,fbSent,wrong,misL,t0,attempt,curCh,saved:Date.now()})); }catch(e){} }

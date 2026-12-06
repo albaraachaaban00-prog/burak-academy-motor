@@ -10,7 +10,7 @@ V2=bool(re.search(r"\bv:\s*2\b",_t))   # v2 ders akışı (06.12.2026): flow2.js
 _cm=re.search(r"curriculum:'([^']*)'",_t); CURR=_cm.group(1) if _cm else 'YKS'; EN=CURR=='Cambridge'
 FILES=[('kesif','Explore.html','Explore'),('test','Classwork.html','Classwork'),('odev','Homework.html','Homework')] if EN else \
       [('kesif','Keşif.html','Keşif'),('test','Sınıf çalışması.html','Sınıf çalışması'),('odev','Ödev.html','Ödev')]
-if V2: FILES=[('kesif','Explore.html','Explore'),('ogr','Classwork and Homework.html','Classwork and Homework')] if EN else [('kesif','Keşif.html','Keşif'),('ogr','Sınıf çalışması ve Ödev.html','Sınıf çalışması ve Ödev')]
+if V2: FILES=[('kesif','Teacher.html','Teacher'),('ogr','Student.html','Student')] if EN else [('kesif','Öğretmen.html','Öğretmen'),('ogr','Öğrenci.html','Öğrenci')]
 LEVELS=('EASY','MEDIUM','HARD') if EN else ('KOLAY','ORTA','ZOR')
 
 # ---------- v2 veri kontrolü ----------
