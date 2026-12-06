@@ -23,7 +23,7 @@ Engine work on branch `deneme-v2`; the rules below apply once the teacher approv
 - **🗣️ Explain card:** 1 short prompt + 3 key words the student must use + "Anlattım ✔" button (recorded in the report). No written answer for now.
 - **No rote learning:** lists like causes / what we must do are learned by an activity (e.g. sorting cards into groups) — never just told.
 - **Answers:** wrong answer → the correct answer is NOT shown; the `mis` hint is shown and the student tries again until correct. Timer ends → the answer is NOT shown. **Points only for the first try**; the report also shows the number of tries.
-- **Files (06.12.2026): 2 files.** 1) **Keşif** = teacher version (the lesson flow above, no summary). 2) **Sınıf çalışması ve Ödev** = student version: topic by topic the experiments' questions (real question + easy question) + 💎 hard question per experiment, then **📋 topic summary + topic summary question after each topic**; at the end **📝 Ödev** = one set (replaces Sınav pratiği + old Ödev): the minimum questions that cover every idea, easy/medium/hard (~50/30/20).
+- **Files (06.12.2026): 2 files.** 1) **Öğretmen.html** (Cambridge: Teacher.html) = teacher version: the Keşif lesson flow above, no summary. 2) **Öğrenci.html** (Cambridge: Student.html) = student version: topic by topic the experiments' questions (real question + easy question) + 💎 hard question per experiment, then **📋 topic summary + topic summary question after each topic**; at the end **📝 Ödev** = one set (replaces Sınav pratiği + old Ödev): the minimum questions that cover every idea, easy/medium/hard (~50/30/20).
 - **End of game:** ⭐ rating + "suggestions to improve" box, sent with the results report.
 
 ## 2. Motor ve konu dosyaları (GitHub)
