@@ -25,7 +25,7 @@ python3 motor/build.py "<konu klasörü>"   # klasörde data.js + sim.js
 
 ## v2 ders akışı (06.12.2026, deneme dalı `deneme-v2`)
 - `data.js` → `TOPIC.v:2` olunca `build.py` `flow2.js` + `lang2.js` kullanır (eski oyunlar değişmez).
-- Deney: `q,o,a,mis` (ilk soru + tekrar) · `an:{title,intro,task,qs:[{q,o,a,mis}],link}` · `task` · `idea` · `pq`. Deney ayrıca `hq` (💎 zor soru, öğrenci dosyasında). Konu (`CH`): `cards` (özet kartları) + `q` (konu özet sorusu) + `explain:{p,w:[3 kelime]}`.
-- `sim.js`: `SIM=[{ana: simCases(...), real: simSlider/simSort(...)}]`. Yeni şablon `simSort` (sınıflandırma, ezber yok).
+- Deney: `q,o,a,mis` (ilk soru + tekrar) · `an:{title,q:{q,o,a,mis},link}` (benzetme = 1 resim + 1 soru; resim `sim.js` → `SIM[k].anaPic()`) · `task` · `idea` · `pq`. Deney ayrıca `hq` (💎 zor soru, öğrenci dosyasında). Konu (`CH`): `cards` (özet kartları) + `q` (konu özet sorusu) + `explain:{p,w:[3 kelime]}`.
+- `sim.js`: `SIM=[{anaPic:()=>svg, real: simSlider/simSort(...)}]`. Yeni şablon `simSort` (sınıflandırma, ezber yok).
 - 2 dosya (06.12.2026): `Keşif.html` (öğretmen) + `Sınıf çalışması ve Ödev.html` (öğrenci: konu konu sorular + 💎 + konu özeti, en sonda `HW`).
 - Örnek: `ornek/6.9 Ornek Ders v2/`.

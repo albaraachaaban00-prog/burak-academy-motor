@@ -33,8 +33,7 @@ def check2():
         e=f'Deney {i+1}'; q(e+' ilk/tekrar soru',l,ex=False)
         if not l.get('idea'): err.append(e+': idea yok')
         a=l.get('an') or {}
-        if not a.get('qs'): err.append(e+': benzetme soruları (an.qs) yok')
-        for j,Q in enumerate(a.get('qs') or []): q(f'{e} benzetme sorusu {j+1}',Q,ex=False)
+        q(e+' benzetme sorusu (an.q)',a.get('q'),ex=False)
         if not a.get('link'): err.append(e+': an.link yok')
         q(e+' kolay soru',l.get('pq')); q(e+' 💎 zor soru',l.get('hq'))
     for i,c in enumerate(d['CH']):

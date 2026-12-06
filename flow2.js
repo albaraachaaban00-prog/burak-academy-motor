@@ -153,9 +153,8 @@ const done1=k=>{ const el=G('ex'+k); if(el&&expOk(k)) el.dataset.todo='0'; refre
 function buildExp(k){ const l=LV[k], a=l.an||{}, el=G('ex'+k), S=SIM[k]||{};
   el.innerHTML = expHead(k)+`
    <div class="sec2 first"><div class="sh2">${T.firstTag}</div><div class="qrow"><span class="qn" style="background:#7c3aed">?</span><div>${l.q}</div></div>${btns(l.o,'f'+k)}<div class="fb" id="ff${k}" style="color:#6d28d9"></div></div>
-   <div class="sec2 ana"><div class="sh2">${T.anaTitle}${a.title?' · '+a.title:''}</div>${a.intro?`<div class="mi" style="font-size:15px;color:#713f12">${a.intro}</div>`:''}
-     ${S.ana?`<div class="simroot" id="sa${k}"></div><div class="task" id="ta${k}" style="margin:8px 0 0">${T.anaTask}${a.task||''}</div>`:''}
-     ${(a.qs||[]).map((_,j)=>`<div id="aq${k}_${j}"></div>`).join('')}<div id="lk${k}"></div></div>
+   <div class="sec2 ana"><div class="sh2">${T.anaTitle}${a.title?' · '+a.title:''}</div>
+     ${S.anaPic?`<div class="lab"><svg ${W} style="width:100%;height:auto;display:block">${S.anaPic()}</svg></div>`:''}<div id="aq${k}"></div><div id="lk${k}"></div></div>
    <div class="sec2 real"><div class="sh2">${T.realTitle}</div>
      <div class="simroot" id="sr${k}"></div><div class="task" id="tr${k}" style="margin:8px 0 0">🔬 ${l.task}</div><div id="rq${k}"></div></div>
    <div class="sec2 easy"><div class="sh2">${T.easyTag} · ${STYLE_TAG}</div>${TIMED?tmrBox(k):''}<div id="pq${k}"></div></div>`;
@@ -164,10 +163,9 @@ function buildExp(k){ const l=LV[k], a=l.an||{}, el=G('ex'+k), S=SIM[k]||{};
   const showFirst=()=>{ fb.forEach(b=>{ b.disabled=true; b.classList.toggle('pick',+b.dataset.k===first[k]); if(+b.dataset.k!==first[k]) b.classList.add('dim'); }); G('ff'+k).textContent=T.firstMsg; };
   if(first[k]!==undefined) showFirst(); else fb.forEach(b=>b.onclick=()=>{ first[k]=+b.dataset.k; saveP(); showFirst(); });
   /* 2) benzetme */
-  if(S.ana){ const r=G('sa'+k); r.innerHTML=S.ana.html(); S.ana.init(r,{},()=>{ const t=G('ta'+k); if(t){ t.className='task ok'; t.textContent=T.anaDone; } }); }
-  const anaAll=()=>(a.qs||[]).every((_,j)=>rec(`A${k}_${j}`).ok);
-  const link=()=>{ const n=G('lk'+k); if(!n||!a.link) return; n.innerHTML=anaAll()?`<div class="link2"><b>${T.linkTag}</b> ${a.link}</div>`:`<div class="link2 wait">${T.linkWait}</div>`; };
-  (a.qs||[]).forEach((Q,j)=>askQ(G(`aq${k}_${j}`),`A${k}_${j}`,Q,{tag:T.anaQTag,c:'#ca8a04',code:`Exp${k+1}-A${j+1}`,onDone:link})); link();
+  /* 💡 benzetme = 1 resim + 1 soru (cevap resimde görülür); bağlantı cümlesi cevaptan sonra */
+  const link=()=>{ const n=G('lk'+k); if(n&&a.link&&rec('A'+k).ok) n.innerHTML=`<div class="link2"><b>${T.linkTag}</b> ${a.link}</div>`; };
+  if(a.q) askQ(G('aq'+k),'A'+k,a.q,{tag:T.anaQTag,c:'#ca8a04',code:`Exp${k+1}-A`,onDone:link}); link();
   /* 3) gerçek olay + aynı soru tekrar (puanlı) */
   if(S.real){ const r=G('sr'+k); r.innerHTML=S.real.html(); S.real.init(r,{},()=>{ const t=G('tr'+k); if(t){ t.className='task ok'; t.textContent=T.expDone; } }); }
   askQ(G('rq'+k),'R'+k,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},{tag:T.againTag,c:'#1d4ed8',code:`Exp${k+1}-R`,onDone:()=>done1(k)});
@@ -232,7 +230,7 @@ function homework(){ clearT(); pos=1; drawMap(); const n=EXQ.length;
 
 /* ---------- sonuç: sayım + ⭐ değerlendirme + rapor ---------- */
 function scored(){ const L=[]; // [key, başlık, soru, renk]
-  { LV.forEach((l,k)=>{ if(KES) (l.an&&l.an.qs||[]).forEach((Q,j)=>L.push([`A${k}_${j}`,`${T.exp} ${k+1} · ${T.qAna} ${j+1}`,Q,'#ca8a04']));
+  { LV.forEach((l,k)=>{ if(KES&&l.an&&l.an.q) L.push(['A'+k,`${T.exp} ${k+1} · ${T.qAna}`,l.an.q,'#ca8a04']);
       L.push(['R'+k,`${T.exp} ${k+1} · ${T.qReal}`,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},'#1d4ed8']); L.push(['Q'+k,`${T.exp} ${k+1} · ${T.qEasy}`,l.pq,'#0891b2']); });
     if(STU) CH.forEach((c,ci)=>{ if(c.q) L.push(['S'+ci,`${T.qSum} · ${c.num}`,c.q,'#e8590c']); }); if(HASPYQ) L.push(['P',T.pyqTitle,PYQ,'#1d4ed8']);
     if(STU) EXQ.forEach((e,i)=>L.push(['E'+i,`${T.qHW} ${i+1} · ${e.lvl}`,e,e.c])); }

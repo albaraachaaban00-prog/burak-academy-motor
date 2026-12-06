@@ -1,16 +1,13 @@
 /* ÖRNEK DERS v2 (06.12.2026): 2 konu, her konuda 1 deney — motor değişikliklerini ucuza denemek için.
-   Keşif (öğretmen): 🤔 ilk soru → 💡 BENZETME → 🔬 GERÇEK (+ aynı soru) → ✏️ kolay soru → 🗣️ anlat. Öğrenci dosyası: her deneyin soruları + 💎 zor soru → konu özeti + özet sorusu → en sonda Ödev */
+   Keşif (öğretmen): 🤔 ilk soru → 💡 BENZETME (1 resim + 1 soru) → 🔬 GERÇEK (+ aynı soru) → ✏️ kolay soru → 🗣️ anlat. Öğrenci dosyası: her deneyin soruları + 💎 zor soru → konu özeti + özet sorusu → en sonda Ödev */
 const TOPIC = {no:'6.9', name:'Sera Etkisi (ÖRNEK v2)', id:'6-9-ornek-v2', welcome:'İklim Laboratuvarına hoş geldiniz! 🌍', badge:'İklim', icon:'🌍', curriculum:'YKS', v:2};
 const LV = [
  {part:'B', title:'Sera gazları Dünya’yı nasıl ısıtır?',
   q:"Atmosferdeki sera gazı miktarı artarsa Dünya'nın ortalama sıcaklığı ne olur?", o:['Artar.','Değişmez.','Azalır.'], a:0,
   mis:{1:'Montu hatırlayın: mont sayısı vücut sıcaklığını değiştiriyor muydu?',2:'Mont ısıyı dışarı mı gönderir, yoksa tutar mı?'},
-  an:{title:'Mont', intro:'Soğuk bir kış günü dışarıdasınız. Vücudunuz her yöne ısı yayıyor.',
-   task:'Üç düğmeye de basın: montsuz, 1 mont, 2 mont. Dışarı kaçan ısı oklarını ve termometreyi izleyin.',
-   qs:[{q:'Hiç mont giymezseniz vücudunuzun yaydığı ısıya ne olur?', o:['Hızla dışarı kaçar; üşürsünüz.','Hepsi vücutta kalır.','Vücudunuz daha çok ısınır.'], a:0,
-        mis:{1:'Montsuz durumda okların nereye gittiğine bakın.',2:'Mont yokken ısıyı tutan bir şey var mı?'}},
-       {q:'Mont sayısı arttıkça dışarı kaçan ısı ne olur?', o:['Artar; daha çok üşürsünüz.','Azalır; daha sıcak hissedersiniz.','Değişmez.'], a:1,
-        mis:{0:'1 mont ile 2 montta kaç ok dışarı çıkıyor? Karşılaştırın.',2:'2 mont durumunda termometreye bakın.'}}],
+  an:{title:'Mont',
+   q:{q:'Resme bakın. Soğuk bir günde giydiğiniz mont sayısı artarsa vücudunuzdan dışarı kaçan ısı ne olur?', o:['Azalır; daha sıcak hissedersiniz.','Artar; daha çok üşürsünüz.','Değişmez.'], a:0,
+      mis:{1:'Resimde 2 montlu kişide kaç kırmızı ok dışarı çıkıyor?',2:'İki kişinin termometrelerini karşılaştırın.'}},
    link:"Sera gazları Dünya'nın <b>montu</b> gibidir: yeryüzünün yaydığı ısının bir kısmını tutar. Sera gazı arttıkça mont <b>kalınlaşır</b>: daha az ısı kaçar, Dünya ısınır."},
   task:"1) Kaydırıcıyla sera gazı miktarını artırın. 2) Her miktarda 📋 Kaydet'e basın (en az 3 ölçüm). Uzaya kaçan okları ve termometreyi izleyin.",
   idea:"Sera gazları (su buharı, CO₂, metan…) yeryüzünün yaydığı ısının bir kısmını tutar: buna <b>sera etkisi</b> denir. Sera gazı <b>arttıkça</b> Dünya'nın ortalama sıcaklığı <b>artar</b>.",
@@ -22,12 +19,9 @@ const LV = [
  {part:'C', title:'Nedenler ve tedbirler',
   q:'Bir bölgedeki ormanlar kesilirse atmosferdeki karbondioksit miktarı ne olur?', o:['Artar.','Değişmez.','Azalır.'], a:0,
   mis:{1:'Küvette gider tıkanınca su seviyesi değişiyor muydu?',2:'Ağaçlar CO₂’yi emer. Gider tıkanınca su azalır mı?'},
-  an:{title:'Küvet', intro:'Bir küvet düşünün: musluktan su girer, giderden su çıkar.',
-   task:'Dört duruma da basın. Su seviyesi yükseliyor mu, düşüyor mu?',
-   qs:[{q:'Musluk açıkken gider tıkanırsa küvetteki su seviyesi ne olur?', o:['Yükselir.','Değişmez.','Düşer.'], a:0,
-        mis:{1:'“Gider tıkalı” durumuna tekrar basın ve suyu izleyin.',2:'Gider tıkalıyken su nereden çıkabilir?'}},
-       {q:'Küvetteki su seviyesini düşürmek için ne yapılmalı?', o:['Musluğu daha çok açmak','Musluğu kısmak','Gideri tıkamak'], a:1,
-        mis:{0:'Musluk sonuna kadar açılınca su ne oldu?',2:'Gider tıkanınca su ne oldu?'}}],
+  an:{title:'Küvet',
+   q:{q:'Resme bakın. Musluk açıkken küvetin gideri tıkanırsa su seviyesi ne olur?', o:['Yükselir.','Değişmez.','Düşer.'], a:0,
+      mis:{1:'Resimde iki küvetin su seviyesini karşılaştırın.',2:'Gider tıkalıyken su nereden çıkabilir?'}},
    link:"Atmosfer bir <b>küvet</b> gibidir. <b>Musluk</b> = bacalardan, egzozlardan, ısınmadan ve hayvancılıktan çıkan gazlar. <b>Gider</b> = CO₂'yi emen <b>ormanlar</b>. Orman kesmek gideri tıkamaktır. Tedbirler musluğu kısar ya da gideri açar."},
   task:'Her kartı doğru gruba koyun: küresel ısınmayı artırır mı, azaltır mı? İpucu: bu bir musluk mu, gider mi?',
   idea:"<b>Nedenler</b> (artırır): baca, egzoz ve ısınma gazları, orman kesimi, aşırı hayvancılık. <b>Tedbirler</b> (azaltır): yenilenebilir enerji, toplu taşıma, geri dönüşüm, ağaçlandırma, ısı yalıtımı.",
