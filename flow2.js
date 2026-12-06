@@ -294,7 +294,7 @@ function end(){ pdfReset(); clearT(); pos=ITEMS.length-1; drawMap(); const c=cnt
    <circle cx="75" cy="70" r="56" fill="${medal}" stroke="#14213d" stroke-width="5"/><circle cx="75" cy="70" r="42" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/><text x="75" y="86" font-size="44" text-anchor="middle">${TOPIC.icon}</text></svg>
    <h2>${title}!</h2><div class="sub">${[`⭐ ${pts}${T.pts}`, T.endFirst(c.g,c.n), c.hn?T.endBonus(c.hg,c.hn):'', c.en?T.endExpl(c.eg,c.en):''].filter(Boolean).join(' · ')}</div>
    <div class="fbk2" id="fbk"></div>
-   <div class="sendbox no-pdf">${pdfBoxHTML()}</div>
+   ${STU?`<div class="sendbox no-pdf">${pdfBoxHTML()}</div>`:''}
    ${!CSF?`<div style="margin-top:14px;font-weight:800;font-size:14px;letter-spacing:1.5px;color:#64748b">${T.mainIdeas}</div>${LV.map((l,k)=>`<div class="li"><span class="d" style="background:${col(l.part)}">${k+1}</span><span>${l.idea}</span></div>`).join('')}`:''}
    <button class="next" onclick="resetAll()">${T.again}</button></div></div>`;
   fbBox(); confetti(120); fchip(); window.scrollTo({top:0,behavior:'smooth'}); saveP(); }
