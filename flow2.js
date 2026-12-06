@@ -12,7 +12,10 @@ const addAns=Q=>{ if(Q&&Q.ex&&!/(Cevap|Answer):\s*[A-E]/.test(Q.ex)) Q.ex+=` <b>
 LV.forEach(l=>{ addAns(l.pq); addAns(l.hq); }); CH.forEach(c=>addAns(c.q)); if(typeof SUMQ!=='undefined') addAns(SUMQ); if(typeof HW!=='undefined') HW.forEach(addAns); if(typeof PYQ!=='undefined') addAns(PYQ);
 const HASPYQ = typeof PYQ!=='undefined' && STU;
 const HASCS = typeof CHSUM!=='undefined' && CSF;     // 📚 bölüm özeti: konu özetlerinden FARKLI (konular arası bağlantılar) + en az soruyla bütün fikirler
-if(typeof CHSUM!=='undefined') (CHSUM.qs||[]).forEach(addAns);
+/* bölüm özeti soruları: her özet sayfasının altında, o özetin bütün fikirlerini kapsayan en az soru (qsFull / qsMain) */
+const csQ = part => typeof CHSUM==='undefined' ? [] : part==='full' ? (CHSUM.qsFull||[]) : (CHSUM.qsMain||CHSUM.qs||[]);
+const csK = (part,i) => (part==='full'?'CF':'CM')+i;
+if(typeof CHSUM!=='undefined') csQ('full').concat(csQ('main')).forEach(addAns);
 const lvRank=e=>{ const i=T.lv.indexOf(e.lvl); return i<0?9:i; };
 const EXQ = (typeof HW!=='undefined'?HW:[]).map((e,i)=>[e,i]).sort((x,y)=>lvRank(x[0])-lvRank(y[0])||x[1]-y[1]).map(x=>x[0]);
 const nLv=(L,i)=>L.filter(x=>x.lvl===T.lv[i]).length;
@@ -123,8 +126,8 @@ const chDone = ci => chK(ci).every(expOk) && (KES ? (!CH[ci].explain || !!expl[c
 const pracDone = () => CH.every((_,ci)=>chDone(ci)) && (!HASPYQ || rec('P').ok);
 const ITEMS = KES ? ['labs','end'] : CSF ? ['chsF','chsM','end'] : ['labs','hw','end'];
 const csIds = () => HASCS ? (CHSUM.full||[]).flatMap(([g,ls],gi)=>ls.map((_,j)=>'f'+gi+'_'+j)).concat((CHSUM.main||CHSUM.lines||[]).map((_,j)=>'m'+j)) : [];
-const csPartOk = part => (part==='full' ? (CHSUM.full||[]).flatMap(([g,ls],gi)=>ls.map((_,j)=>'f'+gi+'_'+j)) : (CHSUM.main||CHSUM.lines||[]).map((_,j)=>'m'+j)).every(id=>SF['c_'+id]) && (part==='full' || (CHSUM.qs||[]).every((_,i)=>rec('C'+i).ok));
-const csOk = () => !HASCS || (csIds().every(id=>SF['c_'+id]) && (CHSUM.qs||[]).every((_,i)=>rec('C'+i).ok));
+const csPartOk = part => (part==='full' ? (CHSUM.full||[]).flatMap(([g,ls],gi)=>ls.map((_,j)=>'f'+gi+'_'+j)) : (CHSUM.main||CHSUM.lines||[]).map((_,j)=>'m'+j)).every(id=>SF['c_'+id]) && csQ(part).every((_,i)=>rec(csK(part,i)).ok);
+const csOk = () => !HASCS || (csPartOk('full') && csPartOk('main'));
 function drawMap(){ const m=G('map'); const nd=CH.filter((_,ci)=>chDone(ci)).length, hwd=EXQ.filter((_,i)=>rec('E'+i).ok).length;
   const PM={labs:[KES?'🔍':'✏️',KES?T.mapLabs2:T.mapPrac2,nd===CH.length,`${nd}/${CH.length}`], final:['📋',T.mapSum2,sumDone,''], chsF:['📚',T.mapChsF,HASCS&&csPartOk('full'),''], chsM:['⭐',T.mapChsM,HASCS&&csPartOk('main'),''], hw:['📝',T.mapHW2,hwd===EXQ.length,`${hwd}/${EXQ.length}`], end:['🏆',T.mapEnd2,pos===ITEMS.length-1,'']};
   m.innerHTML=ITEMS.map((t,i)=>{ const [ic,nm,dn,sub]=PM[t]; return `<button class="node big ${dn?'done':''} ${i===pos?'cur':''}" data-i="${i}" title="${nm}">${ic}<small class="lb">${i+1}. ${nm}${sub?' · '+sub:''}</small></button>`; }).join('');
@@ -227,14 +230,14 @@ function topicSum(ci){ const C=CH[ci], el=G('tsum'+ci), cards=C.cards||[]; const
 /* ---------- 📚 Bölüm özeti (öğrenci dosyası, son konudan sonra): konu özetlerini TEKRARLAMAZ — konular arası büyük resim zinciri + en az soruyla bütün fikirler ---------- */
 /* 2 sayfa (06.12.2026): 'full' = bölümün bütün fikirleri · 'main' = en önemli fikirler + bölüm özet soruları */
 function chapSum(part){ part=part||(csPartOk('full')?'main':'full'); clearT(); pos=ITEMS.indexOf(part==='full'?'chsF':'chsM'); drawMap();
-  const L=part==='full' ? (CHSUM.full||[]).flatMap(([g,ls],gi)=>ls.map((ln,j)=>({id:'f'+gi+'_'+j,ln}))) : (CHSUM.main||CHSUM.lines||[]).map((ln,j)=>({id:'m'+j,ln})), n=L.length, QS=part==='main'?(CHSUM.qs||[]):[];
+  const L=part==='full' ? (CHSUM.full||[]).flatMap(([g,ls],gi)=>ls.map((ln,j)=>({id:'f'+gi+'_'+j,ln}))) : (CHSUM.main||CHSUM.lines||[]).map((ln,j)=>({id:'m'+j,ln})), n=L.length, QS=csQ(part);
   const row=(x,cls='')=>`<div class="sline ${cls}" id="cl_${x.id}"><span>${x.ln[0]}</span> <span class="blank">?</span><div class="sopts">${x.ln[1].map((o,q)=>`<button data-id="${x.id}" data-q="${q}">${o}</button>`).join('')}</div></div>`;
   const body = part==='full'
     ? CHSUM.full.map(([g,ls],gi)=>`<div class="chs-g" style="--c:#0f766e"><b>${g}</b>${ls.map((ln,j)=>row({id:'f'+gi+'_'+j,ln})).join('')}</div>`).join('')
     : `<div class="chain" style="--c:#b45309">${L.map((x,j)=>`${j?'<div class="chA">⬇</div>':''}${row(x,'chR')}`).join('')}</div>`;
   app.innerHTML=`<div class="card"><div class="top"><span class="lvl" style="background:${part==='full'?'#0f766e':'#b45309'}">${T.chsTitle}</span><h2>${part==='full'?T.chsFull:T.chsMain}</h2></div><div class="body">
    <p class="mi">${part==='full'?T.chsIntroF(n):T.chsIntroM(n)}</p><div class="sbar"><div id="cfill"></div></div>${body}</div></div>`
-   + QS.map((_,i)=>`<div class="card" id="cq${i}" data-todo="${rec('C'+i).ok?0:1}"><div class="body" id="cqb${i}"></div></div>`).join('')
+   + QS.map((_,i)=>`<div class="card" id="cq${i}" data-todo="${rec(csK(part,i)).ok?0:1}"><div class="body" id="cqb${i}"></div></div>`).join('')
    + `<div class="card"><div class="body"><button class="next" id="cgo">${part==='full'?T.toMain:T.toEnd2}</button></div></div>`;
   const bar=()=>{ G('cfill').style.width=(L.filter(x=>SF['c_'+x.id]).length/n*100)+'%'; };
   L.forEach(x=>{ if(SF['c_'+x.id]){ const r=G('cl_'+x.id); r.classList.add('ok'); r.querySelector('.blank').textContent=x.ln[1][x.ln[2]]; } }); bar();
@@ -242,7 +245,7 @@ function chapSum(part){ part=part||(csPartOk('full')?'main':'full'); clearT(); p
     if(r.classList.contains('ok')) return;
     if(q!==ln[2]){ b.classList.add('no'); b.disabled=true; const code='ChSum-'+id; if(!wrong.includes(code)) wrong.push(code); hud(); return; }
     r.classList.add('ok'); r.querySelector('.blank').textContent=ln[1][q]; SF['c_'+id]=true; bar(); hud(); refresh(); });
-  QS.forEach((Q,i)=>askQ(G('cqb'+i),'C'+i,Q,{exam:true,no:i+1,c:'#0f766e',tag:T.chsQTag+' · '+STYLE_TAG,code:'ChSumQ'+(i+1),onDone:()=>{ G('cq'+i).dataset.todo='0'; refresh(); }}));
+  QS.forEach((Q,i)=>askQ(G('cqb'+i),csK(part,i),Q,{exam:true,no:i+1,c:part==='full'?'#0f766e':'#b45309',tag:T.chsQTag+' · '+STYLE_TAG,code:'ChSumQ-'+csK(part,i),onDone:()=>{ G('cq'+i).dataset.todo='0'; refresh(); }}));
   G('cgo').onclick=()=>part==='full'?chapSum('main'):end(); fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
 
 /* ---------- 📝 Ödev (tek set: kolay → orta → zor) ---------- */
@@ -258,7 +261,7 @@ function homework(){ clearT(); pos=ITEMS.indexOf('hw'); drawMap(); const n=EXQ.l
 function scored(){ const L=[]; // [key, başlık, soru, renk]
   { if(!CSF) LV.forEach((l,k)=>{ if(KES&&l.an&&l.an.q) L.push(['A'+k,`${T.exp} ${k+1} · ${T.qAna}`,l.an.q,'#ca8a04']);
       if(KES) L.push(['R'+k,`${T.exp} ${k+1} · ${T.qReal}`,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},'#1d4ed8']); L.push(['Q'+k,`${T.exp} ${k+1} · ${T.qEasy}`,l.pq,'#0891b2']); });
-    if(STU) CH.forEach((c,ci)=>{ if(c.q) L.push(['S'+ci,`${T.qSum} · ${c.num}`,c.q,'#e8590c']); }); if(HASPYQ) L.push(['P',T.pyqTitle,PYQ,'#1d4ed8']); if(HASCS) (CHSUM.qs||[]).forEach((Q,i)=>L.push(['C'+i,`${T.qChs} ${i+1}`,Q,'#0f766e']));
+    if(STU) CH.forEach((c,ci)=>{ if(c.q) L.push(['S'+ci,`${T.qSum} · ${c.num}`,c.q,'#e8590c']); }); if(HASPYQ) L.push(['P',T.pyqTitle,PYQ,'#1d4ed8']); if(HASCS) ['full','main'].forEach(pt=>csQ(pt).forEach((Q,i)=>L.push([csK(pt,i),`${T.qChs} · ${pt==='full'?T.mapChsF:T.mapChsM} ${i+1}`,Q,'#0f766e'])));
     if(STU) EXQ.forEach((e,i)=>L.push(['E'+i,`${T.qHW} ${i+1} · ${e.lvl}`,e,e.c])); }
   return L; }
 const hardL=()=>STU?LV.map((l,k)=>l.hq?['H'+k,`${T.exp} ${k+1} · ${T.qHard}`,l.hq,'#be123c']:null).filter(Boolean):[];

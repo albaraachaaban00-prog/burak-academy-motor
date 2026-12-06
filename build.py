@@ -53,7 +53,8 @@ def check2():
         if not cs.get('full') or not cs.get('main'): err.append('Bölüm özeti: iki özet gerekli — full (bütün fikirler) + main (en önemli fikirler)')
         for j,ln in enumerate(cl):
             if not (0<=ln[2]<len(ln[1])): err.append(f'Bölüm özeti satır {j+1}: cevap şık dışında')
-        for i,Q in enumerate(cs.get('qs') or []): q(f'Bölüm özet sorusu {i+1}',Q)
+        if not cs.get('qsFull') or not (cs.get('qsMain') or cs.get('qs')): err.append('Bölüm özeti: her özetin altında sorular gerekli — qsFull (bütün fikirler) + qsMain (en önemli fikirler)')
+        for i,Q in enumerate((cs.get('qsFull') or [])+(cs.get('qsMain') or cs.get('qs') or [])): q(f'Bölüm özet sorusu {i+1}',Q)
         tl=set(ln[0] for c in d['SUMM'] for ln in c['lines'])
         for ln in cl:
             if ln[0] in tl: err.append('Bölüm özeti konu özetini tekrar ediyor: '+ln[0])
@@ -63,7 +64,7 @@ def check2():
     st=[ln[0]+' '+' '.join(ln[1]) for c in d['SUMM'] for ln in c['lines']]+[ln[0]+' '+' '.join(ln[1]) for ln in (cs and ([x for g in (cs.get('full') or []) for x in g[1]]+(cs.get('main') or [])) or [])]
     QT=lambda Q: (Q or {}).get('q','')+' '+(Q or {}).get('ex','')+' '+' '.join((Q or {}).get('o',[]))+' '+' '.join(str(v) for v in ((Q or {}).get('mis') or {}).values())
     # benzetme kelimesi yalnızca Keşif'in BENZETME bölümünde (an) ve anlatma kartında olur; hiçbir soruda, ipucunda, açıklamada ve özette olmaz (06.12.2026)
-    st+=[QT(c.get('q')) for c in d['CH']]+[QT(Q) for Q in ((cs or {}).get('qs') or [])]+[QT(Q) for Q in d['HW']]
+    st+=[QT(c.get('q')) for c in d['CH']]+[QT(Q) for Q in (((cs or {}).get('qsFull') or [])+((cs or {}).get('qsMain') or (cs or {}).get('qs') or []))]+[QT(Q) for Q in d['HW']]
     st+=[QT({'q':l['q'],'o':l['o'],'mis':l.get('mis')})+' '+l.get('idea','') for l in d['LV']]+[QT(l.get('pq')) for l in d['LV']]+[QT(l.get('hq')) for l in d['LV']]
     for t in st:
         for w in aw:
