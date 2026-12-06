@@ -14,7 +14,7 @@ Bu dosya bütün projelerin **tek kural kaynağıdır**. `burak-academy-simulati
 - **Language (02.12.2026):** new rules, notes, indexes and docs are written in **English**; old Turkish text is translated to English when it is next edited (no separate translation job). Stays Turkish: everything YKS/MEB students see, quoted exam wording, student file names, code names and repo folder names, book titles.
 
 ## 1b. NEW LESSON DESIGN (06.12.2026) — overrides older rules in sections 4, 6, 7 where they conflict
-Engine work on branch `deneme-v2`; the rules below apply once the teacher approves the new sample.
+**Approved and merged to `main` (06.12.2026).** New games use it: `data.js` → `TOPIC.v:2` (engine `flow2.js` + `lang2.js`; data format in README). Old games keep the old engine. Sample: `ornek/6.9 Ornek Ders v2/`.
 - **Before each lesson:** check the best teaching style with the teacher (e.g. maths-heavy topics may need a different flow), and suggest improvements for that lesson's self-learning. Wait for the teacher's choice.
 - **Self-learning:** the game must teach without the teacher explaining.
 - **Sample lesson (`ornek/`):** 2 topics on separate pages, **1 experiment each** — the cheap test for every engine change.
@@ -31,7 +31,7 @@ Engine work on branch `deneme-v2`; the rules below apply once the teacher approv
 - Önce `motor/KURALLAR.md` (bu dosya), sonra `motor/README.md` okunur (kısayollar ve şablonlar). Motor elle yeniden yazılmaz; proje dokümanlarındaki eski motor kopyaları arşivdir.
 - Konu klasörü: `motor/konular/<no> <ad>/` (başka proje: `motor/konular/<proje>/<no> <ad>/`, ör. `SAT/…`) → yalnızca `data.js` + `sim.js` yazılır → `python3 motor/build.py "<klasör>"` (veri kontrolü yapar).
 - Bitince konu dosyaları GitHub'a push edilir. HTML'ler depoya ve projeye konmaz; öğretmene gönderilir.
-- Örnekler: `ornek/0.0 Sablon Testi/` (kısa yazım), `konular/6.9 Sera Etkisi ve Küresel Isınma/` (tam konu), `ornek/6.9 Deneme (yeni kurallar)/` (💡 benzetme sorusu `an`, ⏱ tek 1 dk süre, 📌 `PYQ` örneği — onaylandı 01.12.2026).
+- Examples: **`ornek/6.9 Ornek Ders v2/` = the current sample (v2, 2 topics, 1 experiment each; test every engine change here)**. Older v1 examples: `ornek/0.0 Sablon Testi/`, `ornek/6.9 Deneme (yeni kurallar)/`, `konular/6.9 …`.
 - Motor değişikliği önce küçük bir örnek konuda denenir; onaydan sonra push edilir. Bütün projeler aynı motoru kullanır: bir iyileştirme hepsine gider.
 
 ## 3. Kısa yazım (her yeni konuda)
