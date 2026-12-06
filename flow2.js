@@ -17,7 +17,11 @@ const csQ = part => typeof CHSUM==='undefined' ? [] : part==='full' ? (CHSUM.qsF
 const csK = (part,i) => (part==='full'?'CF':'CM')+i;
 if(typeof CHSUM!=='undefined') csQ('full').concat(csQ('main')).forEach(addAns);
 const lvRank=e=>{ const i=T.lv.indexOf(e.lvl); return i<0?9:i; };
-const EXQ = (typeof HW!=='undefined'?HW:[]).map((e,i)=>[e,i]).sort((x,y)=>lvRank(x[0])-lvRank(y[0])||x[1]-y[1]).map(x=>x[0]);
+/* ödev: konu konu ayrı sayfa (HW[i].t = konu indeksi, 06.12.2026); her sayfada kolay → orta → zor */
+const EXQ = (typeof HW!=='undefined'?HW:[]).map((e,i)=>[e,i]).sort((x,y)=>((x[0].t||0)-(y[0].t||0))||lvRank(x[0])-lvRank(y[0])||x[1]-y[1]).map(x=>x[0]);
+const HWT = EXQ.some(e=>e.t!==undefined) && CH.length>1;   // konu sayfaları var mı
+const hwOf = ci => EXQ.map((e,i)=>[e,i]).filter(([e])=>!HWT||(e.t||0)===ci);
+const hwDone = ci => hwOf(ci).every(([,i])=>rec('E'+i).ok);
 const nLv=(L,i)=>L.filter(x=>x.lvl===T.lv[i]).length;
 const chK = ci => Array.from({length:CH[ci].to-CH[ci].from+1},(_,j)=>CH[ci].from+j);
 const ONE = CH.length===1;
@@ -137,7 +141,7 @@ function goTo(i){ if(!t0){ popText(T.needName); return; } clearT(); const t=ITEM
 function fchip(){ let b=G('fchip'); if(!b){ b=document.createElement('button'); b.id='fchip'; b.className='fchip';
     b.onclick=()=>{ const t=app.querySelector('[data-todo="1"]'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }; document.body.appendChild(b); }
   const n=app.querySelectorAll('[data-todo="1"]').length; b.style.display=n?'':'none'; b.textContent=T.next(n); }
-function refresh(){ drawMap(); fchip(); QSA('.ctab').forEach(b=>{ const j=+b.dataset.c; b.querySelector('b').textContent=(chDone(j)?'✓ ':'')+CH[j].num; }); }
+function refresh(){ drawMap(); fchip(); QSA('.ctab[data-c]').forEach(b=>{ const j=+b.dataset.c; b.querySelector('b').textContent=(chDone(j)?'✓ ':'')+CH[j].num; }); }
 
 /* ---------- konu sayfası (Keşif ve Sınıf çalışması) ---------- */
 function chapter(ci){ clearT(); Object.keys(PQT).forEach(pqStop); curCh=ci; pos=0; const C=CH[ci], ks=chK(ci), last=ci===CH.length-1; drawMap(); saveP();
@@ -249,13 +253,17 @@ function chapSum(part){ part=part||(csPartOk('full')?'main':'full'); clearT(); p
   G('cgo').onclick=()=>part==='full'?chapSum('main'):end(); fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
 
 /* ---------- 📝 Ödev (tek set: kolay → orta → zor) ---------- */
-function homework(){ clearT(); pos=ITEMS.indexOf('hw'); drawMap(); const n=EXQ.length;
-  app.innerHTML=`<div class="card"><div class="top"><span class="lvl" style="background:#e5484d">${T.hwTitle}</span><h2>${TOPIC.no} ${TOPIC.name} · ${n}${T.qWord}</h2></div><div class="body"><p class="mi">${T.hwIntro}</p></div></div>`
-   + EXQ.map((e,i)=>`<div class="card" id="eq${i}" data-todo="${rec('E'+i).ok?0:1}"><div class="body" id="eb${i}"></div></div>`).join('')
-   + `<div class="card"><div class="body"><button class="next" id="enb">${T.toEnd2}</button></div></div>`;
-  EXQ.forEach((e,i)=>askQ(G('eb'+i),'E'+i,e,{exam:true,no:i+1,c:e.c,tag:e.lvl+' · '+STYLE_TAG,extra:e.rev?`<span class="tag" style="color:#fff;background:#64748b;margin-left:6px">${T.rev} · ${e.rev}</span>`:'',
-    code:k=>'E'+(i+1)+'='+LT[k],onDone:()=>{ G('eq'+i).dataset.todo='0'; refresh(); }}));
-  G('enb').onclick=end; fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
+function homework(ci){ clearT(); pos=ITEMS.indexOf('hw'); drawMap();
+  if(ci===undefined) ci=HWT ? Math.max(0,CH.findIndex((_,c)=>!hwDone(c))) : 0;
+  const L=hwOf(ci), n=L.length, last=!HWT||ci===CH.length-1;
+  app.innerHTML=(HWT?`<div class="ctabs">${CH.map((c,j)=>`<button class="ctab ${j===ci?'on':''}" data-h="${j}" style="--c:${c.c}"><b>${hwDone(j)?'✓ ':''}${c.num}</b><span>${c.name}</span><small>${T.mapHW2} · ${hwOf(j).filter(([,i])=>rec('E'+i).ok).length}/${hwOf(j).length}</small></button>`).join('')}</div>`:'')
+   +`<div class="card" style="margin-top:${HWT?12:0}px"><div class="top"><span class="lvl" style="background:#e5484d">${T.hwTitle}</span><h2>${HWT?CH[ci].num+' '+CH[ci].name:TOPIC.no+' '+TOPIC.name} · ${n}${T.qWord}</h2></div><div class="body"><p class="mi">${T.hwIntro}</p></div></div>`
+   + L.map(([e,i],x)=>`<div class="card" id="eq${i}" data-todo="${rec('E'+i).ok?0:1}"><div class="body" id="eb${i}"></div></div>`).join('')
+   + `<div class="card"><div class="body"><button class="next" id="enb">${last?T.toEnd2:T.nextHW(CH[ci+1].num+' '+CH[ci+1].name)}</button></div></div>`;
+  L.forEach(([e,i],x)=>askQ(G('eb'+i),'E'+i,e,{exam:true,no:x+1,c:e.c,tag:e.lvl+' · '+STYLE_TAG,extra:e.rev?`<span class="tag" style="color:#fff;background:#64748b;margin-left:6px">${T.rev} · ${e.rev}</span>`:'',
+    code:k=>'E'+(i+1)+'='+LT[k],onDone:()=>{ G('eq'+i).dataset.todo='0'; refresh(); QSA('[data-h]').forEach(b=>{ const j=+b.dataset.h; b.querySelector('b').textContent=(hwDone(j)?'✓ ':'')+CH[j].num; b.querySelector('small').textContent=T.mapHW2+' · '+hwOf(j).filter(([,i])=>rec('E'+i).ok).length+'/'+hwOf(j).length; }); }}));
+  app.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>homework(+b.dataset.h));
+  G('enb').onclick=()=>last?end():homework(ci+1); fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
 
 /* ---------- sonuç: sayım + ⭐ değerlendirme + rapor ---------- */
 function scored(){ const L=[]; // [key, başlık, soru, renk]

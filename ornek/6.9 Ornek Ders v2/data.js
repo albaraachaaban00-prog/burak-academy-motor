@@ -102,27 +102,39 @@ const CHSUM = {
    ex:'I, II ve IV doğru. III yanlış: sıcaklığın yıllar içinde artmasına <b>küresel ısınma</b> denir; sera etkisi ısının sera gazlarınca tutulmasıdır.',
    mis:{0:'Tedbirler küresel ısınmayı ne yapar?',1:'Sıcaklığın yıllarca artmasının adı nedir?',3:'Sera gazı artınca tutulan ısı ne olur?',4:'Sıcaklığın yıllarca artmasının adı nedir?'}}]
 };
-/* 📝 ödev: tek set — her fikir en az 1 soruda; 2 kolay, 1 orta, 1 zor */
+/* 📝 ödev: konu konu ayrı sayfa (t = konu) — her konunun bütün fikirleri, her konuda kolay + orta + zor */
 const K='#16a34a', O='#e8590c', Z='#e5484d';
 const HW = [
- {lvl:'KOLAY', c:K, fig:'',
+ /* konu 1 — sera etkisi */
+ {t:0, lvl:'KOLAY', c:K, fig:'',
   q:"Yeryüzünün yaydığı ısının bir kısmının atmosferdeki gazlarca tutulup her yöne yayılması olayına ne ad verilir?",
   o:['Küresel ısınma','Sera etkisi','Genleşme','Konveksiyon','Isıl denge'], a:1,
   ex:"Isının <b>sera gazlarınca tutulması</b> sera etkisidir. Küresel ısınma, ortalama sıcaklığın yıllar içinde artmasıdır.",
   mis:{0:'Küresel ısınma tutulmanın değil, sıcaklık artışının adıdır.',2:'Bu olay atmosferdeki gazlarla ilgili.',3:'Bu olay atmosferdeki gazlarla ilgili.',4:'Bu olay atmosferdeki gazlarla ilgili.'}},
- {lvl:'KOLAY', c:K, fig:'',
+ {t:0, lvl:'ORTA', c:O, fig:'',
+  q:"Bir ölçüm istasyonunda atmosferdeki CO₂ miktarının yıllar içinde arttığı belirlenmiştir.<br>Buna göre;<br>I. Atmosferde tutulan ısı artmıştır.<br>II. Ortalama sıcaklık artmıştır.<br>III. Güneş ışınlarının hiçbiri artık uzaya yansımaz.<br>yargılarından hangileri doğrudur?",
+  o:ROM('I','II','I,II','I,III','I,II,III'), a:2,
+  ex:"CO₂ bir sera gazıdır: arttıkça daha çok ısı tutulur (I) ve ortalama sıcaklık artar (II). III yanlış: ışınların bir kısmı yine uzaya yansır.",
+  mis:{0:'Tutulan ısı artınca sıcaklık ne olur?',1:'CO₂ ısıyı tutar mı?',3:'Güneş ışınlarının bir kısmı hâlâ uzaya yansır mı?',4:'Güneş ışınlarının bir kısmı hâlâ uzaya yansır mı?'}},
+ {t:0, lvl:'ZOR', c:Z, fig:'',
+  q:"Dünya'nın ortalama sıcaklığı ile ilgili;<br>I. Sera etkisi ortalama sıcaklığı yaklaşık 32 °C artırır.<br>II. Sera gazları tamamen yok olursa Dünya yaşam için daha uygun olur.<br>III. Su buharı, CO₂ ve metan sera gazıdır.<br>IV. Sera gazı arttıkça yeryüzünün yaydığı ısının daha fazlası atmosferde tutulur.<br>yargılarından hangileri doğrudur?",
+  o:['I ve III','II ve IV','I, III ve IV','I, II ve IV','I, II, III ve IV'], a:2,
+  ex:"I: 14 − (−18) = 32 °C ✓. II yanlış: sera gazları olmasaydı ≈ −18 °C olurdu; Dünya yaşam için çok soğuk olurdu. III ✓. IV ✓.",
+  mis:{0:'Sera gazı artınca daha çok ısı tutulur mu?',1:'Sera etkisi olmasaydı ortalama sıcaklık kaç °C olurdu?',3:'Sera etkisi olmasaydı ortalama sıcaklık kaç °C olurdu?',4:'Sera etkisi olmasaydı ortalama sıcaklık kaç °C olurdu?'}},
+ /* konu 2 — nedenler ve tedbirler */
+ {t:1, lvl:'KOLAY', c:K, fig:'',
   q:'I. Isınma amacıyla yakılan yakıtlar<br>II. Araç egzozlarından çıkan gazlar<br>III. Ormanların azalması<br>verilenlerden hangileri küresel ısınmanın nedenlerindendir?',
   o:ROM('I','II','I,II','II,III','I,II,III'), a:4,
   ex:"Üçü de nedendir: yakıtlar ve egzoz sera gazı salar; ormanlar azalınca CO₂ daha az emilir.",
   mis:{0:'Egzoz gazları ve orman azalması ne yapar?',1:'Yakıtlar ve orman azalması ne yapar?',2:'Ormanlar azalınca emilen CO₂ ne olur?',3:'Isınma yakıtları gaz salar mı?'}},
- {lvl:'ORTA', c:O, fig:'',
+ {t:1, lvl:'ORTA', c:O, fig:'',
   q:'Orman kesimi, yenilenebilir enerji kullanımı ve geri dönüşüm küresel ısınmayı nasıl etkiler?', cols:['Orman kesimi','Yenilenebilir enerji','Geri dönüşüm'],
   o:TBO(['Artırır','Azaltır'],'001','110','100','011','010'), a:3,
   ex:"Orman kesimi CO₂'yi emen ağaçları azaltır → <b>artırır</b>. Yenilenebilir enerji ve geri dönüşüm tedbirdir → <b>azaltır</b>.",
   mis:{0:'Yenilenebilir enerji sera gazı salar mı?',1:'Orman kesilince emilen CO₂ ne olur?',2:'Orman kesilince emilen CO₂ ne olur?',4:'Geri dönüşüm sera gazı salınımını artırır mı?'}},
- {lvl:'ZOR', c:Z, fig:'',
-  q:"Dünya'nın ortalama sıcaklığı ile ilgili;<br>I. Sera etkisi ortalama sıcaklığı yaklaşık 32 °C artırır.<br>II. Sera gazları tamamen yok olursa Dünya yaşam için daha uygun olur.<br>III. Ormanları korumak sera gazı artışını yavaşlatır.<br>IV. Sera gazı arttıkça yeryüzünün yaydığı ısının daha fazlası atmosferde tutulur.<br>yargılarından hangileri doğrudur?",
-  o:['I ve III','II ve IV','I, III ve IV','I, II ve IV','I, II, III ve IV'], a:2,
-  ex:"I: 14 − (−18) = 32 °C ✓. II yanlış: sera gazları olmasaydı ≈ −18 °C olurdu; Dünya yaşam için çok soğuk olurdu. III ✓ (ağaçlar CO₂ emer). IV ✓.",
-  mis:{0:'Sera gazı artınca daha çok ısı tutulur mu?',1:'Sera etkisi olmasaydı ortalama sıcaklık kaç °C olurdu?',3:'Sera etkisi olmasaydı ortalama sıcaklık kaç °C olurdu?',4:'Sera etkisi olmasaydı ortalama sıcaklık kaç °C olurdu?'}}
+ {t:1, lvl:'ZOR', c:Z, fig:'',
+  q:'Bir şehirde;<br>I. ormanlık alanların konut yapmak için kesilmesi,<br>II. evlerde ısı yalıtımının yaygınlaşması,<br>III. büyük hayvancılık çiftliklerinin kurulması,<br>IV. otobüs ve metro hatlarının artırılması<br>durumlarından hangileri küresel ısınmayı <u>artırır</u>?',
+  o:['I ve II','I ve III','II ve IV','I, III ve IV','I, II, III ve IV'], a:1,
+  ex:"Orman kesimi (I) CO₂ emilimini azaltır; hayvancılık (III) metan salar → artırır. Isı yalıtımı (II) ve toplu taşıma (IV) birer <b>tedbirdir</b>.",
+  mis:{0:'Isı yalıtımı yakıt tüketimini artırır mı?',2:'Isı yalıtımı ve toplu taşıma neden mi, tedbir mi?',3:'Toplu taşıma bir neden mi, tedbir mi?',4:'Isı yalıtımı ve toplu taşıma neden mi, tedbir mi?'}}
 ];

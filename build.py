@@ -76,6 +76,13 @@ def check2():
     if L:
         c=[sum(1 for x in L if x['lvl']==v) for v in LEVELS]; n=len(L)
         print(f'  Ödev: {n} soru · kolay {c[0]} · orta {c[1]} · zor {c[2]}  [hedef ≈50/30/20]')
+        if len(d['CH'])>1:   # konu konu ödev sayfası (06.12.2026): her soruda t = konu indeksi
+            for i,Q in enumerate(L):
+                if not isinstance(Q.get('t'),int) or not (0<=Q['t']<len(d['CH'])): err.append(f'Ödev {i+1}: konu (t) yok/hatalı')
+            for ci in range(len(d['CH'])):
+                cc=[sum(1 for x in L if x.get('t')==ci and x['lvl']==v) for v in LEVELS]
+                print(f'    konu {ci+1}: kolay {cc[0]} · orta {cc[1]} · zor {cc[2]}')
+                if not all(cc): err.append(f'Konu {ci+1} ödevi: kolay, orta ve zor sorunun hepsi olmalı')
     print(f"  v2: {len(d['CH'])} konu · {len(d['LV'])} deney")
     if err: print('\n'.join('✗ '+x for x in err)); sys.exit(f'✗ {len(err)} veri hatası: build yapılmadı')
     print('✓ veri kontrolü: hata yok')
