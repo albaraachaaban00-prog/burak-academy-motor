@@ -5,7 +5,7 @@ const LV = [
  {part:'B', title:'Sera gazları Dünya’yı nasıl ısıtır?',
   q:"Atmosferdeki sera gazı miktarı artarsa Dünya'nın ortalama sıcaklığı ne olur?", o:['Artar.','Değişmez.','Azalır.'], a:0,
   mis:{1:'Montu hatırlayın: mont sayısı vücut sıcaklığını değiştiriyor muydu?',2:'Mont ısıyı dışarı mı gönderir, yoksa tutar mı?'},
-  an:{title:'Mont',
+  an:{title:'Mont', words:['mont'],
    q:{q:'Soğuk bir günde giydiğiniz mont sayısı artarsa vücudunuzdan dışarı kaçan ısı ne olur?', o:['Azalır; daha sıcak hissedersiniz.','Artar; daha çok üşürsünüz.','Değişmez.'], a:0,
       mis:{1:'Resimde 2 montlu kişide kaç kırmızı ok dışarı çıkıyor?',2:'İki kişinin termometrelerini karşılaştırın.'}},
    link:"Sera gazları Dünya'nın <b>montu</b> gibidir: yeryüzünün yaydığı ısının bir kısmını tutar. Sera gazı arttıkça mont <b>kalınlaşır</b>: daha az ısı kaçar, Dünya ısınır."},
@@ -19,7 +19,7 @@ const LV = [
  {part:'C', title:'Nedenler ve tedbirler',
   q:'Bir bölgedeki ormanlar kesilirse atmosferdeki karbondioksit miktarı ne olur?', o:['Artar.','Değişmez.','Azalır.'], a:0,
   mis:{1:'Küvette gider tıkanınca su seviyesi değişiyor muydu?',2:'Ağaçlar CO₂’yi emer. Gider tıkanınca su azalır mı?'},
-  an:{title:'Küvet',
+  an:{title:'Küvet', words:['küvet','musluk','gider'],
    q:{q:'Musluk açıkken küvetin gideri tıkanırsa su seviyesi ne olur?', o:['Yükselir.','Değişmez.','Düşer.'], a:0,
       mis:{1:'Resimde iki küvetin su seviyesini karşılaştırın.',2:'Gider tıkalıyken su nereden çıkabilir?'}},
    link:"Atmosfer bir <b>küvet</b> gibidir. <b>Musluk</b> = bacalardan, egzozlardan, ısınmadan ve hayvancılıktan çıkan gazlar. <b>Gider</b> = CO₂'yi emen <b>ormanlar</b>. Orman kesmek gideri tıkamaktır. Tedbirler musluğu kısar ya da gideri açar."},
@@ -38,41 +38,62 @@ const CH = [
   q:{q:"Sera etkisi ile ilgili;<br>I. Güneş ışınlarının bir kısmı uzaya yansır.<br>II. Sera gazları yeryüzünün yaydığı ısının bir kısmını tutar.<br>III. Isıyı tutan ana gaz oksijendir.<br>IV. Sera gazı arttıkça ortalama sıcaklık artar.<br>yargılarından hangileri doğrudur?",
    o:['I ve II','II ve III','I, II ve IV','II, III ve IV','I, II, III ve IV'], a:2,
    ex:"I, II ve IV doğru. III yanlış: ısıyı tutan gazlar <b>sera gazlarıdır</b> (su buharı, CO₂, metan…), oksijen değil.",
-   mis:{0:'Mont kalınlaşınca ne oluyordu?',1:'Güneş ışınlarının hepsi yerde mi kalır?',3:'Oksijen bir sera gazı mı?',4:'Oksijen bir sera gazı mı?'}},
+   mis:{0:'Sera gazı miktarı ile sıcaklık arasındaki ilişkiyi düşünün.',1:'Güneş ışınlarının hepsi yeryüzünde mi kalır?',3:'Oksijen bir sera gazı mı?',4:'Oksijen bir sera gazı mı?'}},
   explain:{p:'Montu kullanarak sera etkisini bir arkadaşınıza anlatın: sera gazları ne yapar, artınca ne olur?', w:['sera gazı','ısı','mont']}},
  {name:'Nedenler ve Tedbirler', num:'6.9.2', from:1, to:1, c:'#7c3aed', cards:[1],
   q:{q:"I. Baca ve egzoz gazları küresel ısınmayı artırır.<br>II. Orman kesimi küresel ısınmayı azaltır.<br>III. Toplu taşıma ve geri dönüşüm birer tedbirdir.<br>IV. Ağaçlandırma atmosferdeki CO₂'yi azaltır.<br>Yukarıdaki yargılardan hangileri doğrudur?",
    o:['I ve III','II ve IV','I, III ve IV','II, III ve IV','I, II, III ve IV'], a:2,
-   ex:"I, III ve IV doğru. II yanlış: orman kesimi gideri tıkar, küresel ısınmayı <b>artırır</b>.",
-   mis:{0:'Ağaçlar CO₂ ile ne yapar?',1:'Baca gazları musluğu açar mı?',3:'Orman kesimi gideri açar mı, tıkar mı?',4:'Orman kesimi gideri açar mı, tıkar mı?'}},
+   ex:"I, III ve IV doğru. II yanlış: orman kesilince CO₂'yi emen ağaç azalır; küresel ısınma <b>artar</b>.",
+   mis:{0:'Ağaçlar CO₂ ile ne yapar?',1:'Baca gazları sera gazı salar mı?',3:'Ağaç azalınca emilen CO₂ ne olur?',4:'Ağaç azalınca emilen CO₂ ne olur?'}},
   explain:{p:'Küveti kullanarak küresel ısınmanın nedenlerini ve tedbirlerini bir arkadaşınıza anlatın.', w:['musluk','orman','tedbir']}}
 ];
 /* 📋 özet kartları: her konunun sonunda (CH.cards) + konu özet sorusu (CH.q) — yalnızca öğrenci dosyasında */
 const earth=(y,c='#16a34a')=>`<path d="M0 ${y} Q100 ${y-14} 200 ${y} L200 115 L0 115 Z" fill="${c}"/>`;
 const SUMM = [
  {t:'Sera etkisi', c:'#e8590c',
-  pic:`<rect width="200" height="115" fill="#14213d"/><circle cx="26" cy="22" r="13" fill="#fbbf24"/>${earth(96)}<path d="M0 52 Q100 36 200 52" stroke="#94a3b8" stroke-width="10" fill="none" opacity=".6"/><text x="150" y="80" font-size="22">🧥</text>`,
-  lines:[['Güneş ışınlarının bir kısmı →',['uzaya yansır','hep yerde kalır'],0],['Isıyı tutan gazlar →',['sera gazları','oksijen'],0],['Sera gazları Dünya’nın →',['buzdolabı gibidir','montu gibidir'],1],['Sera gazı artınca ortalama sıcaklık →',['azalır','artar'],1]]},
+  pic:`<rect width="200" height="115" fill="#14213d"/><circle cx="26" cy="22" r="13" fill="#fbbf24"/>${earth(96)}<path d="M0 52 Q100 36 200 52" stroke="#94a3b8" stroke-width="10" fill="none" opacity=".6"/><line x1="120" y1="90" x2="135" y2="48" stroke="#ef4444" stroke-width="4"/><line x1="135" y1="48" x2="150" y2="88" stroke="#ef4444" stroke-width="3"/><text x="158" y="80" font-size="13" font-weight="800" fill="#fca5a5">14 °C</text>`,
+  lines:[['Güneş ışınlarının bir kısmı →',['uzaya yansır','hep yerde kalır'],0],
+         ['Isınan yeryüzü ısı yayar; bu ısının bir kısmını tutan gazlar →',['sera gazları','oksijen ve azot'],0],
+         ['Su buharı, CO₂ ve metan →',['sera gazıdır','sera gazı değildir'],0],
+         ['Isının sera gazlarınca tutulmasına →',['sera etkisi denir','küresel ısınma denir'],0],
+         ['Sera etkisiyle ortalama sıcaklık ≈ 14 °C; sera etkisi olmasaydı →',['≈ −18 °C','≈ 30 °C'],0],
+         ['Sera gazı miktarı artınca ortalama sıcaklık →',['azalır','artar'],1]]},
  {t:'Nedenler ve tedbirler', c:'#7c3aed',
   pic:`<rect width="200" height="115" fill="#f5f3ff"/>${earth(100,'#a3a3a3')}<text x="14" y="88" font-size="28">🏭</text><text x="58" y="88" font-size="28">🪓</text><text x="110" y="88" font-size="28">🚌</text><text x="152" y="88" font-size="28">🌳</text>`,
-  lines:[['Baca, egzoz, ısınma gazları →',['musluğu açar','musluğu kısar'],0],['Orman kesimi →',['gideri açar','gideri tıkar'],1],['Toplu taşıma, geri dönüşüm →',['tedbirdir','nedendir'],0],['Ağaçlandırma CO₂’yi →',['artırır','azaltır'],1]]}
+  lines:[['Baca, egzoz ve ısınma gazları küresel ısınmayı →',['artırır','azaltır'],0],
+         ['Orman kesilince CO₂\'yi emen ağaç azalır; küresel ısınma →',['azalır','artar'],1],
+         ['Aşırı hayvancılık →',['metanı artırır','metanı azaltır'],0],
+         ['Yenilenebilir enerji ve geri dönüşüm küresel ısınmayı →',['artırır','azaltır'],1],
+         ['Toplu taşıma ve ısı yalıtımı →',['tedbirdir','nedendir'],0],
+         ['Ağaçlandırma atmosferdeki CO₂\'yi →',['artırır','azaltır'],1]]}
 ];
-/* 📚 bölüm özeti (öğrenci dosyası, son konudan sonra): konu özetlerini tekrar etmez — konuları birleştiren neden-sonuç zinciri + en az soruyla bütün fikirler */
+/* 📚 bölüm özeti (öğrenci dosyası, son konudan sonra) — benzetme YOK (benzetmeler yalnızca anlamak için).
+   full = bölümün BÜTÜN fikirleri (konu özetlerinden farklı sözlerle, tablo gibi gruplar) · main = yalnızca en önemli fikirler (neden–sonuç zinciri) · qs = bütün fikirleri kapsayan en az soru */
 const CHSUM = {
- lines:[['İnsan faaliyetleri (fabrika, araç, orman kesimi) →',['sera gazını artırır','sera gazını azaltır'],0],
-        ['Sera gazı artınca Dünya’nın “montu” →',['incelir','kalınlaşır'],1],
-        ['Mont kalınlaşınca uzaya kaçan ısı →',['azalır','artar'],0],
-        ['Ortalama sıcaklığın yıllar içinde artmasına →',['küresel ısınma denir','sera etkisi denir'],0],
-        ['Zinciri yavaşlatmak için →',['musluğu kısmak, gideri açık tutmak','musluğu açmak, gideri tıkamak'],0]],
+ full:[
+  ['🌍 Sera etkisi', [['Yeryüzüne gelen Güneş ışınlarının tamamı yeryüzünde kalmaz; bir kısmı →',['uzaya geri döner','yeryüzünde birikir'],0],
+                     ['Yeryüzünün yaydığı ısıyı tutup her yöne yayan gazların adı →',['sera gazları','soy gazlar'],0],
+                     ['Sera gazlarına örnek →',['su buharı, karbondioksit, metan','oksijen, azot, helyum'],0],
+                     ['Sera etkisi sayesinde Dünya’nın ortalama sıcaklığı yaklaşık →',['14 °C','−18 °C'],0],
+                     ['Sera gazı miktarı ile ortalama sıcaklık →',['birlikte artar','ters orantılıdır'],0]]],
+  ['🏭 Nedenler', [['Fabrika bacası, araç egzozu ve ısınma yakıtları →',['sera gazı salar','sera gazı emer'],0],
+                  ['Ağaçlar CO₂’yi emdiği için orman kesimi CO₂ miktarını →',['artırır','azaltır'],0],
+                  ['Endüstriyel tarım ve aşırı hayvancılıkla artan sera gazı →',['metan','oksijen'],0]]],
+  ['🌳 Tedbirler', [['Yenilenebilir enerji, enerji tasarrufu ve geri dönüşüm sera gazı salınımını →',['azaltır','artırır'],0],
+                   ['Toplu taşıma, ısı yalıtımı ve ağaçlandırma küresel ısınmayı →',['yavaşlatır','hızlandırır'],0]]]],
+ main:[['İnsan faaliyetleri ve orman kesimi →',['sera gazını artırır','sera gazını azaltır'],0],
+       ['Sera gazı artınca tutulan ısı →',['artar','azalır'],0],
+       ['Ortalama sıcaklığın yıllar içinde artmasına →',['küresel ısınma denir','sera etkisi denir'],0],
+       ['Küresel ısınmayı yavaşlatmak için →',['tedbirler alınır (yenilenebilir enerji, ağaçlandırma…)','daha çok yakıt yakılır'],0]],
  qs:[
-  {q:'K: Orman kesimi ve egzoz gazları artar.<br>L: Uzaya kaçan ısı azalır.<br>M: Atmosferdeki sera gazı miktarı artar.<br>N: Dünya’nın ortalama sıcaklığı artar.<br>Bu olayların neden–sonuç sırası aşağıdakilerin hangisinde doğru verilmiştir?',
+  {q:'K: Orman kesimi ve egzoz gazları artar.<br>L: Yeryüzünün yaydığı ısının daha fazlası atmosferde tutulur.<br>M: Atmosferdeki sera gazı miktarı artar.<br>N: Dünya’nın ortalama sıcaklığı artar.<br>Bu olayların neden–sonuç sırası aşağıdakilerin hangisinde doğru verilmiştir?',
    o:SEQ('KMLN','MKLN','KLMN','KMNL','NMLK'), a:0,
-   ex:'İnsan faaliyetleri (K) → sera gazı artar (M) → daha az ısı kaçar (L) → sıcaklık artar (N).',
-   mis:{1:'Sera gazını artıran nedir? Zincirin başını düşünün.',2:'Isının daha az kaçmasının nedeni nedir?',3:'Sıcaklık, ısı daha az kaçtığı için mi artar?',4:'Sıcaklık artışı zincirin başı mı, sonu mu?'}},
-  {q:'I. Güneş ışınlarının bir kısmı uzaya yansır.<br>II. Sera etkisi olmasaydı Dünya daha sıcak olurdu.<br>III. Ağaçlandırma ve toplu taşıma sera gazı artışını yavaşlatır.<br>Yukarıdaki yargılardan hangileri doğrudur?',
-   o:ROM('I','II','I,II','I,III','I,II,III'), a:3,
-   ex:'I ve III doğru. II yanlış: sera etkisi olmasaydı Dünya ≈ −18 °C ile çok daha <b>soğuk</b> olurdu (montsuz kalmak gibi).',
-   mis:{0:'Ağaçlandırma gideri açar mı?',1:'Montsuz kalınca ısınır mısınız?',2:'Montsuz kalınca ısınır mısınız?',4:'Montsuz kalınca ısınır mısınız?'}}]
+   ex:'İnsan faaliyetleri (K) → sera gazı artar (M) → daha çok ısı tutulur (L) → ortalama sıcaklık artar (N).',
+   mis:{1:'Sera gazını artıran nedir? Zincirin başını düşünün.',2:'Isının daha çok tutulmasının nedeni nedir?',3:'Sıcaklık, ısı daha çok tutulduğu için mi artar?',4:'Sıcaklık artışı zincirin başı mı, sonu mu?'}},
+  {q:'I. Güneş ışınlarının bir kısmı uzaya yansır.<br>II. Sera etkisi olmasaydı Dünya’nın ortalama sıcaklığı 14 °C yerine yaklaşık −18 °C olurdu.<br>III. Su buharı, CO₂ ve metan sera gazıdır; aşırı hayvancılık metanı artırır.<br>IV. Ağaçlandırma ve toplu taşıma sera gazı artışını hızlandırır.<br>Yukarıdaki yargılardan hangileri doğrudur?',
+   o:['I ve II','I ve III','I, II ve III','II, III ve IV','I, II, III ve IV'], a:2,
+   ex:'I, II ve III doğru. IV yanlış: ağaçlandırma ve toplu taşıma birer <b>tedbirdir</b>; sera gazı artışını yavaşlatır.',
+   mis:{0:'Hayvancılık hangi gazı artırır?',1:'Sera etkisi olmasaydı ortalama sıcaklık ne olurdu?',3:'Güneş ışınlarının hepsi yeryüzünde mi kalır?',4:'Ağaçlandırma bir neden mi, tedbir mi?'}}]
 };
 /* 📝 ödev: tek set — her fikir en az 1 soruda; 2 kolay, 1 orta, 1 zor */
 const K='#16a34a', O='#e8590c', Z='#e5484d';

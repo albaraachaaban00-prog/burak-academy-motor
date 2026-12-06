@@ -48,13 +48,22 @@ def check2():
     if d['PYQ']: q('Çıkmış soru',d['PYQ'])
     cs=d.get('CHSUM')
     if cs:
-        for j,ln in enumerate(cs.get('lines') or []):
-            if not (0<=ln[2]<len(ln[1])): err.append(f'Bölüm özeti {j+1}: cevap şık dışında')
+        cl=[ln for g in (cs.get('full') or []) for ln in g[1]]+(cs.get('main') or cs.get('lines') or [])
+        if not cs.get('full') or not cs.get('main'): err.append('Bölüm özeti: iki özet gerekli — full (bütün fikirler) + main (en önemli fikirler)')
+        for j,ln in enumerate(cl):
+            if not (0<=ln[2]<len(ln[1])): err.append(f'Bölüm özeti satır {j+1}: cevap şık dışında')
         for i,Q in enumerate(cs.get('qs') or []): q(f'Bölüm özet sorusu {i+1}',Q)
         tl=set(ln[0] for c in d['SUMM'] for ln in c['lines'])
-        for ln in cs.get('lines') or []:
+        for ln in cl:
             if ln[0] in tl: err.append('Bölüm özeti konu özetini tekrar ediyor: '+ln[0])
     elif len(d['CH'])>1: print('  ! birden çok konu var ama bölüm özeti (CHSUM) yok')
+    # benzetmeler yalnızca anlamak için: özetlerde ve özet sorularında benzetme kelimesi olmaz
+    aw=[w.lower() for l in d['LV'] for w in ((l.get('an') or {}).get('words') or [(l.get('an') or {}).get('title','')]) if w]
+    st=[ln[0]+' '+' '.join(ln[1]) for c in d['SUMM'] for ln in c['lines']]+[ln[0]+' '+' '.join(ln[1]) for ln in (cs and ([x for g in (cs.get('full') or []) for x in g[1]]+(cs.get('main') or [])) or [])]
+    st+=[(c.get('q') or {}).get('q','')+' '+(c.get('q') or {}).get('ex','') for c in d['CH']]+[Q['q']+' '+Q.get('ex','') for Q in ((cs or {}).get('qs') or [])]
+    for t in st:
+        for w in aw:
+            if w[:4] in t.lower(): err.append(f'Özette benzetme kelimesi ("{w}"): '+t[:60])
     L=d['HW']
     for i,Q in enumerate(L):
         q(f'Ödev {i+1}',Q)

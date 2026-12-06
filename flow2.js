@@ -44,7 +44,7 @@ details.gem2 > div { padding:0 14px 14px; }
 .srt-bins { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
 .srt-bin { cursor:pointer; border:3px dashed var(--c); border-radius:14px; padding:10px; min-height:90px; background:color-mix(in srgb,var(--c) 10%,#fff); }
 .srt-bin > b { display:block; color:var(--c); font-size:15px; margin-bottom:6px; } .srt-in { display:flex; flex-wrap:wrap; gap:6px; }
-.chain { margin-top:10px; } .chR { background:#f0fdfa; border:2px solid #99f6e4; border-radius:12px; padding:8px 10px; } .chR.ok { background:#dcfce7; } .chA { text-align:center; font-size:22px; color:#0f766e; line-height:1.2; }
+.chain { margin-top:6px; } .chs-h { margin:16px 0 6px; font-weight:800; font-size:15px; color:#0f766e; letter-spacing:.5px; } .chs-g { border:2px solid #99f6e4; border-radius:14px; padding:10px; margin-top:8px; } .chs-g > b { color:#0f766e; } .chR { background:#f0fdfa; border:2px solid #99f6e4; border-radius:12px; padding:8px 10px; } .chR.ok { background:#dcfce7; } .chA { text-align:center; font-size:22px; color:#0f766e; line-height:1.2; }
 .rate2 { display:flex; justify-content:center; gap:6px; margin:8px 0; } .rate2 button { font-size:34px; background:none; border:none; cursor:pointer; filter:grayscale(1); opacity:.5; }
 .rate2 button.on { filter:none; opacity:1; }
 .fbk2 { margin-top:14px; background:#f8fafc; border:2px solid #e2e8f0; border-radius:16px; padding:14px; text-align:left; }
@@ -122,7 +122,8 @@ const sumOk = ci => (CH[ci].cards||[]).every(c=>SUMM[c].lines.every((_,j)=>SF[c+
 const chDone = ci => chK(ci).every(expOk) && (KES ? (!CH[ci].explain || !!expl[ci]) : sumOk(ci));
 const pracDone = () => CH.every((_,ci)=>chDone(ci)) && (!HASPYQ || rec('P').ok);
 const ITEMS = KES ? ['labs','end'] : HASCS ? ['labs','chs','hw','end'] : ['labs','hw','end'];
-const csOk = () => !HASCS || (CHSUM.lines.every((_,j)=>SF['c_'+j]) && (CHSUM.qs||[]).every((_,i)=>rec('C'+i).ok));
+const csIds = () => HASCS ? (CHSUM.full||[]).flatMap(([g,ls],gi)=>ls.map((_,j)=>'f'+gi+'_'+j)).concat((CHSUM.main||CHSUM.lines||[]).map((_,j)=>'m'+j)) : [];
+const csOk = () => !HASCS || (csIds().every(id=>SF['c_'+id]) && (CHSUM.qs||[]).every((_,i)=>rec('C'+i).ok));
 function drawMap(){ const m=G('map'); const nd=CH.filter((_,ci)=>chDone(ci)).length, hwd=EXQ.filter((_,i)=>rec('E'+i).ok).length;
   const PM={labs:[KES?'🔍':'✏️',KES?T.mapLabs2:T.mapPrac2,nd===CH.length,`${nd}/${CH.length}`], final:['📋',T.mapSum2,sumDone,''], chs:['📚',T.mapChs,HASCS&&csOk(),''], hw:['📝',T.mapHW2,hwd===EXQ.length,`${hwd}/${EXQ.length}`], end:['🏆',T.mapEnd2,pos===ITEMS.length-1,'']};
   m.innerHTML=ITEMS.map((t,i)=>{ const [ic,nm,dn,sub]=PM[t]; return `<button class="node big ${dn?'done':''} ${i===pos?'cur':''}" data-i="${i}" title="${nm}">${ic}<small class="lb">${i+1}. ${nm}${sub?' · '+sub:''}</small></button>`; }).join('');
@@ -224,18 +225,21 @@ function topicSum(ci){ const C=CH[ci], el=G('tsum'+ci), cards=C.cards||[]; const
   if(C.q) askQ(G('sq'+ci),'S'+ci,C.q,{exam:true,tag:T.sumqTag+' · '+STYLE_TAG,c:'#e8590c',code:'SumQ'+(ci+1),onDone:fin}); }
 
 /* ---------- 📚 Bölüm özeti (öğrenci dosyası, son konudan sonra): konu özetlerini TEKRARLAMAZ — konular arası büyük resim zinciri + en az soruyla bütün fikirler ---------- */
-function chapSum(){ clearT(); pos=ITEMS.indexOf('chs'); drawMap(); const L=CHSUM.lines, n=L.length;
+function chapSum(){ clearT(); pos=ITEMS.indexOf('chs'); drawMap();
+  const F=(CHSUM.full||[]).flatMap(([g,ls],gi)=>ls.map((ln,j)=>({id:'f'+gi+'_'+j,ln}))), Mn=(CHSUM.main||CHSUM.lines||[]).map((ln,j)=>({id:'m'+j,ln})), ALL=F.concat(Mn), n=ALL.length;
+  const row=(x,cls='')=>`<div class="sline ${cls}" id="cl_${x.id}"><span>${x.ln[0]}</span> <span class="blank">?</span><div class="sopts">${x.ln[1].map((o,q)=>`<button data-id="${x.id}" data-q="${q}">${o}</button>`).join('')}</div></div>`;
   app.innerHTML=`<div class="card"><div class="top"><span class="lvl" style="background:#0f766e">${T.chsTitle}</span><h2>${TOPIC.no} ${TOPIC.name}</h2></div><div class="body">
    <p class="mi">${T.chsIntro(n)}</p><div class="sbar"><div id="cfill"></div></div>
-   <div class="chain" style="--c:#0f766e">${L.map((ln,j)=>`${j?'<div class="chA">⬇</div>':''}<div class="sline chR" id="cl${j}"><span>${ln[0]}</span> <span class="blank">?</span><div class="sopts">${ln[1].map((o,q)=>`<button data-j="${j}" data-q="${q}">${o}</button>`).join('')}</div></div>`).join('')}</div></div></div>`
+   ${CHSUM.full?`<div class="chs-h">${T.chsFull}</div>${CHSUM.full.map(([g,ls],gi)=>`<div class="chs-g" style="--c:#0f766e"><b>${g}</b>${ls.map((ln,j)=>row({id:'f'+gi+'_'+j,ln})).join('')}</div>`).join('')}`:''}
+   <div class="chs-h">${T.chsMain}</div><div class="chain" style="--c:#b45309">${Mn.map((x,j)=>`${j?'<div class="chA">⬇</div>':''}${row(x,'chR')}`).join('')}</div></div></div>`
    + (CHSUM.qs||[]).map((_,i)=>`<div class="card" id="cq${i}" data-todo="${rec('C'+i).ok?0:1}"><div class="body" id="cqb${i}"></div></div>`).join('')
    + `<div class="card"><div class="body"><button class="next" id="cgo">${T.toHW}</button></div></div>`;
-  const bar=()=>{ G('cfill').style.width=(L.filter((_,j)=>SF['c_'+j]).length/n*100)+'%'; };
-  L.forEach((ln,j)=>{ if(SF['c_'+j]){ const r=G('cl'+j); r.classList.add('ok'); r.querySelector('.blank').textContent=ln[1][ln[2]]; } }); bar();
-  app.querySelectorAll('.chain .sopts button').forEach(b=>b.onclick=()=>{ const j=+b.dataset.j, q=+b.dataset.q, ln=L[j], row=G('cl'+j);
-    if(row.classList.contains('ok')) return;
-    if(q!==ln[2]){ b.classList.add('no'); b.disabled=true; const code='ChSum'+(j+1); if(!wrong.includes(code)) wrong.push(code); hud(); return; }
-    row.classList.add('ok'); row.querySelector('.blank').textContent=ln[1][q]; SF['c_'+j]=true; bar(); hud(); refresh(); });
+  const bar=()=>{ G('cfill').style.width=(ALL.filter(x=>SF['c_'+x.id]).length/n*100)+'%'; };
+  ALL.forEach(x=>{ if(SF['c_'+x.id]){ const r=G('cl_'+x.id); r.classList.add('ok'); r.querySelector('.blank').textContent=x.ln[1][x.ln[2]]; } }); bar();
+  app.querySelectorAll('.sline .sopts button').forEach(b=>b.onclick=()=>{ const id=b.dataset.id, q=+b.dataset.q, ln=ALL.find(x=>x.id===id).ln, r=G('cl_'+id);
+    if(r.classList.contains('ok')) return;
+    if(q!==ln[2]){ b.classList.add('no'); b.disabled=true; const code='ChSum-'+id; if(!wrong.includes(code)) wrong.push(code); hud(); return; }
+    r.classList.add('ok'); r.querySelector('.blank').textContent=ln[1][q]; SF['c_'+id]=true; bar(); hud(); refresh(); });
   (CHSUM.qs||[]).forEach((Q,i)=>askQ(G('cqb'+i),'C'+i,Q,{exam:true,no:i+1,c:'#0f766e',tag:T.chsQTag+' · '+STYLE_TAG,code:'ChSumQ'+(i+1),onDone:()=>{ G('cq'+i).dataset.todo='0'; refresh(); }}));
   G('cgo').onclick=homework; fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
 

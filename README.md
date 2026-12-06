@@ -29,4 +29,5 @@ python3 motor/build.py "<konu klasörü>"   # klasörde data.js + sim.js
 - `sim.js`: `SIM=[{anaPic:()=>svg, real: simSlider/simSort(...)}]`. Yeni şablon `simSort` (sınıflandırma, ezber yok).
 - 2 dosya (06.12.2026): `Öğretmen.html` (Keşif akışı) + `Öğrenci.html` (Cambridge: `Teacher.html` + `Student.html`; öğrenci: konu konu sorular + 💎 + konu özeti, en sonda `HW`).
 - Örnek: `ornek/6.9 Ornek Ders v2/`.
-- 📚 Bölüm özeti (06.12.2026): `const CHSUM={lines:[[metin,[şıklar],doğru],…], qs:[…]}` → öğrenci dosyasında son konudan sonra ayrı sayfa (Ödev'den önce). Konu özeti satırlarını tekrar etmez (build kontrol eder): konuları birleştiren zincir. `qs` = bölümün bütün fikirlerini kapsayan en az soru.
+- 📚 Bölüm özeti (06.12.2026): `const CHSUM={full:[[grup,[[metin,[şıklar],doğru],…]],…], main:[[metin,[şıklar],doğru],…], qs:[…]}` → öğrenci dosyasında son konudan sonra ayrı sayfa (Ödev'den önce). `full` = bütün fikirler (gruplar), `main` = yalnızca en önemli fikirler (zincir), `qs` = bütün fikirleri kapsayan en az soru. Konu özeti satırlarını aynen tekrar etmez (build kontrol eder).
+- Benzetmeler yalnızca anlamak için: özetlerde ve özet sorularında benzetme kelimesi olmaz. `an.words` (ör. `['küvet','musluk','gider']`) yazılırsa build bunları özetlerde arar.
