@@ -11,7 +11,7 @@ _cm=re.search(r"curriculum:'([^']*)'",_t); CURR=_cm.group(1) if _cm else 'YKS'; 
 FILES=[('kesif','Explore.html','Explore'),('test','Classwork.html','Classwork'),('odev','Homework.html','Homework')] if EN else \
       [('kesif','Keşif.html','Keşif'),('test','Sınıf çalışması.html','Sınıf çalışması'),('odev','Ödev.html','Ödev')]
 if V2: FILES=[('kesif','Teacher.html','Teacher'),('ogr','Student.html','Student')] if EN else [('kesif','Öğretmen.html','Öğretmen'),('ogr','Öğrenci.html','Öğrenci')]
-if V2 and re.search(r'\bconst CHSUM\b',_t): FILES+=([('bolumF','Chapter summary 1 - All ideas.html','Chapter summary 1 · All ideas'),('bolumM','Chapter summary 2 - Main ideas.html','Chapter summary 2 · Main ideas')] if EN else [('bolumF','Bölüm özeti 1 - Bütün fikirler.html','Bölüm özeti 1 · Bütün fikirler'),('bolumM','Bölüm özeti 2 - En önemli fikirler.html','Bölüm özeti 2 · En önemli fikirler')])   # 📚 iki bölüm özeti iki ayrı dosya (06.12.2026)
+if V2 and re.search(r'\bconst CHSUM\b',_t): FILES+=([('bolumM','Chapter summary - Main ideas.html','Chapter summary · Main ideas')] if EN else [('bolumM','Bölüm özeti - En önemli fikirler.html','Bölüm özeti · En önemli fikirler')])   # 📚 'Bütün fikirler' öğrenci dosyasında; ayrı dosya yalnızca en önemli fikirler (06.12.2026)
 LEVELS=('EASY','MEDIUM','HARD') if EN else ('KOLAY','ORTA','ZOR')
 
 # ---------- v2 veri kontrolü ----------
