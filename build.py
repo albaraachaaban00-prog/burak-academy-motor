@@ -11,12 +11,13 @@ _cm=re.search(r"curriculum:'([^']*)'",_t); CURR=_cm.group(1) if _cm else 'YKS'; 
 FILES=[('kesif','Explore.html','Explore'),('test','Classwork.html','Classwork'),('odev','Homework.html','Homework')] if EN else \
       [('kesif','Keşif.html','Keşif'),('test','Sınıf çalışması.html','Sınıf çalışması'),('odev','Ödev.html','Ödev')]
 if V2: FILES=[('kesif','Teacher.html','Teacher'),('ogr','Student.html','Student')] if EN else [('kesif','Öğretmen.html','Öğretmen'),('ogr','Öğrenci.html','Öğrenci')]
+if V2 and re.search(r'\bconst CHSUM\b',_t): FILES.append(('bolum','Chapter summary.html','Chapter summary') if EN else ('bolum','Bölüm özeti.html','Bölüm özeti'))   # 📚 bölüm özeti ayrı dosya (06.12.2026)
 LEVELS=('EASY','MEDIUM','HARD') if EN else ('KOLAY','ORTA','ZOR')
 
 # ---------- v2 veri kontrolü ----------
 def check2():
     if not shutil.which('node'): print('! node yok: veri kontrolü atlandı'); return
-    js=rd(os.path.join(M,'qhelp.js'))+'\n'+_t+"\nconsole.log(JSON.stringify({LV,CH,SUMM,SUMQ:typeof SUMQ!=='undefined'?SUMQ:null,HW:typeof HW!=='undefined'?HW:[],PYQ:typeof PYQ!=='undefined'?PYQ:null}))"
+    js=rd(os.path.join(M,'qhelp.js'))+'\n'+_t+"\nconsole.log(JSON.stringify({LV,CH,SUMM,SUMQ:typeof SUMQ!=='undefined'?SUMQ:null,HW:typeof HW!=='undefined'?HW:[],PYQ:typeof PYQ!=='undefined'?PYQ:null,CHSUM:typeof CHSUM!=='undefined'?CHSUM:null}))"
     r=subprocess.run(['node','-e',js],capture_output=True,text=True)
     if r.returncode: print(r.stderr); sys.exit('✗ data.js çalışmıyor')
     d=json.loads(r.stdout); err=[]
@@ -46,6 +47,27 @@ def check2():
             if not (0<=ln[2]<len(ln[1])): err.append(f'Özet {i+1}.{j+1}: cevap şık dışında')
     if d['SUMQ']: q('Özet sorusu',d['SUMQ'])
     if d['PYQ']: q('Çıkmış soru',d['PYQ'])
+    cs=d.get('CHSUM')
+    if cs:
+        cl=[ln for g in (cs.get('full') or []) for ln in g[1]]+(cs.get('main') or cs.get('lines') or [])
+        if not cs.get('full') or not cs.get('main'): err.append('Bölüm özeti: iki özet gerekli — full (bütün fikirler) + main (en önemli fikirler)')
+        for j,ln in enumerate(cl):
+            if not (0<=ln[2]<len(ln[1])): err.append(f'Bölüm özeti satır {j+1}: cevap şık dışında')
+        for i,Q in enumerate(cs.get('qs') or []): q(f'Bölüm özet sorusu {i+1}',Q)
+        tl=set(ln[0] for c in d['SUMM'] for ln in c['lines'])
+        for ln in cl:
+            if ln[0] in tl: err.append('Bölüm özeti konu özetini tekrar ediyor: '+ln[0])
+    elif len(d['CH'])>1: print('  ! birden çok konu var ama bölüm özeti (CHSUM) yok')
+    # benzetmeler yalnızca anlamak için: özetlerde ve özet sorularında benzetme kelimesi olmaz
+    aw=[w.lower() for l in d['LV'] for w in ((l.get('an') or {}).get('words') or [(l.get('an') or {}).get('title','')]) if w]
+    st=[ln[0]+' '+' '.join(ln[1]) for c in d['SUMM'] for ln in c['lines']]+[ln[0]+' '+' '.join(ln[1]) for ln in (cs and ([x for g in (cs.get('full') or []) for x in g[1]]+(cs.get('main') or [])) or [])]
+    QT=lambda Q: (Q or {}).get('q','')+' '+(Q or {}).get('ex','')+' '+' '.join((Q or {}).get('o',[]))+' '+' '.join(str(v) for v in ((Q or {}).get('mis') or {}).values())
+    # benzetme kelimesi yalnızca Keşif'in BENZETME bölümünde (an) ve anlatma kartında olur; hiçbir soruda, ipucunda, açıklamada ve özette olmaz (06.12.2026)
+    st+=[QT(c.get('q')) for c in d['CH']]+[QT(Q) for Q in ((cs or {}).get('qs') or [])]+[QT(Q) for Q in d['HW']]
+    st+=[QT({'q':l['q'],'o':l['o'],'mis':l.get('mis')})+' '+l.get('idea','') for l in d['LV']]+[QT(l.get('pq')) for l in d['LV']]+[QT(l.get('hq')) for l in d['LV']]
+    for t in st:
+        for w in aw:
+            if w[:4] in t.lower(): err.append(f'Benzetme kelimesi soru/özette ("{w}"): '+t[:60])
     L=d['HW']
     for i,Q in enumerate(L):
         q(f'Ödev {i+1}',Q)
