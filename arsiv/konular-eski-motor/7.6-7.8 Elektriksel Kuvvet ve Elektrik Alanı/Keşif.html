@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>7.6-7.8 Elektriksel Kuvvet ve Elektrik Alanı · Keşif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#14213d; --ice:#2b8fd6; --fire:#e8590c; --gold:#f6c453; --ink:#1f2937; --ok:#16a34a; --bad:#e5484d; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:Inter, system-ui, sans-serif; color:var(--ink); background:#0b1226; min-height:100vh;
+  background-image: radial-gradient(circle at 10% 0%, rgba(43,143,214,.35), transparent 40%), radial-gradient(circle at 90% 100%, rgba(232,89,12,.35), transparent 40%), radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.2px);
+  background-size:auto, auto, 16px 16px; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.wrap { max-width:780px; margin:0 auto; padding:16px 14px 40px; }
+.hud { display:flex; align-items:center; gap:10px; color:#fff; }
+.hud h1 { font-size:20px; font-weight:800; flex:1; } .hud h1 em { font-style:normal; color:var(--gold); }
+.chip { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); border-radius:20px; padding:6px 12px; font-weight:800; font-size:14px; white-space:nowrap; }
+.chip.pts { color:var(--gold); } .chip.combo { color:#7cc4f0; }
+.map { display:flex; align-items:center; justify-content:space-between; margin:16px 4px 6px; position:relative; }
+.map::before { content:""; position:absolute; left:16px; right:16px; top:50%; height:4px; background:rgba(255,255,255,.15); border-radius:4px; }
+.node { font-family:inherit; cursor:pointer; padding:0; position:relative; z-index:1; width:34px; height:34px; border-radius:50%; background:#1e2b4d; border:3px solid rgba(255,255,255,.2); color:#94a3b8; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:14px; transition:.3s; }
+.node.done { background:linear-gradient(135deg,var(--ice),var(--fire)); border-color:#fff; color:#fff; }
+.node.cur { background:#fff; color:var(--navy); border-color:var(--gold); box-shadow:0 0 0 6px rgba(246,196,83,.25); transform:scale(1.12); }
+.node small { position:absolute; top:38px; font-size:10px; color:var(--gold); letter-spacing:-1px; white-space:nowrap; }
+.node small.lb { color:#94a3b8; letter-spacing:0; font-weight:700; }
+.node.xtra { font-size:15px; }
+.node:not(.cur):hover { border-color:#fff; transform:scale(1.08); }
+.node.cur small.lb { color:var(--gold); }
+.map { margin-bottom:22px; }
+
+.sbar { height:8px; background:#e2e8f0; border-radius:8px; overflow:hidden; margin-top:10px; }
+.sbar div { height:100%; width:0; background:linear-gradient(90deg,var(--ice),var(--fire)); transition:width .4s; }
+.sgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; }
+.scard { font:inherit; text-align:left; cursor:pointer; background:#fff; border:2px solid #e2e8f0; border-radius:16px; padding:10px; display:flex; flex-direction:column; gap:6px; transition:.2s; color:var(--ink); }
+.scard:hover { transform:translateY(-2px); border-color:var(--c); box-shadow:0 6px 14px rgba(20,33,61,.12); }
+.scard .sh { display:flex; align-items:center; gap:8px; font-size:14.5px; color:var(--navy); }
+.scard .sn { width:24px; height:24px; border-radius:8px; background:var(--c); color:#fff; font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+.scard svg { width:100%; height:auto; background:#f1f5f9; border-radius:12px; }
+.scard { cursor:default; } .scard:hover { transform:none; box-shadow:none; }
+.sline { font-size:14px; font-weight:700; color:var(--navy); padding:6px 8px; border-radius:10px; background:#f8fafc; }
+.sline .blank { display:inline-block; min-width:46px; text-align:center; border-bottom:2.5px dashed var(--c); color:#94a3b8; padding:0 4px; }
+.sopts { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.sopts button { font:inherit; font-size:13px; font-weight:800; border:2px solid var(--c); background:#fff; color:var(--c); border-radius:20px; padding:5px 12px; cursor:pointer; }
+.sopts button.no { border-color:#e5484d; color:#e5484d; background:#fee2e2; text-decoration:line-through; animation:shake .35s; cursor:default; }
+.sline.ok { background:#dcfce7; } .sline.ok .blank { color:#fff; background:var(--c); border-bottom:none; border-radius:8px; animation:pop .35s ease both; }
+.sline.ok .sopts { display:none; }
+.next:disabled { opacity:.55; cursor:default; box-shadow:none; }
+
+@media (max-width:520px) { .node small.lb { display:none; } .node.cur small.lb { display:block; } .node.xtra { font-size:13px; } }
+.card { margin-top:22px; background:#fff; border-radius:22px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.35); animation:pop .45s ease; }
+@keyframes pop { from { opacity:0; transform:translateY(16px) scale(.98); } to { opacity:1; transform:none; } }
+.top { padding:16px 18px 0; display:flex; align-items:center; gap:10px; }
+.lvl { font-size:11px; font-weight:800; letter-spacing:2px; color:#fff; padding:4px 10px; border-radius:20px; }
+.top h2 { font-size:17px; color:var(--navy); font-weight:800; }
+.lab { margin:12px 14px 0; border-radius:16px; background:linear-gradient(180deg,#eef6ff,#f8fafc); padding:10px; }
+.lab svg { width:100%; height:auto; display:block; }
+.ctrl { display:flex; align-items:center; gap:12px; margin:10px 6px 4px; flex-wrap:wrap; }
+.ctrl label { font-size:14px; font-weight:700; color:var(--navy); }
+.ctrl input[type=range] { flex:1; min-width:160px; accent-color:var(--fire); height:28px; }
+.ctrl .val { font-weight:800; font-size:15px; color:var(--fire); min-width:70px; text-align:right; }
+.act { font:inherit; font-weight:800; font-size:15px; color:#fff; border:none; border-radius:12px; padding:10px 16px; cursor:pointer; background:linear-gradient(135deg,var(--ice),#7c3aed); }
+.act:disabled { opacity:.45; cursor:default; }
+.task { margin:10px 16px 0; font-size:14.5px; line-height:1.45; background:#fff7ed; border-radius:12px; padding:10px 12px; color:#7c2d12; }
+.task.ok { background:#ecfdf3; color:#166534; }
+.body { padding:12px 18px 20px; }
+.qrow { display:flex; gap:10px; font-size:16.5px; line-height:1.45; font-weight:600; margin-top:6px; }
+.qn { flex:0 0 auto; width:30px; height:30px; border-radius:10px; color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; }
+.opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+@media (max-width:520px) { .opts { grid-template-columns:1fr; } .hud h1 { font-size:16px; } .node { width:28px; height:28px; font-size:12px; } }
+button.opt { font:inherit; font-size:15px; text-align:left; display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:14px; border:2px solid #e2e8f0; background:#f8fafc; cursor:pointer; color:var(--ink); transition:.15s; }
+button.opt:hover:not(:disabled) { border-color:#94a3b8; transform:translateY(-1px); }
+button.opt:disabled { cursor:default; }
+.ol { flex:0 0 auto; width:28px; height:28px; border-radius:50%; border:2px solid var(--navy); font-weight:800; display:flex; align-items:center; justify-content:center; font-size:13px; }
+button.opt.right { border-color:var(--ok); background:#ecfdf3; } button.opt.right .ol { background:var(--ok); border-color:var(--ok); color:#fff; }
+button.opt.wrong { border-color:var(--bad); background:#fef2f2; animation:shake .35s; } button.opt.wrong .ol { background:var(--bad); border-color:var(--bad); color:#fff; }
+button.opt.dim { opacity:.5; }
+@keyframes shake { 25% { transform:translateX(-5px); } 75% { transform:translateX(5px); } }
+button.opt.pick { border-color:#7c3aed; background:#f5f3ff; } button.opt.pick .ol { background:#7c3aed; border-color:#7c3aed; color:#fff; }
+.tag { display:inline-block; font-size:12px; font-weight:800; letter-spacing:1.5px; color:#7c3aed; background:#f5f3ff; border-radius:20px; padding:4px 10px; margin-bottom:6px; }
+.locked { margin:12px 14px 0; border-radius:16px; border:2px dashed #cbd5e1; padding:22px; text-align:center; color:#64748b; font-weight:700; font-size:15px; }
+.fb { margin-top:8px; font-size:14px; font-weight:800; min-height:18px; }
+.fb.ok { color:var(--ok); } .fb.no { color:var(--bad); }
+.so { margin-top:14px; border-radius:16px; padding:14px; background:#f5f3ff; animation:pop .4s ease; }
+.so .bq { font-size:16px; line-height:1.45; font-weight:600; }
+.idea { margin-top:14px; display:flex; gap:10px; background:#fffbeb; border:2px dashed var(--gold); border-radius:16px; padding:14px; font-size:15.5px; line-height:1.5; color:#5b4405; animation:pop .4s ease; }
+.idea .bulb { font-size:22px; }
+.stars { text-align:center; font-size:30px; margin-top:12px; letter-spacing:4px; animation:pop .5s ease; }
+.next { margin-top:14px; width:100%; font:inherit; font-size:16px; font-weight:800; color:#fff; border:none; border-radius:14px; padding:14px; cursor:pointer; background:linear-gradient(135deg,var(--ice),var(--fire)); box-shadow:0 6px 16px rgba(232,89,12,.3); }
+.pop { position:fixed; left:50%; top:30%; transform:translate(-50%,-50%); font-size:34px; font-weight:800; color:var(--gold); text-shadow:0 4px 18px rgba(0,0,0,.4); pointer-events:none; animation:fly 1s ease forwards; z-index:9; }
+@keyframes fly { from { opacity:1; transform:translate(-50%,-30%) scale(.8); } to { opacity:0; transform:translate(-50%,-140%) scale(1.2); } }
+.intro p { font-size:16px; line-height:1.55; margin-top:8px; }
+.rules { display:grid; gap:10px; margin-top:14px; }
+.rule { display:flex; gap:12px; align-items:center; background:#f8fafc; border-radius:14px; padding:12px 14px; font-size:15px; }
+.rule b.n { width:32px; height:32px; border-radius:50%; color:#fff; display:flex; align-items:center; justify-content:center; flex:0 0 auto; font-size:16px; }
+.badge { width:150px; height:150px; margin:10px auto 0; }
+.end h2 { text-align:center; font-size:24px; color:var(--navy); margin-top:6px; }
+.end .sub { text-align:center; color:#64748b; font-size:15px; margin-top:4px; }
+.li { display:flex; gap:10px; padding:10px 12px; border-radius:12px; font-size:14.5px; line-height:1.45; margin-top:8px; background:#f8fafc; }
+.li .d { flex:0 0 auto; width:24px; height:24px; border-radius:8px; color:#fff; font-weight:800; font-size:12px; display:flex; align-items:center; justify-content:center; }
+.li .st { margin-left:auto; flex:0 0 auto; color:#f59e0b; font-size:13px; }
+.top h2 { flex:1; }
+.skip { font:inherit; font-size:13px; font-weight:800; color:#64748b; background:#f1f5f9; border:2px solid #e2e8f0; border-radius:20px; padding:5px 12px; cursor:pointer; white-space:nowrap; }
+.skip:hover { color:#14213d; border-color:#94a3b8; }
+.note { font-size:11px; color:#94a3b8; text-align:right; margin:4px 8px 0; }
+
+.who { display:grid; grid-template-columns:2fr 1fr; gap:10px; margin-top:16px; }
+.who label { display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:800; color:#475569; }
+.who input { font:inherit; font-size:16px; padding:10px 12px; border:2px solid #cbd5e1; border-radius:12px; color:var(--ink); }
+.who input:focus { outline:none; border-color:#7c3aed; }
+.next:disabled { opacity:.5; cursor:default; box-shadow:none; }
+.sendbox { margin-top:14px; display:flex; flex-direction:column; gap:8px; align-items:stretch; }
+.wa { text-align:center; font-weight:800; font-size:15px; color:#fff; background:#25d366; border-radius:12px; padding:11px; text-decoration:none; }
+@media (max-width:520px) { .who { grid-template-columns:1fr; } }
+canvas#conf { position:fixed; inset:0; pointer-events:none; z-index:8; }
+.mi { font-size:15px; line-height:1.5; color:#475569; margin-top:4px; }
+.brand { font-size:11px; font-weight:800; letter-spacing:3px; color:#7cc4f0; }
+.hud .ttl { flex:1; display:flex; flex-direction:column; gap:2px; min-width:0; }
+.lab.duo { display:grid; grid-template-columns:1.25fr 1fr; gap:10px; align-items:stretch; }
+.pn { background:#14213d; border-radius:14px; padding:12px 10px; text-align:center; }
+.pnt { color:#f6c453; font-weight:800; font-size:15.5px; margin-bottom:6px; }
+.pnr { color:#cbd5e1; font-weight:700; font-size:15px; line-height:1.35; margin-top:4px; }
+.pbar { display:grid; grid-template-columns:1fr 1.1fr; gap:6px; align-items:center; font-size:13px; font-weight:700; color:#e2e8f0; text-align:left; margin-top:5px; }
+.pbar div { background:rgba(255,255,255,.12); border-radius:6px; height:12px; overflow:hidden; } .pbar i { display:block; height:100%; border-radius:6px; animation:grow .8s ease both; }
+@keyframes grow { from { width:0; } }
+.meas { display:grid; grid-template-columns:1fr 1.25fr; gap:10px; margin:8px 14px 0; align-items:start; }
+.mtab { width:100%; border-collapse:collapse; font-size:15px; background:#fff; border-radius:12px; overflow:hidden; }
+.mtab th { background:#14213d; color:#f6c453; padding:7px 6px; font-size:13.5px; } .mtab td { border-bottom:1px solid #e2e8f0; padding:6px; text-align:center; font-weight:700; }
+.mgraph { width:100%; height:auto; background:#f8fafc; border:2px solid #e2e8f0; border-radius:12px; }
+.mnote { margin-top:6px; font-size:14px; font-weight:700; color:#166534; }
+@media (max-width:520px) { .lab.duo, .meas { grid-template-columns:1fr; } }
+.steps { display:flex; flex-wrap:wrap; gap:6px; margin:10px 18px 0; }
+.steps span { font-size:12.5px; font-weight:800; padding:4px 10px; border-radius:20px; background:#f1f5f9; color:#94a3b8; border:2px solid #e2e8f0; }
+.steps span.cur { color:#14213d; border-color:var(--gold); background:#fffbeb; } .steps span.ok { color:#fff; background:var(--ok); border-color:var(--ok); }
+.stg-p button.opt, .stg-s button.opt { border-left:6px solid #7c3aed; } .stg-q button.opt { border-left:6px solid #0891b2; } .stg-h button.opt { border-left:6px solid #be123c; }
+.stg-e button.opt { border-left:6px solid #e5484d; } .stg-sq button.opt { border-left:6px solid #e8590c; } .so.stg-h { border:2px solid #fecdd3; }
+button.opt.right::after { content:"✓"; margin-left:auto; padding-left:8px; font-weight:800; font-size:18px; color:var(--ok); }
+button.opt.wrong::after { content:"✗"; margin-left:auto; padding-left:8px; font-weight:800; font-size:18px; color:var(--bad); }
+.mis { margin-top:8px; font-weight:800; color:#9a3412; background:#ffedd5; border-radius:10px; padding:6px 10px; font-size:14.5px; }
+.gem { font-size:18px; }
+.dsum { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; } .dchip { font-size:13px; font-weight:800; padding:4px 10px; border-radius:20px; }
+.dchip.ok { background:#dcfce7; color:#166534; } .dchip.no { background:#fee2e2; color:#991b1b; } .dchip.na { background:#f1f5f9; color:#64748b; }
+.fchip { position:fixed; right:14px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:7; font:inherit; font-weight:800; font-size:14px; color:#14213d; background:var(--gold); border:none; border-radius:24px; padding:10px 16px; box-shadow:0 8px 20px rgba(0,0,0,.35); cursor:pointer; }
+@media (max-width:520px) { .node { width:22px; height:22px; font-size:11px; border-width:2px; } .node.xtra { font-size:11px; } .node small { top:25px; } .map .sep { height:16px; } }
+.qrow.tyt { font-weight:500; } .qrow.tyt b { font-weight:800; color:#0b1226; } .qrow.tyt u { text-underline-offset:3px; text-decoration-thickness:2px; font-weight:800; }
+.ohead { display:grid; gap:8px; margin-top:12px; padding:0 16px 5px 54px; font-weight:800; font-size:14px; color:#14213d; border-bottom:2px solid #14213d; }
+.opt .cells { display:grid; gap:8px; flex:1; }
+.secno { font-size:12px; font-weight:800; color:var(--c); border:2px solid var(--c); border-radius:20px; padding:2px 8px; white-space:nowrap; }
+.map .node.big { width:46px; height:46px; font-size:20px; } .map .node.big small.lb { top:52px; font-size:11.5px; letter-spacing:0; }
+.map { margin:18px 30px 34px; }
+.ctabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+.ctab { font:inherit; text-align:left; cursor:pointer; border:2px solid rgba(255,255,255,.18); border-radius:14px; padding:8px 10px; background:rgba(255,255,255,.08); color:#cbd5e1; display:flex; flex-direction:column; gap:1px; }
+.ctab b { font-size:11px; letter-spacing:1px; color:#94a3b8; } .ctab span { font-size:15px; font-weight:800; } .ctab small { font-size:11px; font-weight:700; opacity:.8; }
+.ctab.on { background:#fff; color:#14213d; border-color:var(--c); box-shadow:0 0 0 3px rgba(246,196,83,.35); } .ctab.on b { color:var(--c); }
+@media (max-width:520px) { .map .node.big { width:38px; height:38px; font-size:16px; } .map .node.big small.lb { display:block; top:42px; font-size:9.5px; } .ctab span { font-size:13px; } .ctab small { font-size:9.5px; } }
+.tmr { display:flex; align-items:center; gap:10px; margin:6px 0 4px; }
+.tmr .act { padding:8px 14px; font-size:14px; background:linear-gradient(135deg,#0891b2,#2b8fd6); white-space:nowrap; }
+.tbar { flex:1; height:10px; background:#cffafe; border-radius:8px; overflow:hidden; }
+.tbar div { height:100%; width:100%; background:#0891b2; transition:width .1s linear; } .tbar div.low { background:#e5484d; }
+.tnum { font-weight:800; font-size:15px; min-width:48px; text-align:right; color:#0891b2; } .tnum.low { color:#e5484d; }
+.opts.twait { opacity:.45; pointer-events:none; }
+.tmr.tshared { margin:10px 0 2px; padding:8px 10px; background:#ecfeff; border:2px solid #a5f3fc; border-radius:12px; }
+.ana { background:#fef9c3; border:2px solid #facc15; border-radius:12px; padding:10px 12px; margin:4px 0 10px; font-size:15.5px; line-height:1.55; color:#713f12; }
+.ana b { color:#854d0e; }
+.anlock { opacity:.35; pointer-events:none; filter:grayscale(.6); }
+.ana-q { background:#fefce8; border-bottom:2px dashed #fde68a; }
+.ana-q button.opt { border-left:6px solid #ca8a04; }
+.pyql { display:block; margin-top:10px; padding:10px 14px; border-radius:12px; background:#1d4ed8; color:#fff; font-weight:800; text-decoration:none; text-align:center; font-size:14.5px; }
+</style></head>
+
+<body><canvas id="conf"></canvas><div class="wrap">
+<div class="hud"><div class="ttl"><span class="brand">BURAK ACADEMY</span><h1>7.6-7.8 Elektriksel Kuvvet ve Elektrik Alanı · <em>Keşif</em></h1></div><span class="chip pts" id="pts">⭐ 0</span><span class="chip combo" id="combo" style="display:none"></span></div>
+<div class="map" id="map"></div>
+<main id="app"></main>
+</div>
+<script>
+const PART_SET='kesif';
+/* ---------- SORU YAZIM KISAYOLLARI (data.js'ten ÖNCE yüklenir; dil TOPIC.curriculum'dan) ----------
+   ROM('I','II','I,II','I,III','I,II,III') → ['Yalnız I','Yalnız II','I ve II','I ve III','I, II ve III']  (Cambridge: 'I only', 'I and II' …)
+   TBO(['Artırır','Azaltır'],'00','01','10') → ['Artırır · Artırır','Artırır · Azaltır','Azaltır · Artırır']  (cols'lu tablo şıkları)
+   SEQ('MKNL','KMNL') → ['M, K, N, L','K, M, N, L']  (sıralama şıkları)
+   Açıklamada "Cevap: X" yazmak gerekmez: motor doğru harfi kendisi ekler (yazılırsa build.py doğruluğunu kontrol eder). */
+const _EN=()=>typeof TOPIC!=='undefined'&&TOPIC.curriculum==='Cambridge';
+function ROM(...c){ return c.map(s=>{ const p=s.split(','); if(p.length===1) return _EN()?p[0]+' only':'Yalnız '+p[0]; const last=p.pop(); return p.join(', ')+(_EN()?' and ':' ve ')+last; }); }
+function TBO(w,...c){ return c.map(s=>[...s].map(i=>w[+i]).join(' · ')); }
+function SEQ(...c){ return c.map(s=>[...s].join(', ')); }
+
+const TOPIC = {no:'7.6-7.8', name:'Elektriksel Kuvvet ve Elektrik Alanı', id:'7-6-7-8-elektriksel-kuvvet-ve-elektrik-alani', welcome:'Elektrik Alanı Laboratuvarına hoş geldiniz! ⚡', badge:'Elektrostatik', icon:'⚡', curriculum:'YKS'};
+/* 8 deney · 2 kısım (4 + 4) · çıkmış soru yok (öğretmen kararı bekleniyor, 04.12.2026) */
+const RM=(...a)=>ROM(...a);
+const LV = [
+ /* 1 · İtme, çekme ve etki-tepki */
+ {part:'A', title:'İtme ve çekme kuvveti', task:`1) Dört düğmeye sırayla basın. 2) Her durumda küreler itiyor mu, çekiyor mu? Kuvvet oklarının boylarını karşılaştırın.`,
+  an:{q:`Buz pistinde iki kişi karşı karşıya duruyor ve birbirini itiyor. Ne olur?`, o:[`İkisi de geriye kayar.`,`Yalnızca iten kişi kayar.`,`Yalnızca zayıf olan kişi kayar.`], a:0,
+   link:`Elektriksel kuvvet de böyledir: iki yük birbirine <b>eşit büyüklükte</b> ve <b>zıt yönde</b> kuvvet uygular. Aynı cins yükler <b>iter</b>, zıt cins yükler <b>çeker</b>.`},
+  q:`+q ve +3q yüklü iki küre birbirini itiyor. Kürelere etki eden kuvvetler için ne dersiniz?`, o:[`İki küreye eşit büyüklükte kuvvet etki eder.`,`+3q yüklü küreye daha büyük kuvvet etki eder.`,`+q yüklü küreye daha büyük kuvvet etki eder.`], a:0,
+  bq:`elektriksel kuvvet için hangisi doğrudur?`, o2:[`Aynı cins yükler iter, zıt cins yükler çeker; iki yüke etki eden kuvvetler eşit büyüklükte ve zıt yönlüdür.`,`Yükü büyük olan küre diğerine daha büyük kuvvet uygular.`], a2:0,
+  idea:`İki yük birbirine <b>elektriksel kuvvet</b> (Coulomb kuvveti) uygular. <b>Aynı cins</b> yükler birbirini <b>iter</b>, <b>zıt cins</b> yükler birbirini <b>çeker</b>. Yükler farklı olsa bile iki yüke etki eden kuvvetler <b>eşit büyüklükte</b> ve <b>zıt yönlüdür</b> (etki-tepki).`,
+  pq:{q:`Yükleri +2q ve −6q olan iki küre arasında elektriksel kuvvet vardır.<br>I. Küreler birbirini çeker.<br>II. −6q yüklü küreye etki eden kuvvet daha büyüktür.<br>III. Kürelere etki eden kuvvetler zıt yönlüdür.<br><b>yargılarından hangileri doğrudur?</b>`, o:RM('I','II','I,II','I,III','I,II,III'), a:3,
+   ex:`Zıt cins yükler <b>çeker</b> (I). Kuvvetler <b>eşit büyüklükte</b> ve zıt yönlüdür (III); II yanlış.`,
+   mis:{4:'Büyük yüke büyük kuvvet etki ettiğini sanmak'}},
+  hq:{q:`K, L ve M kürelerinin üçü de yüklüdür. K ile L birbirini itiyor, L ile M birbirini çekiyor. K (+) yüklüdür.<br><b>L ve M'nin yük işaretleri nedir?</b>`, cols:['L','M'], o:TBO(['+','−','Nötr'],'01','00','10','11','02'), a:0,
+   ex:`K ile L itiyor: L de <b>(+)</b>. L ile M çekiyor: M <b>(−)</b>.`,
+   mis:{1:'Çekmede yüklerin aynı işaretli olduğunu sanmak'}}},
+ /* 2 · Kuvvet ve yük miktarı */
+ {part:'B', title:'Kuvvet ve yük miktarı', task:`1) Kaydırıcıyla sağdaki kürenin yükünü değiştirin ve 📋 Kaydet'e basın. 2) En az 3 ölçüm yapın: yük 2 katına çıkınca kuvvet ne oluyor?`,
+  an:{q:`Bir mıknatıs bir ataşı çekiyor. Mıknatısı daha güçlü bir mıknatısla değiştirirseniz ne olur?`, o:[`Ataş daha güçlü çekilir.`,`Çekme değişmez.`,`Ataş daha zayıf çekilir.`], a:0,
+   link:`Yük de böyledir: yük miktarı <b>artınca</b> elektriksel kuvvet de <b>artar</b>. Bir yük 2 katına çıkarsa kuvvet de <b>2 katına</b> çıkar.`},
+  q:`Uzaklık değişmeden yüklerden biri 2 katına çıkarılırsa kuvvet ne olur?`, o:[`2 katına çıkar.`,`Değişmez.`,`4 katına çıkar.`], a:0,
+  bq:`yük ile kuvvet arasındaki ilişki için hangisi doğrudur?`, o2:[`Kuvvet, yüklerin çarpımıyla doğru orantılıdır (F ∝ q₁·q₂).`,`Kuvvet yalnızca büyük olan yüke bağlıdır.`], a2:0,
+  idea:`Elektriksel kuvvet <b>F = k·q₁·q₂ / d²</b> ile bulunur (k = 9·10⁹ N·m²/C²). Uzaklık değişmezse kuvvet, yüklerin <b>çarpımıyla doğru orantılıdır</b>: bir yük 2 katına çıkınca F de <b>2 katına</b>, iki yük de 2 katına çıkınca F <b>4 katına</b> çıkar.`,
+  pq:{q:`Aralarında d uzaklığı bulunan +q ve +2q yüklü iki küre birbirini F büyüklüğünde kuvvetle itiyor. Uzaklık değiştirilmeden +2q yüklü kürenin yükü +6q yapılıyor.<br><b>Yeni kuvvet kaç F olur?</b>`, o:['3','2','6','9','1/3'], a:0,
+   ex:`Yük 3 katına çıktı (2q → 6q): kuvvet de <b>3 katına</b> çıkar.`,
+   mis:{3:'Yük artışının karesini almak'}},
+  hq:{q:`Aralarında d uzaklığı olan +2q ve −3q yüklü küreler birbirini F kuvvetiyle çekiyor. İki kürenin de yükü 2 katına çıkarılıyor, uzaklık değiştirilmiyor.<br><b>Yeni kuvvetin büyüklüğü ve türü nedir?</b>`, cols:['Kuvvet','Tür'],
+   o:['4F · Çekme','2F · Çekme','4F · İtme','2F · İtme','F · Çekme'], a:0,
+   ex:`İki yük de 2 katına: 2·2 = <b>4 kat</b>. İşaretler değişmediği için yine <b>çekme</b>.`,
+   mis:{1:'Yalnızca bir yükün arttığını düşünmek'}}},
+ /* 3 · Kuvvet ve uzaklık */
+ {part:'C', title:'Kuvvet ve uzaklık', task:`1) Kaydırıcıyla küreler arasındaki uzaklığı değiştirin ve 📋 Kaydet'e basın. 2) En az 3 ölçüm yapın: uzaklık 2 katına çıkınca kuvvet ne oluyor?`,
+  an:{q:`Kamp ateşinin yanında oturuyorsunuz. Ateşten uzaklaştıkça hissettiğiniz sıcaklık ne olur?`, o:[`Hızla azalır.`,`Değişmez.`,`Artar.`], a:0,
+   link:`Elektriksel kuvvet de uzaklıkla <b>hızla azalır</b>: uzaklık 2 katına çıkınca kuvvet yarıya değil, <b>4'te 1'ine</b> iner.`},
+  q:`İki yük arasındaki uzaklık 2 katına çıkarılırsa kuvvet ne olur?`, o:[`4'te 1'ine iner.`,`Yarıya iner.`,`2 katına çıkar.`], a:0,
+  bq:`uzaklık ile kuvvet arasındaki ilişki için hangisi doğrudur?`, o2:[`Kuvvet, uzaklığın karesiyle ters orantılıdır (F ∝ 1/d²).`,`Kuvvet, uzaklıkla doğru orantılıdır.`], a2:0,
+  idea:`Elektriksel kuvvet, yükler arasındaki uzaklığın <b>karesiyle ters orantılıdır</b> (F ∝ 1/d²). Uzaklık <b>2 katına</b> çıkınca kuvvet <b>4'te 1'ine</b>, <b>3 katına</b> çıkınca <b>9'da 1'ine</b> iner. Uzaklık <b>yarıya</b> inerse kuvvet <b>4 katına</b> çıkar.`,
+  pq:{q:`Aralarında d uzaklığı bulunan iki yük birbirini 36 N kuvvetle itiyor. Uzaklık 3d yapılıyor.<br><b>Yeni kuvvet kaç N olur?</b>`, o:['4','12','9','108','18'], a:0,
+   ex:`Uzaklık 3 katı → kuvvet 3² = <b>9'da 1'i</b>: 36 / 9 = <b>4 N</b>.`,
+   mis:{1:'Kuvveti uzaklıkla ters orantılı sanmak'}},
+  hq:{q:`Aralarında 2d uzaklığı olan +q ve +4q yüklü küreler birbirini F kuvvetiyle itiyor. Uzaklık d yapılıyor ve +q yüklü kürenin yükü +2q oluyor.<br><b>Yeni kuvvet kaç F olur?</b>`, o:['8','4','2','16','1'], a:0,
+   ex:`Uzaklık yarıya indi → <b>4 kat</b>. Yük 2 katına çıktı → <b>2 kat</b>. Toplam 4·2 = <b>8F</b>.`,
+   mis:{1:'Yük değişimini hesaba katmamak'}}},
+ /* 4 · Net kuvvet */
+ {part:'A', title:'Ortadaki yüke net kuvvet', task:`1) Üç düğmeye sırayla basın. 2) Her durumda ortadaki L yüküne etki eden iki kuvvetin yönüne bakın: toplanıyor mu, birbirini götürüyor mu?`,
+  an:{q:`Bir ipin iki ucundan eşit güçte iki takım zıt yönde çekiyor. İp ne yöne gider?`, o:[`Hiçbir yöne, durur.`,`Sağdaki takıma doğru gider.`,`Soldaki takıma doğru gider.`], a:0,
+   link:`Ortadaki yük de böyledir: iki yükün ona uyguladığı kuvvetler <b>birleşir</b>. Eşit ve zıt yönlüyse <b>net kuvvet sıfırdır</b>; aynı yönlüyse kuvvetler <b>toplanır</b>.`},
+  q:`Ortadaki +q yükünün solunda ve sağında, ona eşit uzaklıkta birer +q yükü var. Ortadaki yüke etki eden net kuvvet ne olur?`, o:[`Sıfır olur.`,`Sağa doğru olur.`,`Bir kuvvetin 2 katı olur.`], a:0,
+  bq:`ortadaki yüke etki eden net kuvvet için hangisi doğrudur?`, o2:[`Her yükün kuvveti ayrı bulunur; aynı yönlüler toplanır, zıt yönlüler çıkarılır.`,`Net kuvvet yalnızca en yakın yükün kuvvetidir.`], a2:0,
+  idea:`Bir yüke birden çok yük kuvvet uygulayabilir. Her yükün kuvveti <b>ayrı ayrı</b> bulunur (iter mi, çeker mi?). <b>Aynı yönlü</b> kuvvetler <b>toplanır</b>, <b>zıt yönlü</b> kuvvetler <b>çıkarılır</b>. Büyük ama uzak bir yük, küçük ama yakın bir yükle <b>dengelenebilir</b> (net kuvvet sıfır).`,
+  pq:{q:`Bir doğru üzerinde K(+q), L(+q) ve M(−q) yükleri bu sırayla, eşit aralıklarla dizilmiştir. K'nin L'ye uyguladığı kuvvetin büyüklüğü F'dir.<br><b>L'ye etki eden net kuvvetin büyüklüğü ve yönü nedir?</b>`, cols:['Büyüklük','Yön'],
+   o:[`2F · M'ye doğru`,`2F · K'ye doğru`,`0 · –`,`F · M'ye doğru`,`F · K'ye doğru`], a:0,
+   ex:`K, L'yi <b>iter</b> (M'ye doğru); M de L'yi <b>çeker</b> (M'ye doğru). Aynı yönlü kuvvetler toplanır: <b>2F</b>.`,
+   mis:{2:'Zıt işaretli yüklerin kuvvetlerinin götürdüğünü sanmak'}},
+  hq:{q:`Bir doğru üzerinde X, Y(+q) ve Z(+q) yükleri bu sırayla dizilmiştir. X ile Y arası 3d, Y ile Z arası d'dir. Y'ye etki eden net kuvvet sıfırdır.<br><b>X'in yükü nedir?</b>`, o:['+9q','+3q','−9q','−3q','+q'], a:0,
+   ex:`Z, Y'yi X'e doğru iter; X de Y'yi Z'ye doğru itmeli: X <b>(+)</b>. Uzaklık 3 kat → yük 3² = <b>9 kat</b>: +9q.`,
+   mis:{1:'Uzaklığın karesini almayı unutmak'}}},
+ /* 5 · Elektrik alanı ve yönü */
+ {part:'B', title:'Elektrik alanı ve yönü', task:`1) Dört düğmeye sırayla basın. 2) Alan çizgilerinin yönüne ve deneme yükünün hangi yöne gittiğine bakın.`,
+  an:{q:`Bir fıskiyeden su her yöne fışkırıyor. Fıskiyenin hemen yanına bırakılan bir yaprak hangi yöne gider?`, o:[`Fıskiyeden uzağa`,`Fıskiyeye doğru`,`Hiç kıpırdamaz.`], a:0,
+   link:`(+) yük fıskiye gibidir: elektrik alan çizgileri ondan <b>dışarı</b> çıkar. (−) yük bir gider gibidir: çizgiler ona <b>doğru</b> girer. (+) deneme yükü çizgilerin yönünde gider.`},
+  q:`(+) yüklü bir kürenin yanına bırakılan (+) deneme yükü hangi yönde hareket eder?`, o:[`Küreden uzağa`,`Küreye doğru`,`Hareket etmez.`], a:0,
+  bq:`elektrik alan çizgileri için hangisi doğrudur?`, o2:[`(+) yükten çıkar, (−) yüke girer; (+) yük alan yönünde, (−) yük alana zıt yönde kuvvet görür.`,`(−) yükten çıkar, (+) yüke girer.`], a2:0,
+  idea:`Yüklü bir cismin çevresinde, başka yüklere kuvvet uyguladığı bölgeye <b>elektrik alanı</b> denir. Alan <b>vektöreldir</b>; yönü, oraya konan <b>(+) deneme yüküne</b> etki eden kuvvetin yönüdür. Alan çizgileri <b>(+) yükten çıkar</b>, <b>(−) yüke girer</b>. (+) yük alan yönünde, (−) yük alana <b>zıt</b> yönde kuvvet görür.`,
+  pq:{q:`I. (+) yüklü kürenin çevresinde elektrik alanı, küreden dışarı doğrudur.<br>II. (−) yüklü kürenin çevresinde elektrik alanı, küreye doğrudur.<br>III. Elektrik alanına bırakılan (−) yük, alan yönünde hareket eder.<br><b>yargılarından hangileri doğrudur?</b>`, o:RM('I','II','I,II','I,III','I,II,III'), a:2,
+   ex:`Alan (+) yükten <b>çıkar</b> (I), (−) yüke <b>girer</b> (II). (−) yük alana <b>zıt</b> yönde gider (III yanlış).`,
+   mis:{4:'(−) yükün alan yönünde gittiğini sanmak'}},
+  hq:{q:`Eşit büyüklükte +q ve −q yüklü K ve L kürelerinin tam ortasındaki O noktasına (−) yüklü bir deneme yükü bırakılıyor.<br><b>O noktasındaki elektrik alanının yönü ve (−) yükün hareket yönü nedir?</b>`, cols:['Alan','(−) yük'],
+   o:[`L'ye doğru · K'ye doğru`,`K'ye doğru · L'ye doğru`,`L'ye doğru · L'ye doğru`,`Sıfır · Hareket etmez`,`K'ye doğru · K'ye doğru`], a:0,
+   ex:`K'nin alanı K'den <b>dışarı</b> (L'ye doğru), L'nin alanı L'ye <b>doğru</b>: ikisi de L'ye doğru, toplanır. (−) yük alana zıt, <b>K'ye doğru</b> gider.`,
+   mis:{3:'Eşit ve zıt yüklerin alanlarının sıfırlandığını sanmak'}}},
+ /* 6 · Elektrik alan şiddeti */
+ {part:'C', title:'Elektrik alan şiddeti', task:`1) Kaydırıcıyla deneme yükünü değiştirin ve 📋 Kaydet'e basın. 2) En az 3 ölçüm yapın: kuvvet değişiyor mu? Paneldeki E = F/q değişiyor mu?`,
+  an:{q:`Rüzgârlı bir günde elinizde önce bir yaprak, sonra bir taş tutuyorsunuz. Rüzgârın kendisi, tuttuğunuz cisme göre değişir mi?`, o:[`Hayır, rüzgâr aynıdır; yalnızca cisimlere etkisi farklıdır.`,`Evet, taşı tutunca rüzgâr güçlenir.`,`Evet, yaprağı tutunca rüzgâr durur.`], a:0,
+   link:`Elektrik alanı da rüzgâr gibidir: alanı <b>kaynak yük</b> oluşturur. Deneme yükünü büyütünce kuvvet artar ama <b>E = F/q değişmez</b>.`},
+  q:`Bir noktaya konan deneme yükü 2 katına çıkarılırsa o noktadaki elektrik alanı ne olur?`, o:[`Değişmez.`,`2 katına çıkar.`,`Yarıya iner.`], a:0,
+  bq:`elektrik alan şiddeti için hangisi doğrudur?`, o2:[`E = F/q; alan kaynak yüke ve uzaklığa bağlıdır, deneme yüküne bağlı değildir.`,`Alan, deneme yükü büyüdükçe artar.`], a2:0,
+  idea:`Elektrik alan şiddeti, birim yüke etki eden kuvvettir: <b>E = F/q</b> (birimi <b>N/C</b>). Alan, alanı oluşturan <b>kaynak yüke</b> ve <b>uzaklığa</b> bağlıdır: <b>E = k·Q/d²</b>. Deneme yükü değişince kuvvet değişir ama <b>E değişmez</b>. Kaynağa yakın yerde çizgiler <b>sıktır</b>, alan <b>güçlüdür</b>; uzakta çizgiler <b>seyrektir</b>, alan <b>zayıftır</b>.`,
+  pq:{q:`Bir noktaya konan 2 C'luk yüke 10 N elektriksel kuvvet etki ediyor.<br><b>Bu noktadaki elektrik alan şiddeti kaç N/C'dir?</b>`, o:['5','20','10','12','8'], a:0,
+   ex:`E = F / q = 10 / 2 = <b>5 N/C</b>.`,
+   mis:{1:'E = F·q diye çarpmak'}},
+  hq:{q:`Q yükünden d uzaklıktaki K noktasında elektrik alanı E'dir.<br>I. K'ye konan deneme yükü 2 katına çıkarılırsa K'deki alan 2E olur.<br>II. Q'dan 2d uzaklıktaki L noktasında alan E/4'tür.<br>III. Q'nun yükü 3 katına çıkarılırsa K'deki alan 3E olur.<br><b>yargılarından hangileri doğrudur?</b>`, o:RM('I','II','I,II','II,III','I,II,III'), a:3,
+   ex:`Alan deneme yüküne <b>bağlı değildir</b> (I yanlış). E = k·Q/d²: uzaklık 2 kat → <b>E/4</b> (II); Q 3 kat → <b>3E</b> (III).`,
+   mis:{4:'Alanın deneme yüküne bağlı olduğunu sanmak'}}},
+ /* 7 · Yıldırım ve paratoner */
+ {part:'A', title:'Yıldırım ve paratoner', task:`1) Üç düğmeye sırayla basın. 2) Paratonersiz ve paratonerli binada yükün nereye gittiğini karşılaştırın.`,
+  an:{q:`Sağanak yağmurda çatıda çok su birikiyor. Çatıya zarar gelmemesi için en güvenli yol hangisidir?`, o:[`Suyu bir oluk ve boruyla yere akıtmak`,`Suyu çatıda bekletmek`,`Çatıya daha çok su dökmek`], a:0,
+   link:`Paratoner de bir oluk gibidir: buluttan gelen büyük yükü binaya zarar vermeden <b>metal bir kabloyla toprağa</b> akıtır.`},
+  q:`Yıldırım paratonerli bir binaya düşerse paratonerin görevi nedir?`, o:[`Yükü güvenle toprağa iletmek`,`Yükü binada depolamak`,`Yıldırımı buluta geri göndermek`], a:0,
+  bq:`yıldırım ve paratoner için hangisi doğrudur?`, o2:[`Yıldırım bulut ile yer arasındaki büyük yük boşalmasıdır; paratoner yükü toprağa iletir.`,`Paratoner yükü binada tutar.`], a2:0,
+  idea:`Bulutlar sürtünmeyle <b>yüklenir</b>; bulutun alt kısmı genellikle <b>(−)</b> yüklenir, yerde ise etkiyle <b>(+)</b> yük toplanır. Aradaki elektrik alanı çok büyüyünce büyük bir <b>yük boşalması</b> olur: bulutlar arasında <b>şimşek</b>, bulut ile yer arasında <b>yıldırım</b>. <b>Paratoner</b>, binanın en yüksek yerine konan <b>sivri uçlu metal</b> çubuktur; yükü bir kabloyla <b>toprağa</b> ileterek binayı korur.`,
+  pq:{q:`I. Yıldırım, bulut ile yer arasındaki yük boşalmasıdır.<br>II. Paratoner, yükü bir kabloyla toprağa iletir.<br>III. Paratoner yalıtkan bir maddeden yapılır.<br><b>yargılarından hangileri doğrudur?</b>`, o:RM('I','II','I,II','I,III','I,II,III'), a:2,
+   ex:`Yıldırım bulut–yer yük boşalmasıdır (I). Paratoner yükü toprağa iletir (II); bunun için <b>iletken</b> (metal) olmalıdır (III yanlış).`,
+   mis:{4:'Paratonerin yalıtkan olduğunu sanmak'}},
+  hq:{q:`Alt kısmı (−) yüklü bir bulut, paratonerli bir binanın üzerine geliyor ve yıldırım paratonere düşüyor.<br><b>Kabloda elektronların hareket yönü ve binanın durumu nedir?</b>`, cols:['Elektronlar','Bina'],
+   o:['Paratonerden toprağa · Zarar görmez','Topraktan paratonere · Zarar görmez','Paratonerden toprağa · Yüklenir','Topraktan buluta · Yüklenir','Hareket etmez · Zarar görmez'], a:0,
+   ex:`Buluttan gelen fazla elektronlar kablodan <b>toprağa</b> gider; bina <b>zarar görmez</b>.`,
+   mis:{1:'Elektronların yönünü karıştırmak'}}},
+ /* 8 · Faraday kafesi ve kullanım alanları */
+ {part:'B', title:'Faraday kafesi ve kullanım alanları', task:`1) Önce iki Faraday kafesi düğmesine basın: kafesin içinde ne oluyor? 2) Sonra üç kullanım alanı düğmesine basın: yükler ne işe yarıyor?`,
+  an:{q:`Dışarıda şiddetli yağmur yağıyor, siz de sağlam bir çadırın içindesiniz. Çadırın içi ıslanır mı?`, o:[`Hayır, yağmur çadırın dışından akar.`,`Evet, içerisi de ıslanır.`,`Yalnızca çadırın ortası ıslanır.`], a:0,
+   link:`Metal kafes de böyledir: yükler yalnızca <b>dış yüzeyde</b> kalır (7.4'teki gibi), içerideki elektrik alanı <b>sıfırdır</b>. İçerisi elektrikten <b>korunur</b>.`},
+  q:`Yıldırım bir arabaya düşerse arabanın içindeki insanlar için ne dersiniz?`, o:[`Güvende kalırlar.`,`Mutlaka çarpılırlar.`,`Yalnızca camlara dokunanlar güvende kalır.`], a:0,
+  bq:`Faraday kafesi ve elektrostatiğin kullanımı için hangisi doğrudur?`, o2:[`Metal kafesin içinde elektrik alanı sıfırdır; yüklerin çekme kuvveti filtrede, boyamada ve fotokopide kullanılır.`,`Faraday kafesinin içinde elektrik alanı en büyüktür.`], a2:0,
+  idea:`<b>Faraday kafesi</b>: metal bir kafes ya da kap. Yük <b>dış yüzeyde</b> kalır, <b>içindeki elektrik alanı sıfırdır</b>; içerisi dış elektrik etkilerinden <b>korunur</b> (araba, uçak). Elektrostatiğin kullanım alanları: <b>baca filtresi</b> (yüklenen toz tanecikleri <b>zıt yüklü</b> levhalara çekilir), <b>elektrostatik boyama</b> (yüklü boya damlaları zıt yüklü cisme çekilir, boya <b>az harcanır</b>), <b>fotokopi/yazıcı</b> (yüklü toner tozu zıt yüklü bölgelere tutunur).`,
+  pq:{q:`Aşağıdakilerden hangisi elektrostatiğin kullanım alanlarından biri <u>değildir</u>?`, o:['Buzdolabında yiyecek soğutma','Baca filtresiyle toz tutma','Elektrostatik boyama','Fotokopi makinesi','Paratoner'], a:0,
+   ex:`Filtre, boyama, fotokopi ve paratoner yüklerin kuvvetini kullanır. Buzdolabı <b>soğutma</b> ile çalışır.`,
+   mis:{4:'Paratonerin elektrostatikle ilgisiz olduğunu sanmak'}},
+  hq:{q:`I. Yüklü metal bir kafesin içinde elektrik alanı sıfırdır.<br>II. Elektrostatik boyamada boya damlaları ile boyanan cisim zıt işaretli yüklenir.<br>III. Baca filtrelerinde yüklenen toz tanecikleri, aynı işaretli yüklü levhalara çekilir.<br><b>yargılarından hangileri doğrudur?</b>`, o:RM('I','II','I,II','I,III','I,II,III'), a:2,
+   ex:`Kafesin içinde alan <b>sıfırdır</b> (I). Boya ve cisim <b>zıt</b> yüklenir (II). Toz tanecikleri <b>zıt</b> yüklü levhalara çekilir (III yanlış).`,
+   mis:{4:'Aynı işaretli yüklerin çekildiğini sanmak'}}}
+];
+const CH = [
+ {name:'Elektriksel kuvvet', num:'Kısım 1', from:0, to:3, cards:[0,1], c:'#2b8fd6'},
+ {name:'Elektrik alanı', num:'Kısım 2', from:4, to:7, cards:[2,3], c:'#e8590c'}
+];
+const SEC = ['7.6','7.6','7.6','7.6','7.7','7.7','7.7','7.8'];
+const SECNAME = {'7.6':'Elektriksel kuvvet (Coulomb)','7.7':'Elektrik alanı','7.8':'Faraday kafesi ve kullanım alanları'};
+/* özet kartları: küçük çizimler */
+const bP=(x,q,c)=>`<circle cx="${x}" cy="58" r="17" fill="${c}" stroke="#334155" stroke-width="2"/><text x="${x}" y="64" font-size="15" font-weight="800" text-anchor="middle" fill="#14213d">${q}</text>`;
+const aP=(x1,x2,y,c)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="4"/><polygon points="${x2},${y} ${x2-(x2>x1?9:-9)},${y-6} ${x2-(x2>x1?9:-9)},${y+6}" fill="${c}"/>`;
+const SUMM = [
+ {t:'İtme · çekme', c:'#2b8fd6',
+  pic:`<rect width="200" height="115" fill="#eff6ff"/>${bP(70,'+','#fecaca')}${bP(130,'−','#bfdbfe')}${aP(87,108,58,'#16a34a')}${aP(113,92,58,'#16a34a')}<text x="100" y="104" font-size="13" font-weight="800" text-anchor="middle" fill="#2b8fd6">F = F</text>`,
+  lines:[['Aynı cins yükler →',['iter','çeker'],0],['Zıt cins yükler →',['iter','çeker'],1],['İki yüke etki eden kuvvetler →',['eşit büyüklükte, zıt yönlü','büyük yükte daha büyük'],0]]},
+ {t:'Coulomb yasası', c:'#7c3aed',
+  pic:`<rect width="200" height="115" fill="#f5f3ff"/><text x="100" y="50" font-size="22" font-weight="800" text-anchor="middle" fill="#7c3aed">F = k·q₁·q₂ / d²</text><text x="100" y="88" font-size="14" font-weight="800" text-anchor="middle" fill="#14213d">d × 2 → F ÷ 4</text>`,
+  lines:[['Yüklerden biri 2 katına çıkarsa F →',['2 katına çıkar','4 katına çıkar'],0],['Uzaklık 2 katına çıkarsa F →',['yarıya iner',"4'te 1'ine iner"],1],['Net kuvvette aynı yönlü kuvvetler →',['toplanır','çıkarılır'],0]]},
+ {t:'Elektrik alanı', c:'#e8590c',
+  pic:`<rect width="200" height="115" fill="#fff7ed"/>${[0,45,90,135,180,225,270,315].map(a=>{ const r=a*Math.PI/180; return aP2(100+Math.cos(r)*20,58+Math.sin(r)*20,100+Math.cos(r)*48,58+Math.sin(r)*48); }).join('')}${bP(100,'+','#fecaca')}`,
+  lines:[['Alan çizgileri (+) yükten →',['çıkar','girer'],0],['(−) yüke etki eden kuvvet →',['alan yönündedir','alana zıt yöndedir'],1],['E = F/q; deneme yükü artınca E →',['artar','değişmez'],1],['Kaynak yüke yaklaştıkça alan →',['güçlenir','zayıflar'],0]]},
+ {t:'Yıldırım · Faraday kafesi', c:'#16a34a',
+  pic:`<rect width="200" height="115" fill="#ecfdf3"/><text x="70" y="70" font-size="44" text-anchor="middle">⚡</text><text x="140" y="72" font-size="44" text-anchor="middle">🚗</text><text x="100" y="106" font-size="13" font-weight="800" text-anchor="middle" fill="#16a34a">içeride E = 0</text>`,
+  lines:[['Yıldırım →',['bulut–yer yük boşalmasıdır','bulutların çarpışmasıdır'],0],['Paratoner yükü →',['toprağa iletir','binada depolar'],0],['Faraday kafesinin içinde alan →',['sıfırdır','en büyüktür'],0],['Filtre, boyama ve fotokopi →',['elektrostatik çekmeyi kullanır','mıknatıs kullanır'],0]]}
+];
+function aP2(x1,y1,x2,y2){ const a=Math.atan2(y2-y1,x2-x1), p=(d,r)=>`${(x2+Math.cos(a+d)*r).toFixed(1)},${(y2+Math.sin(a+d)*r).toFixed(1)}`; return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#e8590c" stroke-width="2.5"/><polygon points="${p(0,2)} ${p(2.6,8)} ${p(-2.6,8)}" fill="#e8590c"/>`; }
+/* özet sorusu: özetin bütün fikirleri, kolay */
+const SUMQ = {q:`I. Zıt cins yükler birbirini çeker; iki yüke etki eden kuvvetler eşit büyüklüktedir.<br>II. Yüklerden biri 2 katına çıkarsa kuvvet 2 katına çıkar; uzaklık 2 katına çıkarsa kuvvet yarıya iner.<br>III. Elektrik alan çizgileri (+) yükten çıkar, (−) yüke girer.<br>IV. Bir noktaya konan deneme yükü artırılırsa o noktadaki elektrik alanı artar.<br>V. Paratoner yükü toprağa iletir; Faraday kafesinin içinde elektrik alanı sıfırdır.<br><b>yargılarından hangileri doğrudur?</b>`,
+ o:['I ve III','I, III ve V','I, II, III ve V','III, IV ve V','I, III, IV ve V'], a:1,
+ ex:`II yanlış: uzaklık 2 katına çıkınca kuvvet <b>4'te 1'ine</b> iner. IV yanlış: alan deneme yüküne <b>bağlı değildir</b>. Diğerleri doğru.`,
+ mis:{2:'Kuvvetin uzaklıkla ters orantılı olduğunu sanmak'}};
+
+const K='#16a34a', O='#e8590c', Z='#e5484d';
+/* sınav pratiği: 6 soru · 3 kolay, 2 orta, 1 zor */
+const EX = [
+ {lvl:'KOLAY', c:K, fig:'',
+  q:`Elektriksel kuvvetle ilgili<br>I. Aynı cins yükler birbirini iter.<br>II. Yükler arasındaki uzaklık arttıkça kuvvet azalır.<br>III. Yükü büyük olan cisme daha büyük kuvvet etki eder.<br><b>yargılarından hangileri doğrudur?</b>`, o:RM('I','II','I,II','I,III','I,II,III'), a:2,
+  ex:`Aynı cins yükler iter (I); kuvvet uzaklıkla azalır (II). İki yüke etki eden kuvvetler <b>eşittir</b> (III yanlış).`,
+  mis:{4:'Büyük yüke büyük kuvvet etki ettiğini sanmak'}},
+ {lvl:'KOLAY', c:K, fig:'',
+  q:`Aralarında d uzaklığı olan iki yük birbirini 20 N kuvvetle çekiyor. Uzaklık 2d yapılıyor.<br><b>Yeni kuvvet kaç N olur?</b>`, o:['5','10','40','80','20'], a:0,
+  ex:`Uzaklık 2 katı → kuvvet <b>4'te 1'i</b>: 20 / 4 = <b>5 N</b>.`,
+  mis:{1:'Kuvveti uzaklıkla ters orantılı sanmak'}},
+ {lvl:'KOLAY', c:K, fig:'',
+  q:`(+) yüklü bir kürenin yakınındaki K noktasına (−) yüklü bir deneme yükü bırakılıyor.<br><b>K'deki elektrik alanının yönü ve (−) yükün hareket yönü nedir?</b>`, cols:['Alan','(−) yük'],
+  o:['Küreden dışarı · Küreye doğru','Küreye doğru · Küreden dışarı','Küreden dışarı · Küreden dışarı','Küreye doğru · Küreye doğru','Sıfır · Hareket etmez'], a:0,
+  ex:`Alan (+) yükten <b>dışarı</b> doğrudur. (−) yük alana <b>zıt</b> yönde, yani <b>küreye doğru</b> gider.`,
+  mis:{2:'(−) yükün alan yönünde gittiğini sanmak'}},
+ {lvl:'ORTA', c:O, fig:'',
+  q:`Bir doğru üzerinde K(+q), L(+q) ve M(+4q) yükleri bu sırayla dizilmiştir. K ile L arası d, L ile M arası 2d'dir. K'nin L'ye uyguladığı kuvvetin büyüklüğü F'dir.<br><b>L'ye etki eden net kuvvet kaç F'dir?</b>`, o:['0','2','1','3','4'], a:0,
+  ex:`K, L'yi M'ye doğru F ile iter. M'nin kuvveti: yük 4 kat, uzaklık 2 kat → 4/2² = <b>F</b>, K'ye doğru. Zıt yönlü eşit kuvvetler: <b>0</b>.`,
+  mis:{4:'Uzaklığı hesaba katmamak'}},
+ {lvl:'ORTA', c:O, fig:'',
+  q:`I. Bir yükten uzaklaştıkça elektrik alanı zayıflar.<br>II. Yıldırım düşen metal bir arabanın içindeki kişiler korunur.<br>III. Paratoner, yıldırımın yükünü binada depolar.<br><b>yargılarından hangileri doğrudur?</b>`, o:RM('I','II','I,II','I,III','I,II,III'), a:2,
+  ex:`Alan uzaklıkla <b>zayıflar</b> (I). Araba Faraday kafesi gibidir: içi <b>korunur</b> (II). Paratoner yükü <b>toprağa</b> iletir (III yanlış).`,
+  mis:{4:'Paratonerin yükü depoladığını sanmak'}},
+ {lvl:'ZOR', c:Z, fig:'',
+  q:`Özdeş iletken K ve L kürelerinin yükleri +q ve −3q'dur. Aralarında d uzaklığı varken birbirini F büyüklüğünde kuvvetle çekiyorlar. Küreler birbirine dokundurulup yeniden aralarında d uzaklığı olacak biçimde konuluyor.<br><b>Yeni kuvvetin büyüklüğü ve türü nedir?</b>`, cols:['Kuvvet','Tür'],
+  o:['F/3 · İtme','F/3 · Çekme','F · İtme','2F/3 · Çekme','F/2 · İtme'], a:0,
+  ex:`Toplam −2q, özdeş küreler eşit paylaşır: −q ve −q. Önce q·3q, sonra q·q → <b>F/3</b>. Aynı işaret → <b>itme</b>.`,
+  mis:{1:'Dokunmadan sonra kuvvet türünün değişmediğini sanmak'}}
+];
+/* ödev: aynı stiller, farklı sorular (6 soru) + 🔁 7.4-7.5 tekrar sorusu */
+const HW = [
+ {lvl:'KOLAY', c:K, fig:'',
+  q:`Elektriksel kuvvetle ilgili<br>I. Zıt cins yükler birbirini çeker.<br>II. İki yükten birine etki eden kuvvet, diğerine etki edenden büyük olabilir.<br>III. Yükler birbirine yaklaştırılırsa kuvvet artar.<br><b>yargılarından hangileri doğrudur?</b>`, o:RM('I','II','I,II','I,III','I,II,III'), a:3,
+  ex:`Zıt yükler çeker (I); yaklaşınca kuvvet artar (III). İki yüke etki eden kuvvetler her zaman <b>eşittir</b> (II yanlış).`,
+  mis:{4:'Kuvvetlerin farklı olabileceğini sanmak'}},
+ {lvl:'KOLAY', c:K, fig:'',
+  q:`Aralarında 3d uzaklığı olan iki yük birbirini 4 N kuvvetle itiyor. Uzaklık d yapılıyor.<br><b>Yeni kuvvet kaç N olur?</b>`, o:['36','12','4/3','108','9'], a:0,
+  ex:`Uzaklık 3'te 1'ine indi → kuvvet 3² = <b>9 katına</b> çıkar: 4·9 = <b>36 N</b>.`,
+  mis:{1:'Kuvveti uzaklıkla ters orantılı sanmak'}},
+ {lvl:'KOLAY', c:K, fig:'',
+  q:`(−) yüklü bir kürenin yakınındaki bir noktaya (+) yüklü bir deneme yükü bırakılıyor.<br><b>O noktadaki elektrik alanının yönü ve (+) yükün hareket yönü nedir?</b>`, cols:['Alan','(+) yük'],
+  o:['Küreye doğru · Küreye doğru','Küreden dışarı · Küreden dışarı','Küreye doğru · Küreden dışarı','Küreden dışarı · Küreye doğru','Sıfır · Hareket etmez'], a:0,
+  ex:`Alan çizgileri (−) yüke <b>girer</b>: alan küreye doğrudur. (+) yük alan yönünde, <b>küreye doğru</b> gider.`,
+  mis:{1:'Alanın (−) yükten çıktığını sanmak'}},
+ {lvl:'ORTA', c:O, fig:'',
+  q:`Bir doğru üzerinde X(+q), Y(+q) ve Z yükleri bu sırayla dizilmiştir. X ile Y arası d, Y ile Z arası d'dir. X'in Y'ye uyguladığı kuvvet F'dir. Y'ye etki eden net kuvvet 2F'dir ve X'e doğrudur.<br><b>Z'nin yükü nedir?</b>`, o:['+3q','−3q','+q','−q','+2q'], a:0,
+  ex:`X, Y'yi Z'ye doğru F ile iter. Net 2F X'e doğruysa Z, Y'yi X'e doğru <b>3F</b> ile itmelidir: aynı uzaklıkta → <b>+3q</b>.`,
+  mis:{4:'Zıt yönlü kuvvetleri çıkarmayı unutmak'}},
+ {lvl:'ORTA', c:O, fig:'',
+  q:`I. Elektrostatik boyamada boya daha az harcanır.<br>II. Yıldırım düşen bir uçağın içindeki yolcular korunur.<br>III. Bir yükten d uzaklıkta alan E ise 2d uzaklıkta alan E/2'dir.<br><b>yargılarından hangileri doğrudur?</b>`, o:RM('I','II','I,II','I,III','I,II,III'), a:2,
+  ex:`Yüklü boya cisme çekilir, <b>az harcanır</b> (I). Uçak Faraday kafesi gibidir (II). Alan uzaklığın <b>karesiyle</b> azalır: 2d'de <b>E/4</b> (III yanlış).`,
+  mis:{4:'Alanın uzaklıkla ters orantılı olduğunu sanmak'}},
+ {lvl:'ZOR', c:Z, fig:'',
+  q:`Özdeş iletken K ve L kürelerinin yükleri +5q ve −q'dur. Aralarında d uzaklığı varken birbirini F büyüklüğünde kuvvetle çekiyorlar. Küreler dokundurulup aralarında 2d uzaklığı olacak biçimde konuluyor.<br><b>Yeni kuvvetin büyüklüğü ve türü nedir?</b>`, cols:['Kuvvet','Tür'],
+  o:['F/5 · İtme','F/5 · Çekme','4F/5 · İtme','F/4 · Çekme','F · İtme'], a:0,
+  ex:`Toplam +4q → her biri <b>+2q</b>. Önce 5q²/d², sonra 4q²/(2d)² = q²/d² → <b>F/5</b>. Aynı işaret → <b>itme</b>.`,
+  mis:{2:'Uzaklık değişimini hesaba katmamak'}},
+ {lvl:'KOLAY', c:K, fig:'', rev:'7.4-7.5',
+  q:`Nötr bir elektroskobun topuzuna (+) yüklü bir çubuk dokunduruluyor.<br><b>Elektroskobun yük işareti ve yaprakların durumu nedir?</b>`, cols:['Elektroskop','Yapraklar'],
+  o:['(+) · Açılır','(−) · Açılır','(+) · Kapalı kalır','Nötr · Kapalı kalır','(−) · Kapalı kalır'], a:0,
+  ex:`Dokunmada elektroskop çubukla <b>aynı işaretli</b> yüklenir: (+). Yüklü yapraklar birbirini iter ve <b>açılır</b>.`,
+  mis:{1:'Dokunmada elektroskobun zıt yüklendiğini sanmak'}}
+];
+
+/* ---------- DİL SÖZLÜĞÜ: motorun ekranda gösterdiği bütün yazılar burada (flow.js, report.js, helpers.js) ----------
+   Dili müfredat seçer: data.js → TOPIC.curriculum = 'YKS' | 'MEB' → Türkçe · 'Cambridge' → İngilizce (yoksa 'YKS').
+   Konu içeriği (sorular, deney yazıları) data.js / sim.js'te kalır. Yeni yazı eklerken İKİ dile de eklenir. */
+const CURR = (typeof TOPIC!=='undefined' && TOPIC.curriculum) || 'YKS';
+const LANG = CURR==='Cambridge' ? 'en' : 'tr';
+const TXT = {
+ tr:{
+  locale:'tr-TR', part:{kesif:'Keşif', test:'Sınıf çalışması', odev:'Ödev'},
+  style:'TYT TARZI', boldStem:true, lv:['KOLAY','ORTA','ZOR'], s:'sn',
+  start:'BAŞLA', name:'Adınız', namePh:'Ad Soyad', cls:'Sınıfınız', clsPh:'ör. 11A',
+  resume:'▶ Kaldığınız yerden devam edin', restart:'Baştan başlayın ↻', startHW:'Ödeve başlayın ▶', startLab:'Laboratuvara girin ▶',
+  needName:'Önce adınızı ve sınıfınızı yazın',
+  introHW:(n,e,m,h)=>`Bu dosya <b>📝 ödevdir</b>: ${n} TYT tarzı soru (konunun bütün fikirleri; ${e} kolay, ${m} orta, ${h} zor). Bütün sorular tek sayfada; istediğiniz sırayla çözebilirsiniz. Her cevaptan sonra hemen kontrol edilir ve açıklaması gösterilir.`,
+  introKesif:(n,sec)=>`Bu dosya <b>🔍 Keşif</b> bölümüdür: ${n} deney. Deneyler alt alta ve hepsi açık (sırayla yapmanız önerilir). Her deneyde önce tahmin edin, sonra düğmelere basın ya da kaydırıcıyı hareket ettirerek tahmininizi kontrol edin. Her deneyden sonra ✏️ 1 kolay ve 💎 1 zor alıştırma sorusu var (ikisi için tek süre: ⏱ ${sec%60?sec+' saniye':sec/60+' dakika'}; zoru bitiren beklemez). Özet ve sınav pratiği ayrı dosyadadır.`,
+  introTest:n=>`Bu dosyada 3 bölüm var: <b>1. ✏️ Alıştırmalar</b> — derste yaptığınız ${n} deneyin TYT tarzı alıştırma soruları (her deneyde 1 kolay + 1 zor; deney yok); <b>2. 📋 Özet</b> ve özet sorusu; <b>3. 📝 Sınav pratiği</b>.`,
+  rTest:'Önce her deneyin alıştırma sorularını çözün: ✏️ 1 kolay + 💎 1 zor (zor doğru = 20 puan).',
+  rPredict:'Önce düşünün ve tahmininizi seçin.', rExp:'Deneyi yapın, tahmininiz doğru mu kontrol edin.',
+  rSo:'Sonra&nbsp;<b>"Buna göre,"</b>&nbsp;sorusunda kuralı bulun.',
+  rPoints:nosim=>`Her doğru cevap 10 puan.${nosim?'':' Art arda doğrular 🔥 bonus kazandırır!'} Üstteki çizgide istediğiniz daireye dokunarak o bölümü açabilirsiniz.`,
+  rPq:'Her deneyden sonra ✏️ 1 kolay ve 💎 1 zor TYT tarzı soru çözün. Zor soru doğruysa 20 puan.',
+  rTimer:sec=>`Her deneyden sonraki 2 soru için toplam ${sec%60?sec+' saniye':sec/60+' dakika'}niz var: önce <b>&nbsp;⏱ Başlat&nbsp;</b> düğmesine basın (o zamana kadar sorular kilitli). Süre biterse cevaplanmamış soru yanlış sayılır.`,
+  rSum:sq=>`Konunun özetini siz tamamlayın${sq?', sonra özetin bütün fikirlerini kapsayan 1 kolay soruyu çözün':''}.`,
+  rExamRule:'Sınav pratiği: konuda TYT\'de çıkabilecek bütün soru tipleri (kolaydan zora); her soru hemen kontrol edilir.',
+  rHW1:'Her doğru cevap 10 puan.', rHW2:'Soruları dikkatle okuyun; cevaplayınca hemen kontrol edilir ve açıklaması gösterilir. Bitince sonucunuzu PDF raporuyla öğretmeninize gönderin.',
+  mapLabs:'Keşif', mapPractice:'Alıştırmalar', mapSum:'Özet', mapExam:'Sınav pratiği', mapHW:'Ödev', mapEnd:'Sonuç',
+  tabExp:' deney', tabSum:' · özet ✓', lvPractice:'✏️ ALIŞTIRMALAR', lvExplore:'🔍 KEŞİF', bookSec:'Kitaptaki başlıklar: ',
+  chPractice:n=>`Derste yaptığınız <b>${n} deneyin TYT tarzı alıştırma soruları</b> (deney yok). Bütün sorular açık; sırayla çözmeniz önerilir. Sonra 2. Özet'e geçersiniz.`,
+  chExplore:(n,one,timed,sec)=>`Bu sayfada <b>${n} deney</b>${one?'':' ve en altta <b>🏁 sayfa özeti</b>'} var. Bütün deneyler açık; sırayla yapmanız önerilir.${timed?` Deney sonrası 2 soru için tek süre: <b>⏱ ${sec%60?sec+' saniye':sec/60+' dakika'}</b>. Önce Başlat'a basın.`:''}${one?' Sonra 2. Özet\'e geçersiniz.':''}`,
+  endKesif:'Keşif tamam · Sonuçları görün 🏆', toSummary:'2. Özet: tüm konunun özeti 📋 ▶',
+  exp:'DENEY', chipPred:'Tahmin', chipSo:'Buna göre', chipEasy:'Kolay soru', chipHard:'Zor soru', redo:'↻ Bu deneyi tekrar yapın',
+  steps:['🤔 Tahmin','🔬 Deney','✅ Buna göre','✏️ Kolay soru','💎 Zor soru'], predTag:'🤔 TAHMİN ET', predTagAna:'🤔 BUNA GÖRE', tip:' <b>İpucu:</b> önce tahmininizi seçmeniz önerilir.',
+  expDoneNoPick:'✓ Deney tamam! Şimdi yukarıdan tahmininizi seçin: deneyden önce ne düşünmüştünüz?', expDone:'✓ Deney tamam! Tahmininiz doğru muydu?',
+  replay:'↻ Deneyi tekrar oynatın', replayNote:'Cevaplarınız değişmez; düzenek baştan başlar.',
+  predSaved:'Tahmininiz kaydedildi! Şimdi deneyi yapın ve kontrol edin. 🔬',
+  okPred:'✓ Tahmininiz doğru!', ok:'✓ Doğru!', combo:n=>' Kombo x'+n+'!', noPred:'✗ Tahmininiz tutmadı. Deney gösterdi ki doğru cevap ', no:'✗ Olmadı. Doğru cevap ', noTime:'⏰ Süre doldu! Doğru cevap ',
+  so:'Buna göre,', mis:'⚠️ Sık yapılan hata: ',
+  easyTag:'✏️ KOLAY SORU', hardTag:'💎 ZOR SORU', hard20:'Doğru cevap 20 puan', hardOk:'💎 Doğru! Zor soruyu çözdünüz.', gemTitle:'Zor soru doğru',
+  tStart:sec=>`⏱ ${sec%60?sec+' sn':sec/60+' dk'} – Başlat`, tFmt:s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'), tPress:'⏱ İsterseniz süreyi başlatın: iki soru için ortak süre. Süre bitince cevaplanmamış soru yanlış sayılır.', tRun:'⏱ Süre işliyor…', tUp:'⏰ Süre doldu', tAns:'✓ Cevaplandı',
+  next:n=>'⬇ Sıradaki · '+n+' kaldı',
+  sumLv:'🏁 ÖZET', ideas:': ana fikirler', sumLocked:n=>`🔒 Bu sayfanın ${n} deneyi bitince sayfa özeti açılır.`,
+  sumTeacher:n=>`👩‍🏫 Bu sayfanın ana fikirlerini <b>öğretmeninizle birlikte</b> tamamlayın: her boşluk için doğru kelimeye dokunun (${n} boşluk).`,
+  fill:(g,n)=>`Devam etmek için ${n} boşluğu doldurun (${g} / ${n})`, sumqFirst:'Önce özet sorusunu çözün ▲',
+  chDoneT:(nm,last)=>`<b>${nm} tamam!</b> ${last?'Bütün deneyleri bitirdiniz. Şimdi tüm konunun özetini kendiniz tamamlayın.':'İsterseniz burada ara verebilirsiniz; dönünce üstteki dairelerden kaldığınız yerden devam edin.'}`,
+  sumqTag:'📝 ÖZET SORUSU', sumqNote:'Bu soru özetteki bütün fikirleri kapsıyor.',
+  sumAllLv:'📋 ÖZET', sumAll:n=>`Şimdi sıra sizde! Tüm konunun ana fikirlerini <b>kendiniz</b> tamamlayın: her boşluk için doğru kelimeye dokunun. Sınav pratiğinin açılması için ${n} boşluğun hepsini doldurun.`,
+  sumAllDone:'Tüm ana fikirler tamam · Sınav pratiği ▶', sumqNow:'Şimdi özet sorusunu çözün ▲',
+  exLvHW:'📝 ÖDEV', exLv:'📝 SINAV PRATİĞİ', exH2HW:'TYT tarzı ödev soruları', exH2:'TYT tarzı sorular', qWord:' soru',
+  exIntro:(hw,e,m,h)=>`${hw?'Ödev: sınav pratiğindeki soru tiplerinde yeni sorular, konunun bütün fikirleri':'Konuda TYT\'de çıkabilecek bütün soru tipleri'}: ${e} kolay, ${m} orta, ${h} zor. Bütün sorular bu sayfada; istediğiniz sırayla çözebilirsiniz. Her soruyu cevaplayınca hemen kontrol edilir. Her doğru cevap 10 puan.`,
+  exCnt:(d,n)=>`${d} / ${n} cevaplandı`, exCnt2:(d,n,g)=>`${d} / ${n} cevaplandı · ${g} doğru`, rev:'🔁 TEKRAR', seeRes:'Sonuçları görün 🏆',
+  exAll:(g,n)=>`<b>${g} / ${n}</b> doğru. Bütün soruları cevapladınız.`,
+  tMaster:b=>b+' Ustası', tExplorer:b=>b+' Kaşifi', tYoung:'Genç Araştırmacı', pts:' puan', starsW:' yıldız', hw:'📝 Ödev', notDone:'yapılmadı',
+  anaTag:'💡 Benzetme:', anaQTag:'💡 GÜNLÜK HAYATTAN', anaLock:'🔒 Önce bu günlük hayat sorusunu cevaplayın; sonra tahmin ve deney açılır.', anaOk:'✓ Evet!', anaNo:'Aslında cevap ', pyqTitle:'Çıkmış soru', pyqTag:s=>`📌 ÇIKMIŞ SORU TARZI · ${s.exam||''} ${s.year||''} · Soru ${s.no||'?'}`, pyqNote:'Gerçek sorunun aynı fikri ve stili; sayılar ve ifade değiştirildi. Süre yok. Doğru cevap 20 puan.', pyqLink:s=>`📄 Asıl soruyu çözün: ${s.exam||''} ${s.year||''} kitapçığı, soru ${s.no||'?'} ↗`, pyqShort:'📌 Çıkmış soru', pyqOk:'📌 Doğru! Çıkmış soru tarzındaki soruyu çözdünüz.',
+  easy:'✏️ Kolay', hard:'💎 Zor', sumq:'📝 Özet sorusu', exam:'📝 Sınav pratiği', mainIdeas:'ANA FİKİRLER', discovered:'KEŞFETTİKLERİNİZ', again:'Tekrar oynayın ↻',
+  sliderNote:'Kaydırıcıyı sonuna kadar götürün.', noMeas:'Henüz ölçüm yok', rec:'Kaydet', measNeed:(n,k)=>`En az ${k} ölçüm kaydedin (${n}/${k}).`,
+  student:'Öğrenci', yourAns:' (öğrencinin cevabı)', unanswered:'Cevaplanmadı', right:'Doğru', wrong:'Yanlış', misPdf:'⚠️ Kavram yanılgısı: ',
+  rName:'Ad', rCls:'Sınıf', rDate:'Tarih', rTry:'Deneme', rTime:'Süre', min:'dk', rPts:'Puan', rStars:'Yıldız', rEasy:'Kolay soru', rHard:'💎 Zor soru', rSumq:'Özet sorusu',
+  rRight:'doğru', rWrong:'yanlış', rHW:'Ödev', rExam:'Sınav pratiği', rSkipped:'Yapılmayanlar: ', rMisList:'⚠️ Kavram yanılgıları (yanlış şıklardan)',
+  mkNA:'—', mkOk:'✔ doğru', mkNo:'✘ yanlış', timeUpPdf:s=>`⏰ Süre doldu (${s%60?s+' sn':s/60+' dk'})`, rPred:'Tahmin: ', rSoQ:' · "Buna göre" sorusu: ',
+  hardPdf:k=>`💎 ZOR SORU · DENEY ${k}`, sumqPdf:'ÖZET SORUSU', hwPdf:'ÖDEV', exPdf:'SINAV PRATİĞİ',
+  pdfMaking:'⏳ PDF hazırlanıyor…', pdfBtn:"📲 PDF raporu WhatsApp'tan gönder", pdfTap2:"✅ PDF hazır – tekrar dokunun ve WhatsApp'ı seçin", pdfDl:"⬇️ PDF'i indir",
+  pdfOpenIOS:u=>`<a href="${u}" target="_blank" rel="noopener" style="font-weight:800">📄 PDF'i açın</a> → tarayıcının Paylaş (⬆) düğmesi → WhatsApp → öğretmeniniz.`,
+  pdfGot:(wa,nm)=>`PDF indirildi. <a href="${wa}" target="_blank" rel="noopener" style="font-weight:800">WhatsApp'ı açın</a> → 📎 → Belge → <b>${nm}</b>`,
+  shareOk:'✓ Paylaşım menüsü açıldı. WhatsApp → öğretmeninizi seçtiyseniz rapor gönderildi.', shareFail:'Paylaşım açılamadı. Tekrar dokunun.',
+  pdfFail:'PDF hazırlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.', pdfReady:'PDF hazır. Butona tekrar dokunun, açılan menüden WhatsApp → öğretmeninizi seçin.',
+  dlIOS:(nm,u)=>`PDF, Dosyalar → İndirilenler'e kaydedildi. WhatsApp → 📎 → Belge → <b>${nm}</b>. İndirme başlamadıysa <a href="${u}" target="_blank" rel="noopener" style="font-weight:800">📄 PDF'i açın</a> → Paylaş → Dosyalara Kaydet.`,
+  dlOk:nm=>`PDF indirildi. WhatsApp → 📎 → Belge → <b>${nm}</b>`,
+  txtBtn:"💬 Raporu WhatsApp'tan yazı olarak gönder", txtSent:'💬 WhatsApp açıldı: mesaj hazır, yalnızca <b>Gönder</b>\'e basın.',
+  tName:'Ad', tCls:'Sınıf', tDate:'Tarih', tTry:'Deneme', tTime:'Süre', tPts:'⭐ Puan', tStars:'★ Yıldız', tEasy:'✏️ Kolay soru', tHard:'💎 Zor soru', tSumq:'📋 Özet sorusu',
+  tSkip:'Yapılmayanlar: ', tWrong:'✗ Yanlış kodları: ', tMis:'⚠️ Kavram yanılgıları:'
+ },
+ en:{
+  locale:'en-GB', part:{kesif:'Explore', test:'Classwork', odev:'Homework'},
+  style:'CAMBRIDGE STYLE', boldStem:false, lv:['EASY','MEDIUM','HARD'], s:'s',
+  start:'START', name:'Your name', namePh:'Name Surname', cls:'Your class', clsPh:'e.g. 9A',
+  resume:'▶ Continue where you left off', restart:'Start again ↻', startHW:'Start the homework ▶', startLab:'Enter the lab ▶',
+  needName:'First write your name and class',
+  introHW:(n,e,m,h)=>`This file is <b>📝 homework</b>: ${n} Cambridge-style questions (all the ideas of the topic; ${e} easy, ${m} medium, ${h} hard). All questions are on one page; answer them in any order. Each answer is checked at once and the explanation is shown.`,
+  introKesif:(n,sec)=>`This file is the <b>🔍 Explore</b> part: ${n} experiments. The experiments are one below the other and all are open (doing them in order is best). In each experiment, predict first, then press the buttons or move the slider to check your prediction. After each experiment there is ✏️ 1 easy and 💎 1 hard practice question (one shared timer for both: ⏱ ${sec%60?sec+' seconds':sec/60+' minute'}; fast students do not wait). The summary and exam practice are in a separate file.`,
+  introTest:n=>`This file has 3 parts: <b>1. ✏️ Practice</b> — Cambridge-style practice questions on the ${n} experiments you did in class (1 easy + 1 hard for each; no experiments); <b>2. 📋 Summary</b> and the summary question; <b>3. 📝 Exam practice</b>.`,
+  rTest:'First answer the practice questions of each experiment: ✏️ 1 easy + 💎 1 hard (hard correct = 20 points).',
+  rPredict:'Think first and choose your prediction.', rExp:'Do the experiment and check if your prediction is right.',
+  rSo:'Then find the rule in the&nbsp;<b>"So,"</b>&nbsp;question.',
+  rPoints:nosim=>`Each correct answer is 10 points.${nosim?'':' Correct answers in a row give a 🔥 bonus!'} Tap any circle on the line at the top to open that part.`,
+  rPq:'After each experiment, answer ✏️ 1 easy and 💎 1 hard Cambridge-style question. A correct hard question is 20 points.',
+  rTimer:sec=>`You have ${sec%60?sec+' seconds':sec/60+' minute'} in total for the 2 questions after each experiment: first press <b>&nbsp;⏱ Start&nbsp;</b> (the questions are locked until then). If time runs out, an unanswered question counts as wrong.`,
+  rSum:sq=>`Complete the summary of the topic yourself${sq?', then answer 1 easy question that covers all the ideas of the summary':''}.`,
+  rExamRule:'Exam practice: every type of Cambridge question on this topic (easy to hard); each question is checked at once.',
+  rHW1:'Each correct answer is 10 points.', rHW2:'Read the questions carefully; each answer is checked at once and the explanation is shown. When you finish, send your result to your teacher with the PDF report.',
+  mapLabs:'Explore', mapPractice:'Practice', mapSum:'Summary', mapExam:'Exam practice', mapHW:'Homework', mapEnd:'Results',
+  tabExp:' experiments', tabSum:' · summary ✓', lvPractice:'✏️ PRACTICE', lvExplore:'🔍 EXPLORE', bookSec:'Sections in the book: ',
+  chPractice:n=>`<b>Cambridge-style practice questions on the ${n} experiments</b> you did in class (no experiments). All questions are open; answering them in order is best. Then go on to 2. Summary.`,
+  chExplore:(n,one,timed,sec)=>`This page has <b>${n} experiments</b>${one?'':' and a <b>🏁 page summary</b> at the bottom'}. All experiments are open; doing them in order is best.${timed?` One shared timer for the 2 questions after each experiment: <b>⏱ ${sec%60?sec+' seconds':sec/60+' minute'}</b>. Press Start first.`:''}${one?' Then go on to 2. Summary.':''}`,
+  endKesif:'Explore done · See your results 🏆', toSummary:'2. Summary: the whole topic 📋 ▶',
+  exp:'EXPERIMENT', chipPred:'Prediction', chipSo:'So,', chipEasy:'Easy question', chipHard:'Hard question', redo:'↻ Do this experiment again',
+  steps:['🤔 Predict','🔬 Experiment','✅ So,','✏️ Easy question','💎 Hard question'], predTag:'🤔 PREDICT', predTagAna:'🤔 SO,', tip:' <b>Tip:</b> choose your prediction first.',
+  expDoneNoPick:'✓ Experiment done! Now choose your prediction above: what did you think before the experiment?', expDone:'✓ Experiment done! Was your prediction right?',
+  replay:'↻ Replay the experiment', replayNote:'Your answers stay the same; the set-up starts again.',
+  predSaved:'Prediction saved! Now do the experiment and check. 🔬',
+  okPred:'✓ Your prediction is right!', ok:'✓ Correct!', combo:n=>' Combo x'+n+'!', noPred:'✗ Not this time. The experiment showed the answer is ', no:'✗ Not quite. The answer is ', noTime:'⏰ Time is up! The answer is ',
+  so:'So,', mis:'⚠️ Common mistake: ',
+  easyTag:'✏️ EASY QUESTION', hardTag:'💎 HARD QUESTION', hard20:'Correct answer = 20 points', hardOk:'💎 Correct! You solved the hard question.', gemTitle:'Hard question correct',
+  tStart:sec=>`⏱ ${sec%60?sec+' s':sec/60+' min'} – Start`, tFmt:s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'), tPress:'⏱ Start the timer if you like: one shared time for both questions. When it ends, unanswered questions count as wrong.', tRun:'⏱ Time is running…', tUp:'⏰ Time is up', tAns:'✓ Answered',
+  next:n=>'⬇ Next · '+n+' left',
+  sumLv:'🏁 SUMMARY', ideas:': the key ideas', sumLocked:n=>`🔒 The page summary opens when the ${n} experiments on this page are done.`,
+  sumTeacher:n=>`👩‍🏫 Complete the key ideas of this page <b>with your teacher</b>: tap the right word for each gap (${n} gaps).`,
+  fill:(g,n)=>`Fill in the ${n} gaps to continue (${g} / ${n})`, sumqFirst:'First answer the summary question ▲',
+  chDoneT:(nm,last)=>`<b>${nm} done!</b> ${last?'You finished all the experiments. Now complete the summary of the whole topic yourself.':'You can take a break here; when you come back, continue from the circles at the top.'}`,
+  sumqTag:'📝 SUMMARY QUESTION', sumqNote:'This question covers all the ideas in the summary.',
+  sumAllLv:'📋 SUMMARY', sumAll:n=>`Now it is your turn! Complete the key ideas of the whole topic <b>yourself</b>: tap the right word for each gap. Fill in all ${n} gaps to open exam practice.`,
+  sumAllDone:'All key ideas done · Exam practice ▶', sumqNow:'Now answer the summary question ▲',
+  exLvHW:'📝 HOMEWORK', exLv:'📝 EXAM PRACTICE', exH2HW:'Cambridge-style homework questions', exH2:'Cambridge-style questions', qWord:' questions',
+  exIntro:(hw,e,m,h)=>`${hw?'Homework: new questions in the same styles as exam practice, covering all the ideas of the topic':'Every type of Cambridge question on this topic'}: ${e} easy, ${m} medium, ${h} hard. All questions are on this page; answer them in any order. Each answer is checked at once. Each correct answer is 10 points.`,
+  exCnt:(d,n)=>`${d} / ${n} answered`, exCnt2:(d,n,g)=>`${d} / ${n} answered · ${g} correct`, rev:'🔁 REVIEW', seeRes:'See your results 🏆',
+  exAll:(g,n)=>`<b>${g} / ${n}</b> correct. You answered all the questions.`,
+  tMaster:b=>b+' Master', tExplorer:b=>b+' Explorer', tYoung:'Young Researcher', pts:' points', starsW:' stars', hw:'📝 Homework', notDone:'not done',
+  anaTag:'💡 Analogy:', anaQTag:'💡 FROM EVERYDAY LIFE', anaLock:'🔒 Answer this everyday question first; then the prediction and experiment open.', anaOk:'✓ Yes!', anaNo:'Actually the answer is ', pyqTitle:'Past exam question', pyqTag:s=>`📌 PAST-EXAM STYLE · ${s.exam||''} ${s.year||''} · Q${s.no||'?'}`, pyqNote:'Same idea and style as the real question; numbers and wording changed. No timer. Correct answer = 20 points.', pyqLink:s=>`📄 Solve the real one: ${s.exam||''} ${s.year||''} paper, Q${s.no||'?'} ↗`, pyqShort:'📌 Past exam', pyqOk:'📌 Correct! You solved the past-exam style question.',
+  easy:'✏️ Easy', hard:'💎 Hard', sumq:'📝 Summary question', exam:'📝 Exam practice', mainIdeas:'KEY IDEAS', discovered:'WHAT YOU DISCOVERED', again:'Play again ↻',
+  sliderNote:'Move the slider all the way.', noMeas:'No measurements yet', rec:'Record', measNeed:(n,k)=>`Record at least ${k} measurements (${n}/${k}).`,
+  student:'Student', yourAns:' (student\'s answer)', unanswered:'Not answered', right:'Correct', wrong:'Wrong', misPdf:'⚠️ Misconception: ',
+  rName:'Name', rCls:'Class', rDate:'Date', rTry:'Attempt', rTime:'Time', min:'min', rPts:'Points', rStars:'Stars', rEasy:'Easy questions', rHard:'💎 Hard questions', rSumq:'Summary question',
+  rRight:'correct', rWrong:'wrong', rHW:'Homework', rExam:'Exam practice', rSkipped:'Not done: ', rMisList:'⚠️ Misconceptions (from wrong options)',
+  mkNA:'—', mkOk:'✔ correct', mkNo:'✘ wrong', timeUpPdf:s=>`⏰ Time was up (${s%60?s+' s':s/60+' min'})`, rPred:'Prediction: ', rSoQ:' · "So," question: ',
+  hardPdf:k=>`💎 HARD QUESTION · EXPERIMENT ${k}`, sumqPdf:'SUMMARY QUESTION', hwPdf:'HOMEWORK', exPdf:'EXAM PRACTICE',
+  pdfMaking:'⏳ Making the PDF…', pdfBtn:'📲 Send the PDF report on WhatsApp', pdfTap2:'✅ PDF ready – tap again and choose WhatsApp', pdfDl:'⬇️ Download the PDF',
+  pdfOpenIOS:u=>`<a href="${u}" target="_blank" rel="noopener" style="font-weight:800">📄 Open the PDF</a> → the browser's Share (⬆) button → WhatsApp → your teacher.`,
+  pdfGot:(wa,nm)=>`PDF downloaded. <a href="${wa}" target="_blank" rel="noopener" style="font-weight:800">Open WhatsApp</a> → 📎 → Document → <b>${nm}</b>`,
+  shareOk:'✓ The share menu opened. If you chose WhatsApp → your teacher, the report was sent.', shareFail:'Could not open sharing. Tap again.',
+  pdfFail:'Could not make the PDF. Check your internet connection and try again.', pdfReady:'PDF ready. Tap the button again and choose WhatsApp → your teacher.',
+  dlIOS:(nm,u)=>`The PDF was saved to Files → Downloads. WhatsApp → 📎 → Document → <b>${nm}</b>. If the download did not start, <a href="${u}" target="_blank" rel="noopener" style="font-weight:800">📄 open the PDF</a> → Share → Save to Files.`,
+  dlOk:nm=>`PDF downloaded. WhatsApp → 📎 → Document → <b>${nm}</b>`,
+  txtBtn:'💬 Send the report as a WhatsApp message', txtSent:'💬 WhatsApp is open: the message is ready, just press <b>Send</b>.',
+  tName:'Name', tCls:'Class', tDate:'Date', tTry:'Attempt', tTime:'Time', tPts:'⭐ Points', tStars:'★ Stars', tEasy:'✏️ Easy questions', tHard:'💎 Hard questions', tSumq:'📋 Summary question',
+  tSkip:'Not done: ', tWrong:'✗ Wrong-answer codes: ', tMis:'⚠️ Misconceptions:'
+ }
+};
+const T = TXT[LANG];
+
+/* ---------- SVG helpers ---------- */
+const W = 'viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif"';
+/* W4: panelin yanında duran dar çizim (panel HTML: telefonda da okunur, bkz. panelH) */
+const W4 = 'viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif"';
+/* sayfada tek olan elemanlar (app, map, özet, sınav…). Deney kartının içindeki elemanlar kartın içinde aranır:
+   flow.js → cq(k,'#id'); sim.js → init(root, st, done) içinde $ = id => root.querySelector('#'+id) */
+const G = id => document.getElementById(id);
+const pill = (x,y,w,txt,bg,fg) => `<rect x="${x-w/2}" y="${y}" width="${w}" height="30" rx="15" fill="${bg}"/><text x="${x}" y="${y+20}" font-size="15" font-weight="800" text-anchor="middle" fill="${fg}">${txt}</text>`;
+const btn2 = 'style="background:linear-gradient(135deg,#ec4899,#e8590c)"';
+let TM=[]; const clearT=()=>{ TM.forEach(t=>t&&t.stop?t.stop():clearInterval(t)); TM=[]; };
+/* animasyon: requestAnimationFrame (telefonda daha akıcı); hız eskisiyle aynı: her 'ms' milisaniyede 'step' */
+function anim(st,key,step,draw,end,ms=50){ let last=performance.now(), alive=true; TM.push({stop:()=>{ alive=false; }});
+  const f=now=>{ if(!alive) return; const dt=Math.min(120,now-last); last=now;
+    st[key]=Math.min(1,st[key]+step*dt/ms); draw(); if(st[key]>=1){ alive=false; end(); } if(alive) requestAnimationFrame(f); };
+  requestAnimationFrame(f); }
+function AH(x,y,ang,c,s=9){ const p=(d,r)=>`${(x+Math.cos(ang+d)*r).toFixed(1)},${(y+Math.sin(ang+d)*r).toFixed(1)}`;
+  return `<polygon points="${p(0,s)} ${p(2.5,s)} ${p(-2.5,s)}" fill="${c}"/>`; }
+const arrow=(x1,y1,x2,y2,c='#16a34a',w=4)=>{ const a=Math.atan2(y2-y1,x2-x1), L=Math.hypot(x2-x1,y2-y1); if(L<3) return '';
+  return `<line x1="${x1}" y1="${y1}" x2="${(x2-Math.cos(a)*8).toFixed(1)}" y2="${(y2-Math.sin(a)*8).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>${AH(x2-Math.cos(a)*6,y2-Math.sin(a)*6,a,c,11)}`; };
+const therm=(x,y,frac,c,label)=>`<rect x="${x-7}" y="${y}" width="14" height="100" rx="7" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+ <rect x="${x-3.5}" y="${(y+100*(1-frac)).toFixed(1)}" width="7" height="${(100*frac).toFixed(1)}" fill="${c}"/><circle cx="${x}" cy="${y+108}" r="11" fill="${c}" stroke="#94a3b8" stroke-width="2"/>
+ <rect x="${x-60}" y="${y-34}" width="120" height="26" rx="13" fill="#14213d"/><text x="${x}" y="${y-16}" font-size="13.5" font-weight="800" text-anchor="middle" fill="#f6c453">${label}</text>`;
+const flame=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M0 0 C-14 -10 -10 -30 0 -46 C10 -30 14 -10 0 0 Z" fill="#f97316"><animate attributeName="opacity" values="1;.75;1" dur=".5s" repeatCount="indefinite"/></path><path d="M0 -2 C-6 -8 -5 -20 0 -28 C5 -20 6 -8 0 -2 Z" fill="#fde047"/></g>`;
+/* hazır çizimler (termometre, alev, ısı dalgası): ısı konularında kullanılır */
+/* wavy heat arrow from (x1,y) to (x2,y) */
+function wave(x1,x2,y,c='#e8590c',w=2.5){ let d=`M${x1} ${y}`; const n=Math.max(1,Math.floor((x2-x1-12)/12)); for(let i=0;i<n;i++) d+=` q3 ${i%2?6:-6} 6 0 t6 0`;
+  const xe=x1+n*12; return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>${AH(xe+8,y,0,c,8)}`; }
+const fmt=v=>String(Math.round(v));
+
+/* kaydırıcılı tek çizim düzeneği (id: sv, rg, vv) */
+function slider(lbl,min,max,unit,step=1){ return `<div class="lab"><svg ${W} id="sv"></svg></div><div class="ctrl"><label>${lbl}</label><input type="range" id="rg" min="${min}" max="${max}" step="${step}" value="${min}"><span class="val" id="vv"></span></div><div class="note">${T.sliderNote}</div>`; }
+
+/* ---------- bilgi paneli (HTML; SVG içinde değil, telefonda da okunur) ---------- */
+const panelH=(title,rows)=>`<div class="pnt">${title}</div>`+rows.map(r=>`<div class="pnr" style="color:${r[1]||'#cbd5e1'}">${r[0]}</div>`).join('');
+/* çubuk grafik: [[ad, 0-100, renk], ...] */
+const barsH=(title,bars,note='')=>`<div class="pbars"><div class="pnt" style="margin-top:8px">${title}</div>${bars.map(([n,v,c])=>`<div class="pbar"><span>${n}</span><div><i style="width:${Math.max(2,v)}%;background:${c}"></i></div></div>`).join('')}${note?`<div class="pnr" style="color:#f6c453">${note}</div>`:''}</div>`;
+/* ---------- ölçüm tablosu + grafik: öğrenci ölçer, kaydeder, ilişkiyi kendisi görür ---------- */
+function measAdd(st,x,y){ if(!st.rows.some(r=>r[0]===x)) st.rows.push([x,y]); st.rows.sort((a,b)=>a[0]-b[0]); }
+/* el = kartın ölçüm kutusu (sim.js'te $('ms')) */
+function measDraw(el,st,cols,xmax,ymax,note=''){ if(!el) return; const r=st.rows, W2=260, H2=170, x0=40, y0=136;
+  const xs=x=>x0+(x/xmax)*(W2-x0-14), ys=y=>y0-(y/ymax)*(y0-12);
+  el.innerHTML=`<div><table class="mtab"><tr><th>${cols[0]}</th><th>${cols[1]}</th></tr>${r.length?r.map(([x,y])=>`<tr><td>${x}</td><td>${y}</td></tr>`).join(''):`<tr><td colspan="2" style="color:#94a3b8">${T.noMeas}</td></tr>`}</table>${note?`<div class="mnote">${note}</div>`:''}</div>
+   <svg class="mgraph" viewBox="0 0 ${W2} ${H2}" font-family="Inter, sans-serif"><line x1="${x0}" y1="${y0}" x2="${W2-8}" y2="${y0}" stroke="#334155" stroke-width="2"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="8" stroke="#334155" stroke-width="2"/>
+   <text x="${(W2+x0)/2}" y="${H2-8}" font-size="13" font-weight="700" text-anchor="middle" fill="#334155">${cols[0]}</text><text x="14" y="${y0/2+4}" font-size="13" font-weight="700" text-anchor="middle" fill="#334155" transform="rotate(-90 14 ${y0/2+4})">${cols[1]}</text>
+   ${r.length>1?`<polyline fill="none" stroke="#2b8fd6" stroke-width="3" points="${r.map(([x,y])=>xs(x).toFixed(1)+','+ys(y).toFixed(1)).join(' ')}"/>`:''}
+   ${r.map(([x,y])=>`<circle cx="${xs(x).toFixed(1)}" cy="${ys(y).toFixed(1)}" r="6" fill="#e8590c"/>`).join('')}</svg>`; }
+
+/* ---------- çizim kısayolları (sim.js) ---------- */
+/* cl(v,a,b): v'nin a→b arasındaki kısmı 0..1 (animasyonu aşamalara bölmek için) */
+const cl=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
+/* seg: (x1,y1)→(x2,y2) okunun f kadarı (0..1) */
+const seg=(x1,y1,x2,y2,f,c,w=4)=> f<=0?'':arrow(x1,y1,x1+(x2-x1)*f,y1+(y2-y1)*f,c,w);
+/* zz: dalgalı ok (ışıma, ısı) – her yönde; f kadarı çizilir */
+const zz=(x1,y1,x2,y2,f=1,c='#ef4444')=>{ if(f<=0) return ''; const L=Math.hypot(x2-x1,y2-y1), ux=(x2-x1)/L, uy=(y2-y1)/L, d=L*f, n=Math.max(2,Math.floor(d/4)); const p=[];
+  for(let i=0;i<=n;i++){ const s=i*d/n, o=Math.sin(s/5)*5*Math.min(1,(d-s)/10); p.push(`${(x1+ux*s-uy*o).toFixed(1)},${(y1+uy*s+ux*o).toFixed(1)}`); }
+  return `<polyline points="${p.join(' ')}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>${AH(x1+ux*d,y1+uy*d,Math.atan2(uy,ux),c,10)}`; };
+/* fx: 1 ondalıklı sayı (Türkçede virgül) */
+const fx=v=>{ const s=v.toFixed(1); return LANG==='tr'?s.replace('.',','):s; };
+/* emo: SVG içinde emoji/yazı (ortalı) */
+const emo=(x,y,t,s=40)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${t}</text>`;
+/* lbl: okunur etiket (varsayılan 18 px, kalın) */
+const lbl=(x,y,t,c='#14213d',s=18,a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="800" text-anchor="${a}" fill="${c}">${t}</text>`;
+
+/* ---------- DENEY ŞABLONLARI: sim.js'te deney kısa tanımla yazılır ----------
+   Her şablon {html, init(root,st,done)} döndürür (SIM=[…] içine konur).
+   Ortak seçenekler: draw(st) → SVG içeriği (string) · panel(st) → [[metin,renk],…] (varsa dar çizim + bilgi paneli) · title (panel başlığı)
+   legend [[ad,renk],…] (çizim altı renk açıklaması) · val(st) → düğme yanı kısa değer · setup(st) → başlangıç değerleri · note (alt not, ör. 'Değerler temsilîdir.') */
+const _box=p=>p?`<div class="lab duo"><svg ${W4} id="sv"></svg><div class="pn" id="pn"></div></div>`:`<div class="lab"><svg ${W} id="sv"></svg></div>`;
+const _legend=lg=>lg?`<div class="ctrl" style="gap:6px 12px">${lg.map(([t,c])=>`<span style="font-size:14px;font-weight:700;color:#14213d"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${c};margin-right:4px"></span>${t}</span>`).join('')}</div>`:'';
+const _note=n=>n?`<div class="note">${n}</div>`:'';
+function _base(o,root,st,done,isDone){ const $=id=>root.querySelector('#'+id);
+  return ()=>{ $('sv').innerHTML=o.draw(st); if(o.panel) $('pn').innerHTML=panelH(o.title||'',o.panel(st)); if(o.val&&$('vv')) $('vv').textContent=o.val(st); if(isDone()) done(); }; }
+
+/* 1) DÜĞMELER – sırayla açılan düğmeler; her biri st[k]'yi 0→1 canlandırır; hepsi bitince deney tamam.
+   simButtons({btns:[{t:'☀️ Işığı gönderin',k:'a',sp:.02},{t:'🌫️ …',k:'b'}], draw, panel?, …}) */
+function simButtons(o){ return { html:()=>_box(o.panel)+_legend(o.legend)+`<div class="ctrl">${o.btns.map((b,i)=>`<button class="act" id="b${i}" ${i?btn2+' disabled':''}>${b.t}</button>`).join('')}<span class="val" id="vv"></span></div>`+_note(o.note),
+  init(root,st,done){ const $=id=>root.querySelector('#'+id); o.btns.forEach(b=>st[b.k]=0); st.dn=0; if(o.setup) o.setup(st);
+   const draw=_base(o,root,st,done,()=>st.dn>=o.btns.length); draw();
+   o.btns.forEach((b,i)=>{ $('b'+i).onclick=e=>{ e.target.disabled=true; anim(st,b.k,b.sp||.03,draw,()=>{ st.dn++; const nx=$('b'+(i+1)); if(nx) setTimeout(()=>{ nx.disabled=false; },400); draw(); }); }; }); } }; }
+
+/* 2) KAYDIRICI (+ ölçüm tablosu/grafik) – st.v = değer, st.max = ulaşılan en büyük değer.
+   Ölçümlü: meas:{cols:['x (birim)','y (birim)'], xmax, ymax, y:v=>…, need:3, done:'İlişki cümlesi'} → en az 'need' ölçüm = tamam.
+   Ölçümsüz: kaydırıcı sonuna gelince tamam. simSlider({lbl, min, max, step?, unit?, fmt?, draw, meas?, panel?, …}) */
+function simSlider(o){ const M=o.meas; return { html:()=>_box(o.panel)+_legend(o.legend)+`<div class="ctrl"><label>${o.lbl}</label><input type="range" id="rg" min="${o.min}" max="${o.max}" step="${o.step||1}" value="${o.min}"><span class="val" id="vv"></span>${M?`<button class="act" id="rec" style="background:linear-gradient(135deg,#16a34a,#0891b2)">📋 ${T.rec}</button>`:''}</div>${M?'<div class="meas" id="ms"></div>':''}`+_note(o.note),
+  init(root,st,done){ const $=id=>root.querySelector('#'+id); st.v=o.min; st.max=o.min; st.rows=[]; if(o.setup) o.setup(st); const need=M?(M.need||3):0;
+   const vfmt=()=>(o.fmt?o.fmt(st.v):st.v)+(o.unit||'');
+   const draw0=_base(o,root,st,done,()=>M?st.rows.length>=need:st.max>=o.max), draw=()=>{ draw0(); if(!o.val) $('vv').textContent=vfmt(); };
+   const md=()=>{ if(M) measDraw($('ms'),st,M.cols,M.xmax,M.ymax,st.rows.length>=need?M.done:T.measNeed(st.rows.length,need)); };
+   draw(); md();
+   $('rg').oninput=e=>{ st.v=+e.target.value; st.max=Math.max(st.max,st.v); draw(); };
+   if(M) $('rec').onclick=()=>{ measAdd(st,st.v,M.y(st.v)); md(); draw(); }; } }; }
+
+/* 3) ANAHTARLAR – gruplar hâlinde açma düğmeleri (st.on[k]=1); sonraki grup öncekinin hepsi açılınca açılır; hepsi açılınca tamam.
+   simToggles({groups:[{t:'1) Nedenler:',items:[['fab','🏭 Fabrika'],…]},{t:'2) Tedbirler:',items:[…]}], draw, val?, panel?, …}) */
+function simToggles(o){ return { html:()=>_box(o.panel)+o.groups.map((g,gi)=>`<div class="ctrl" style="gap:8px"><label style="width:100%">${g.t}</label>${g.items.map(([k,t])=>`<button class="act" data-g="${gi}" data-k="${k}" ${gi?btn2+' disabled':''} style="font-size:14px;padding:8px 12px">${t}</button>`).join('')}</div>`).join('')+`<div class="ctrl"><span class="val" id="vv" style="text-align:left"></span></div>`+_note(o.note),
+  init(root,st,done){ st.on={}; if(o.setup) o.setup(st); const gDone=gi=>o.groups[gi].items.every(([k])=>st.on[k]);
+   const draw=_base(o,root,st,done,()=>o.groups.every((_,gi)=>gDone(gi))); draw();
+   root.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ b.disabled=true; b.textContent+=' ✓'; st.on[b.dataset.k]=1; const gi=+b.dataset.g; draw();
+     if(gDone(gi)) root.querySelectorAll(`[data-g="${gi+1}"]`).forEach(n=>{ if(!st.on[n.dataset.k]) n.disabled=false; }); }); } }; }
+
+/* 4) DURUMLAR – karşılaştırma: her düğme bir durumu canlandırır (st.c = seçili durum, st.t 0→1, st.seen[k]); hepsi görülünce tamam.
+   simCases({cases:[['K','K kabı'],['L','L kabı']], draw, sp?, panel?, …}) */
+function simCases(o){ return { html:()=>_box(o.panel)+_legend(o.legend)+`<div class="ctrl">${o.cases.map(([k,t])=>`<button class="act" data-c="${k}">${t}</button>`).join('')}<span class="val" id="vv"></span></div>`+_note(o.note),
+  init(root,st,done){ st.c=null; st.t=0; st.seen={}; if(o.setup) o.setup(st); const bs=[...root.querySelectorAll('[data-c]')];
+   const draw=_base(o,root,st,done,()=>o.cases.every(([k])=>st.seen[k])); draw();
+   bs.forEach(b=>b.onclick=()=>{ bs.forEach(x=>{ x.disabled=true; x.style.outline=x===b?'3px solid #f6c453':''; }); st.c=b.dataset.c; st.t=0;
+     anim(st,'t',o.sp||.04,draw,()=>{ st.seen[st.c]=1; if(!/✓$/.test(b.textContent)) b.textContent+=' ✓'; bs.forEach(x=>x.disabled=false); draw(); }); }); } }; }
+
+/* 5) SINIFLANDIRMA (ezber yok, 06.12.2026) – öğrenci her kartı doğru gruba koyar: önce karta, sonra gruba dokunur.
+   Yanlış grup → kart sallanır, doğru cevap gösterilmez, tekrar dener. Hepsi yerleşince tamam.
+   simSort({groups:[['up','⬆️ Artırır','#e5484d'],['down','⬇️ Azaltır','#16a34a']], items:[['🏭 Fabrika bacası','up'],…], draw?, panel?, …})
+   st.placed[i] = grup anahtarı · st.n = yerleşen kart sayısı · st.miss = yanlış deneme sayısı */
+function simSort(o){ return { html:()=>(o.draw?_box(o.panel):'')+`<div class="srt"><div class="srt-pool" id="pool">${o.items.map(([t],i)=>`<button class="srt-it" data-i="${i}">${t}</button>`).join('')}</div>
+   <div class="srt-bins">${o.groups.map(([k,t,c])=>`<div class="srt-bin" data-g="${k}" style="--c:${c}"><b>${t}</b><div class="srt-in" id="in_${k}"></div></div>`).join('')}</div>
+   <div class="fb" id="srtfb" aria-live="polite">${T.sortHelp}</div></div>`+_note(o.note),
+  init(root,st,done){ const $=id=>root.querySelector('#'+id); st.placed={}; st.n=0; st.miss=0; let sel=null; if(o.setup) o.setup(st);
+   const draw=o.draw?_base(o,root,st,done,()=>st.n>=o.items.length):()=>{ if(st.n>=o.items.length) done(); }; draw();
+   const its=[...root.querySelectorAll('.srt-it')];
+   its.forEach(b=>b.onclick=()=>{ if(b.classList.contains('in')) return; its.forEach(x=>x.classList.remove('sel')); sel=+b.dataset.i; b.classList.add('sel'); $('srtfb').textContent=T.sortPick; });
+   root.querySelectorAll('.srt-bin').forEach(bin=>bin.onclick=()=>{ if(sel===null){ $('srtfb').textContent=T.sortHelp; return; }
+     const b=its[sel], g=bin.dataset.g, fb=$('srtfb');
+     if(o.items[sel][1]!==g){ st.miss++; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); fb.className='fb no'; fb.textContent=T.sortNo; return; }
+     b.classList.remove('sel'); b.classList.add('in'); $('in_'+g).appendChild(b); st.placed[sel]=g; st.n++; sel=null;
+     fb.className='fb ok'; fb.textContent=st.n>=o.items.length?T.sortDone:T.sortOk(st.n,o.items.length); draw(); }); } }; }
+
+/* 7.6-7.8 Elektriksel Kuvvet ve Elektrik Alanı · 8 deney (şablonlarla) */
+const RED='#e5484d', BLU='#2b8fd6', GRN='#16a34a', ORG='#e8590c';
+const ball=(x,y,r,q,lab)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${q>0?'#fecaca':q<0?'#bfdbfe':'#e2e8f0'}" stroke="#334155" stroke-width="2"/>`+(lab?lbl(x,y+6,lab,'#14213d',Math.min(17,r*.75)):'');
+const ground=(x,y)=>`<line x1="${x-20}" y1="${y}" x2="${x+20}" y2="${y}" stroke="#334155" stroke-width="3"/><line x1="${x-13}" y1="${y+7}" x2="${x+13}" y2="${y+7}" stroke="#334155" stroke-width="3"/><line x1="${x-6}" y1="${y+14}" x2="${x+6}" y2="${y+14}" stroke="#334155" stroke-width="3"/>`;
+const bolt=(x1,y1,x2,y2,c='#facc15')=>{ const n=6; let p=[]; for(let i=0;i<=n;i++){ const f=i/n; p.push(`${(x1+(x2-x1)*f+(i%2?14:-14)*(i&&i<n?1:0)).toFixed(1)},${(y1+(y2-y1)*f).toFixed(1)}`); } return `<polyline points="${p.join(' ')}" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>`; };
+
+/* ---------- 1: itme, çekme, etki-tepki ---------- */
+const T1={pp:[1,1,'+q','+q'],nn:[-1,-1,'−q','−q'],pn:[1,-1,'+q','−q'],big:[1,3,'+q','+3q']};
+const sim1=simCases({cases:[['pp','➕➕ İki (+) yük'],['nn','➖➖ İki (−) yük'],['pn','➕➖ Zıt yükler'],['big','➕ +q ile +3q']], sp:.025, title:'Kuvvet paneli',
+ draw:st=>{ const D=T1[st.c||'pp'], t=st.c?st.t:0, f=cl(t,0,.7), rep=D[0]*D[1]>0, L=70*f, ra=26, rb=st.c==='big'?36:26, xa=130, xb=270;
+  let s=`<rect width="400" height="300" fill="#f8fafc"/>`+ball(xa,150,ra,D[0],D[2])+ball(xb,150,rb,D[1],D[3]);
+  if(f>0){ if(rep) s+=arrow(xa-ra,150,xa-ra-L,150,GRN,6)+arrow(xb+rb,150,xb+rb+L,150,GRN,6);
+   else s+=arrow(xa+ra,150,xa+ra+L*.5,150,GRN,6)+arrow(xb-rb,150,xb-rb-L*.5,150,GRN,6); }
+  if(f>.6){ const fa=rep?xa-ra-L/2:xa+ra+L/4, fb=rep?xb+rb+L/2:xb-rb-L/4; s+=lbl(fa,126,'F',GRN,20)+lbl(fb,126,'F',GRN,20); s+=lbl(200,240,rep?'İTME':'ÇEKME',rep?ORG:BLU,24); }
+  if(!st.c) s+=lbl(200,240,'Bir düğmeye basın.','#64748b',16);
+  return s; },
+ panel:st=>{ if(!st.c) return [['Bir düğmeye basın.','#f6c453']]; const D=T1[st.c], d=st.t>=.7, rep=D[0]*D[1]>0;
+  const r=[[`Yükler: ${D[2]} ve ${D[3]}`]]; if(!d) return [...r,['…']];
+  return [...r,[rep?'Aynı cins → İTER':'Zıt cins → ÇEKER',rep?'#fdba74':'#93c5fd'],['İki kürede kuvvet EŞİT (F = F)','#86efac'],['Kuvvetler zıt yönlü (etki-tepki)','#f6c453'],...(st.c==='big'?[['Yük farklı olsa da kuvvet eşit!','#fca5a5']]:[])]; }});
+
+/* ---------- 2: kuvvet ve yük miktarı ---------- */
+const sim2=simSlider({lbl:'Sağdaki kürenin yükü', min:1, max:4, unit:'q', fmt:v=>'+'+v, title:'Ölçüm paneli', note:'Uzaklık sabit. Değerler temsilîdir.',
+ draw:st=>{ const v=st.v, rb=20+4*v, L=20*v, xa=150, xb=250;
+  let s=`<rect width="400" height="300" fill="#f8fafc"/>`+ball(xa,150,22,1,'+q')+ball(xb,150,rb,1,'+'+v+'q');
+  s+=arrow(xa-22,150,xa-22-L,150,GRN,6)+arrow(xb+rb,150,xb+rb+L,150,GRN,6)+lbl(xa-22-L/2,128,v+'F',GRN,18)+lbl(xb+rb+L/2,128,v+'F',GRN,18);
+  s+=`<line x1="${xa}" y1="230" x2="${xb}" y2="230" stroke="#64748b" stroke-width="2"/>`+lbl(200,252,'d (sabit)','#64748b',15);
+  return s; },
+ panel:st=>{ const v=st.v; return [[`q₁ = +q · q₂ = +${v}q`],[`q₁·q₂ = ${v}q²`],[`Kuvvet: ${v}F`,'#86efac'],['İki kürede de kuvvet eşit.','#f6c453'],['İki yük de 2 katına çıksaydı: 2·2 = 4 kat','#93c5fd']]; },
+ meas:{cols:['q₂ (q)','Kuvvet (F)'], xmax:4, ymax:4, y:v=>v, done:'Yük 2 katına çıkınca kuvvet de 2 katına çıkar: F, yüklerin çarpımıyla doğru orantılıdır (F = k·q₁·q₂/d²).'}});
+
+/* ---------- 3: kuvvet ve uzaklık ---------- */
+const F3=v=>Math.round(160/(v*v))/10;
+const sim3=simSlider({lbl:'Uzaklık', min:1, max:4, unit:'d', fmt:v=>v, title:'Ölçüm paneli', note:'Değerler temsilîdir.',
+ draw:st=>{ const v=st.v, F=F3(v), L=Math.max(6,F*4), xa=100, xb=100+70*v;
+  let s=`<rect width="400" height="300" fill="#f8fafc"/>`+ball(xa,150,22,1,'+q')+ball(xb,150,22,1,'+q');
+  s+=arrow(xa-22,150,xa-22-L,150,GRN,6)+arrow(xb+22,150,Math.min(396,xb+22+L),150,GRN,6);
+  s+=`<line x1="${xa}" y1="215" x2="${xb}" y2="215" stroke="#64748b" stroke-width="2"/><line x1="${xa}" y1="205" x2="${xa}" y2="225" stroke="#64748b" stroke-width="2"/><line x1="${xb}" y1="205" x2="${xb}" y2="225" stroke="#64748b" stroke-width="2"/>`+lbl((xa+xb)/2,245,(v>1?v:'')+'d','#64748b',18);
+  s+=lbl(200,60,'F = '+fx(F).replace(/[,.]0$/,'')+' N',GRN,24);
+  return s; },
+ panel:st=>{ const v=st.v, F=F3(v); return [[`Uzaklık: ${v>1?v:''}d`],[`Kuvvet: ${fx(F).replace(/[,.]0$/,'')} N`,'#86efac'],['d → 2d: 16 → 4 (4’te 1’i)','#f6c453'],['d → 3d: 16 → 1,8 (9’da 1’i)','#f6c453']]; },
+ meas:{cols:['Uzaklık (d)','Kuvvet (N)'], xmax:4, ymax:16, y:v=>F3(v), done:'Uzaklık 2 katına çıkınca kuvvet 4’te 1’ine iner: F, uzaklığın karesiyle ters orantılıdır (F ∝ 1/d²).'}});
+
+/* ---------- 4: ortadaki yüke net kuvvet ---------- */
+const T4={a:{K:[80,1,'+q'],M:[320,1,'+q'],L:200,fk:1,fm:-1,net:0,dk:'d',dm:'d'},
+ b:{K:[80,1,'+q'],M:[320,-1,'−q'],L:200,fk:1,fm:1,net:2,dk:'d',dm:'d'},
+ c:{K:[50,4,'+4q'],M:[350,1,'+q'],L:250,fk:1,fm:-1,net:0,dk:'2d',dm:'d'}};
+const sim4=simCases({cases:[['a','➕ ➕ ➕ Eşit uzaklık'],['b','➕ ➕ ➖ Sağda (−) yük'],['c','➕4q · ➕ · ➕ Farklı uzaklık']], sp:.02, title:'Net kuvvet paneli',
+ draw:st=>{ const D=T4[st.c||'a'], t=st.c?st.t:0, f=cl(t,0,.6), g=cl(t,.6,1), L=60*f;
+  let s=`<rect width="400" height="300" fill="#f8fafc"/><line x1="10" y1="150" x2="390" y2="150" stroke="#cbd5e1" stroke-width="2"/>`;
+  s+=ball(D.K[0],150,D.K[1]>1?28:20,D.K[1],D.K[2])+ball(D.M[0],150,20,D.M[1],D.M[2])+ball(D.L,150,18,1,'+q');
+  s+=lbl(D.K[0],195,'K','#14213d',16)+lbl(D.L,195,'L','#14213d',16)+lbl(D.M[0],195,'M','#14213d',16);
+  s+=lbl((D.K[0]+D.L)/2,222,D.dk,'#64748b',16)+lbl((D.M[0]+D.L)/2,222,D.dm,'#64748b',16);
+  if(f>0){ s+=arrow(D.L,92,D.L+D.fk*L,92,ORG,5)+lbl(D.L+D.fk*L/2,80,'K’nin',ORG,13); s+=arrow(D.L,114,D.L+D.fm*L,114,'#7c3aed',5)+lbl(D.L+D.fm*L/2,132,'M’nin','#7c3aed',13); }
+  if(g>0) s+=D.net?arrow(D.L,262,D.L+D.net*60*g,262,GRN,7)+lbl(D.L+60,290,'Net = 2F',GRN,18):lbl(D.L,272,'Net = 0',GRN,20);
+  if(!st.c) s+=lbl(200,272,'Bir düğmeye basın.','#64748b',16);
+  return s; },
+ panel:st=>{ if(!st.c) return [['L yüküne iki kuvvet etki eder.','#f6c453'],['Bir düğmeye basın.']]; const D=T4[st.c], d=st.t>=1;
+  const M={a:[['K, L’yi sağa iter: F','#fdba74'],['M, L’yi sola iter: F','#c4b5fd'],['Zıt yönlü, eşit → Net = 0','#86efac']],
+   b:[['K, L’yi sağa iter: F','#fdba74'],['M, L’yi sağa çeker: F','#c4b5fd'],['Aynı yönlü → Net = 2F','#86efac']],
+   c:[['K: 4 kat yük, 2 kat uzak → 4/2² = F','#fdba74'],['M: F (sola)','#c4b5fd'],['Büyük ama uzak yük dengeledi: Net = 0','#86efac']]};
+  return d?M[st.c]:[['Kuvvetler bulunuyor…']]; }});
+
+/* ---------- 5: elektrik alanı ve yönü ---------- */
+const radial=(cx,cy,out,r1=34,r2=120,n=8)=>Array.from({length:n},(_,i)=>{ const a=i*2*Math.PI/n, c=Math.cos(a), s=Math.sin(a);
+  return out?arrow(cx+c*r1,cy+s*r1,cx+c*r2,cy+s*r2,'#f59e0b',3):arrow(cx+c*r2,cy+s*r2,cx+c*r1,cy+s*r1,'#f59e0b',3); }).join('');
+const dipole=()=>{ let s=''; [-110,-60,0,60,110].forEach(o=>{ s+=`<path d="M 134 150 Q 200 ${150+o*1.4} 266 150" fill="none" stroke="#f59e0b" stroke-width="3"/>`+AH(200,150+o*.7,0,'#f59e0b',9); }); return s; };
+const T5={p:{src:1,x0:250,x1:350,tq:1},n:{src:-1,x0:350,x1:250,tq:1},pt:{src:1,x0:350,x1:250,tq:-1},pn:{x0:150,x1:240,tq:1}};
+const sim5=simCases({cases:[['p','➕ (+) yükün alanı'],['n','➖ (−) yükün alanı'],['pt','➖ (−) deneme yükü'],['pn','➕➖ İki zıt yük']], sp:.018, title:'Alan paneli',
+ draw:st=>{ const c=st.c||'p', D=T5[c], t=st.c?st.t:0, f=cl(t,.2,1);
+  let s=`<rect width="400" height="300" fill="#f8fafc"/>`;
+  if(c==='pn'){ s+=dipole()+ball(110,150,24,1,'+')+ball(290,150,24,-1,'−'); }
+  else s+=radial(200,150,D.src>0)+ball(200,150,26,D.src,D.src>0?'+':'−');
+  if(st.c){ const x=D.x0+(D.x1-D.x0)*f, y=c==='pn'?150:150; s+=ball(x,c==='pn'?150:150,11,D.tq,D.tq>0?'+':'−'); if(c!=='pn') s+=`<line x1="${x}" y1="140" x2="${x}" y2="140"/>`; }
+  s+=lbl(200,286,st.c?(c==='pn'?'Çizgiler (+)’dan (−)’ye gider':c==='n'?'Çizgiler (−) yüke GİRER':'Çizgiler (+) yükten ÇIKAR'):'Bir düğmeye basın.',st.c?'#b45309':'#64748b',16);
+  return s; },
+ panel:st=>{ if(!st.c) return [['Sarı oklar: alan çizgileri','#f6c453'],['Küçük küre: deneme yükü']]; const d=st.t>=1;
+  const M={p:[['(+) yükün alanı dışarı doğru','#fcd34d'],['(+) deneme yükü alan yönünde: DIŞARI','#86efac']],
+   n:[['(−) yükün alanı içeri doğru','#fcd34d'],['(+) deneme yükü alan yönünde: KÜREYE','#86efac']],
+   pt:[['Alan dışarı doğru','#fcd34d'],['(−) deneme yükü alana ZIT: KÜREYE','#fca5a5'],['(−) yük alana zıt yönde kuvvet görür.','#f6c453']],
+   pn:[['Çizgiler (+)’dan çıkıp (−)’ye girer','#fcd34d'],['(+) deneme yükü (+)’dan (−)’ye gider','#86efac']]};
+  return d?M[st.c]:[['Deneme yükü hareket ediyor…']]; }});
+
+/* ---------- 6: elektrik alan şiddeti ---------- */
+const sim6=simSlider({lbl:'Deneme yükü', min:1, max:4, unit:' C', fmt:v=>v, title:'Alan paneli', note:'Değerler temsilîdir.',
+ draw:st=>{ const v=st.v; let s=`<rect width="400" height="300" fill="#f8fafc"/>`+radial(80,150,true,32,330,14)+ball(80,150,28,1,'+Q');
+  s+=ball(250,150,10+3*v,1,'+'+v)+arrow(250+10+3*v,150,250+10+3*v+18*v,150,GRN,6)+lbl(250+10+3*v+9*v,128,3*v+' N',GRN,17);
+  s+=lbl(110,60,'yakın: çizgiler sık','#b45309',14,'start')+lbl(300,282,'uzak: çizgiler seyrek','#b45309',14);
+  return s; },
+ panel:st=>{ const v=st.v; return [[`Deneme yükü: ${v} C`],[`Kuvvet: ${3*v} N`],[`E = F/q = ${3*v}/${v} = 3 N/C`,'#86efac'],['E değişmedi!','#f6c453'],['Uzaklık 2 katına çıksaydı E 4’te 1’ine inerdi (E = k·Q/d²).','#93c5fd']]; },
+ meas:{cols:['Deneme yükü (C)','Kuvvet (N)'], xmax:4, ymax:12, y:v=>3*v, done:'Deneme yükü 2 katına çıkınca kuvvet de 2 katına çıkar; E = F/q = 3 N/C değişmez. Alan, kaynak yüke ve uzaklığa bağlıdır.'}});
+
+/* ---------- 7: yıldırım ve paratoner ---------- */
+const house=(x,y)=>`<rect x="${x-50}" y="${y}" width="100" height="70" fill="#fde68a" stroke="#92400e" stroke-width="2"/><polygon points="${x-60},${y} ${x},${y-40} ${x+60},${y}" fill="#b45309"/><rect x="${x-12}" y="${y+35}" width="24" height="35" fill="#92400e"/>`;
+const sim7=simButtons({btns:[{t:'☁️ Bulut yüklensin',k:'a',sp:.03},{t:'⚡ Paratonersiz bina',k:'b',sp:.02},{t:'🏠 Paratonerli bina',k:'c',sp:.015}], title:'Yıldırım paneli',
+ draw:st=>{ let s=`<rect width="400" height="300" fill="#e0f2fe"/><rect y="270" width="400" height="30" fill="#a3a3a3"/>`;
+  s+=`<ellipse cx="200" cy="50" rx="150" ry="38" fill="#64748b"/>`;
+  const n=Math.round(7*st.a); for(let i=0;i<n;i++) s+=lbl(90+i*36,82,'−',BLU,22)+lbl(70+i*42,290,'+',RED,18);
+  const rod=st.c>0, hx=200; s+=house(hx,200);
+  if(rod) s+=`<line x1="${hx}" y1="160" x2="${hx}" y2="118" stroke="#334155" stroke-width="4"/><polygon points="${hx-4},120 ${hx},104 ${hx+4},120" fill="#334155"/><polyline points="${hx},160 ${hx+70},160 ${hx+70},270" fill="none" stroke="#334155" stroke-width="3"/>`+ground(hx+70,272);
+  if(!rod&&st.b>.3&&st.b<.7) s+=bolt(200,88,200,162);
+  if(!rod&&st.b>=.7) s+=emo(200,190,'💥',44)+lbl(110,122,'Bina zarar gördü!',RED,17);
+  if(rod){ if(st.c>.15&&st.c<.45) s+=bolt(200,88,200,106); if(st.c>=.4){ const p=cl(st.c,.4,1); for(let i=0;i<4;i++){ const q=(p*3+i*.25)%1, L=70+110, d=q*L, x=d<70?hx+d:hx+70, y=d<70?160:160+(d-70); s+=lbl(x,y+6,'−',BLU,18); } }
+   if(st.c>=1) s+=lbl(110,122,'✅ Yük toprağa gitti',GRN,17); }
+  return s; },
+ panel:st=>{ const r=[]; if(!st.a) return [['Bulut sürtünmeyle yüklenir.','#f6c453']];
+  r.push(['Bulutun altı (−), yer (+) yüklendi.','#93c5fd']);
+  if(st.b>=.7&&!st.c) r.push(['Büyük yük boşalması: YILDIRIM','#fde047'],['Paratonersiz bina zarar gördü.','#fca5a5']);
+  if(st.c>0) r.push(['Sivri uçlu metal paratoner','#e2e8f0']);
+  if(st.c>=1) r.push(['Elektronlar kablodan TOPRAĞA gitti.','#86efac'],['Bina korundu.','#86efac']);
+  return r; }});
+
+/* ---------- 8: Faraday kafesi ve kullanım alanları ---------- */
+const S8={k:'k',c:'c',f:'f',b:'b',x:'x'};
+const sim8=simToggles({groups:[{t:'1) Faraday kafesi:',items:[['k','🧪 Kafese yük verin'],['c','🚗 Arabaya yıldırım']]},{t:'2) Kullanım alanları:',items:[['f','🏭 Baca filtresi'],['b','🎨 Elektrostatik boyama'],['x','🖨️ Fotokopi']]}],
+ setup:st=>{ st.seq=[]; }, title:'Bilgi paneli',
+ draw:st=>{ Object.keys(S8).forEach(k=>{ if(st.on[k]&&!st.seq.includes(k)) st.seq.push(k); }); const k=st.seq[st.seq.length-1];
+  let s=`<rect width="400" height="300" fill="#f8fafc"/>`;
+  if(!k) return s+lbl(200,150,'Bir düğmeye basın.','#64748b',18);
+  if(k==='k'){ s+=`<rect x="100" y="60" width="200" height="170" fill="none" stroke="#64748b" stroke-width="4" stroke-dasharray="10 6"/>`;
+   for(let i=0;i<6;i++) s+=lbl(110+i*36,52,'+',RED,20)+lbl(110+i*36,252,'+',RED,20); for(let i=0;i<4;i++) s+=lbl(86,85+i*42,'+',RED,20)+lbl(314,85+i*42,'+',RED,20);
+   s+=emo(200,160,'🐦',52)+lbl(200,200,'İçeride E = 0',GRN,20)+lbl(200,286,'Yük yalnızca DIŞ yüzeyde',ORG,16); }
+  if(k==='c'){ s+=bolt(230,0,215,105)+emo(200,190,'🚗',120)+lbl(200,232,'🙂 içeridekiler güvende',GRN,17)+lbl(200,286,'Yük dış gövdeden toprağa geçer',ORG,15); }
+  if(k==='f'){ s+=`<rect x="160" y="110" width="80" height="170" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><rect x="168" y="120" width="10" height="150" fill="#fecaca"/><rect x="222" y="120" width="10" height="150" fill="#fecaca"/>`;
+   for(let i=0;i<5;i++) s+=lbl(173,140+i*28,'+',RED,14)+lbl(227,140+i*28,'+',RED,14)+lbl(i%2?186:214,140+i*28,'−',BLU,16);
+   s+=emo(200,90,'💨',40)+lbl(200,40,'Temiz hava çıkar',GRN,17)+lbl(300,200,'(−) tozlar',BLU,15)+lbl(300,222,'(+) levhalara',RED,15)+lbl(300,244,'yapışır',BLU,15); }
+  if(k==='b'){ s+=emo(60,160,'🎨',50); for(let i=0;i<7;i++){ const x=100+i*30; s+=lbl(x,150+Math.sin(i)*20,'−',BLU,18); }
+   s+=`<rect x="320" y="80" width="40" height="150" rx="8" fill="#fecaca" stroke="#334155" stroke-width="2"/>`; for(let i=0;i<5;i++) s+=lbl(340,105+i*28,'+',RED,18);
+   s+=lbl(200,250,'(−) boya damlaları (+) cisme çekilir',ORG,15)+lbl(200,276,'Boya az harcanır',GRN,16); }
+  if(k==='x'){ s+=`<circle cx="200" cy="120" r="70" fill="#e2e8f0" stroke="#475569" stroke-width="3"/>`; for(let i=0;i<6;i++){ const a=(-150+i*24)*Math.PI/180; s+=lbl(200+Math.cos(a)*56,126+Math.sin(a)*56,'+',RED,16)+`<circle cx="${(200+Math.cos(a)*76).toFixed(1)}" cy="${(120+Math.sin(a)*76).toFixed(1)}" r="5" fill="#111827"/>`; }
+   s+=`<rect x="110" y="215" width="180" height="40" fill="#fff" stroke="#475569" stroke-width="2"/>`+lbl(200,241,'kâğıda yazı','#111827',15)+lbl(200,286,'Toner tozu yüklü bölgelere tutunur',ORG,15); }
+  return s; },
+ panel:st=>{ const k=st.seq[st.seq.length-1]; const M={k:[['Metal kafes: Faraday kafesi'],['Yük dış yüzeyde','#fca5a5'],['İçeride elektrik alanı SIFIR','#86efac']],
+   c:[['Araba metal bir kafes gibidir.'],['Yıldırımın yükü dış gövdeden geçer.','#fde047'],['İçerisi korunur.','#86efac']],
+   f:[['Baca filtresi'],['Toz tanecikleri yüklenir.','#93c5fd'],['ZIT yüklü levhalara çekilir.','#86efac']],
+   b:[['Elektrostatik boyama'],['Boya ve cisim ZIT yüklenir.','#93c5fd'],['Boya cisme çekilir, az harcanır.','#86efac']],
+   x:[['Fotokopi / yazıcı'],['Toner tozu yüklü bölgeye tutunur.','#93c5fd'],['Kâğıda yazı olarak geçer.','#86efac']]};
+  return k?M[k]:[['Önce Faraday kafesi düğmelerine basın.','#f6c453']]; }});
+
+const SIM=[sim1,sim2,sim3,sim4,sim5,sim6,sim7,sim8];
+
+/* ---------- PDF raporu → WhatsApp (sunucusuz; yalnızca https linkinden açılınca çalışır). Ekran yazıları: lang.js (T) ---------- */
+const TEACHER_WHATSAPP = "905537978520";   // öğretmenin WhatsApp numarası, yalnızca rakam
+const PDF_LIBS = ['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'];
+let pdfLibP=null, pdfFile=null, pdfUrl=null, pdfFails=0;
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.async=true;
+  s.onload=ok; s.onerror=()=>{ s.remove(); no(new Error('lib')); }; document.head.appendChild(s); }); }
+function loadPdfLibs(){ if(window.jspdf&&window.html2canvas) return Promise.resolve();
+  if(!pdfLibP) pdfLibP=PDF_LIBS.reduce((p,u)=>p.then(()=>loadScript(u)),Promise.resolve()).catch(e=>{ pdfLibP=null; throw e; });
+  return pdfLibP; }
+function pdfName(){ const s=student(); return (GAME.title+' - '+(s.name||T.student)).replace(/[\\/:*?"<>|]/g,'-')+'.pdf'; }
+const esc=t=>String(t).replace(/</g,'&lt;');
+
+/* raporun gizli kopyası: her blok .pblk */
+function reportDOM(){ const s=student(), LT='ABCDE', box=document.createElement('div');
+  box.id='pdfsrc'; box.style.cssText='position:fixed;left:-12000px;top:0;width:1000px;background:#fff;font-family:Inter,system-ui,sans-serif;color:#1f2937';
+  const blk=(html,bg='#fff')=>`<div class="pblk" style="padding:18px 26px;margin:0 0 10px;background:${bg};border:2px solid #e2e8f0;border-radius:14px;font-size:18px;line-height:1.5">${html}</div>`;
+  const qBlock=(no,lvl,c,Q,ans,extra='')=>blk(`<div style="font-weight:800;color:${c}">${no}${lvl?' · '+lvl:''}</div>${Q.fig||''}<div style="margin:6px 0">${Q.q}</div>
+    ${Q.o.map((o,j)=>{ const right=j===Q.a, mine=j===ans; return `<div style="padding:4px 10px;margin:3px 0;border-radius:8px;${right?'background:#dcfce7;':mine?'background:#fee2e2;':''}"><b>${LT[j]})</b> ${o.split(' · ').join(' — ')} ${right?'✔':''}${mine&&!right?' ✘'+T.yourAns:mine?T.yourAns:''}</div>`; }).join('')}
+    <div style="font-weight:800;margin-top:6px;color:${ans===undefined?'#64748b':ans===Q.a?'#16a34a':'#e5484d'}">${ans===undefined?T.unanswered:ans===Q.a?T.right:T.wrong}</div>
+    ${ans!==undefined&&ans!==Q.a&&Q.mis&&Q.mis[ans]?`<div style="margin-top:4px;font-weight:800;color:#9a3412">${T.misPdf}${Q.mis[ans]}</div>`:''}
+    <div style="margin-top:6px;background:#fffbeb;border-radius:8px;padding:8px 12px;font-size:16px">💡 ${Q.ex}</div>${extra}`);
+  const p=buildPayload(); let h='';
+  h+=blk(`<div style="font-size:14px;font-weight:800;letter-spacing:3px;color:#2b8fd6">BURAK ACADEMY</div><div style="font-size:26px;font-weight:800;color:#14213d">${esc(GAME.title)}</div>
+    <div style="margin-top:6px">${T.rName}: <b>${esc(s.name)}</b> · ${T.rCls}: <b>${esc(s.cls)}</b> · ${T.rDate}: <b>${new Date().toLocaleDateString(T.locale)}</b> · ${T.rTry}: <b>${p.attempt}</b> · ${T.rTime}: <b>${p.minutes} ${T.min}</b></div>
+    <div style="margin-top:6px">${T.rPts}: <b>${p.points}</b>${p.stars!=='-'?` · ${T.rStars}: <b>${p.stars}</b>`:''}${!HWK?` · ${T.rEasy}: <b>${pq.filter(x=>x).length}/${LV.length}</b>`:''}${!HWK&&LV.some(l=>l.hq)?` · ${T.rHard}: <b>${hq.filter(x=>x).length}/${LV.filter(l=>l.hq).length}</b>`:''}${PART!=='kesif'&&!HWK?` · ${T.rSumq}: <b>${sqOk===null?T.notDone:sqOk?T.rRight:T.rWrong}</b>`:''}${PART!=='kesif'?` · ${HWK?T.rHW:T.rExam}: <b>${escore===null?T.notDone:escore+'/'+EXQ.length}</b>`:''}</div>
+    ${p.skipped?`<div style="margin-top:6px;color:#e5484d">${T.rSkipped}${esc(p.skipped)}</div>`:''}`,'#f8fafc');
+  const ML=[...new Set(misL.map(m=>m.txt))]; if(ML.length) h+=blk(`<div style="font-weight:800;color:#9a3412">${T.rMisList}</div>${ML.map(t=>`<div>• ${t}</div>`).join('')}`,'#fff7ed');
+  if(!HWK) LV.forEach((l,k)=>{ const r=res[k]||[null,null], mk=v=>v===null||v===undefined?T.mkNA:v?T.mkOk:T.mkNo;
+    h+=qBlock(`${T.exp} ${k+1}: ${l.title}`,stars[k]&&!NOSIM?'★'.repeat(stars[k]):'',col(l.part),l.pq,pqa[k],
+      (TIMED&&pq[k]===false&&pqa[k]===undefined?`<div style="margin-top:6px;font-size:16px;color:#e5484d;font-weight:800">${T.timeUpPdf(PQ_SEC)}</div>`:'')+(NOSIM?'':`<div style="margin-top:6px;font-size:16px;color:#475569">${T.rPred}<b>${mk(r[0])}</b>${T.rSoQ}<b>${mk(r[1])}</b></div>`));
+    if(l.hq) h+=qBlock(T.hardPdf(k+1),'',  '#be123c',l.hq,hqa[k],TIMED&&hq[k]===false&&hqa[k]===undefined?`<div style="margin-top:6px;font-size:16px;color:#e5484d;font-weight:800">${T.timeUpPdf(PQ_SEC)}</div>`:''); });
+  if(HASPYQ) h+=qBlock(T.pyqTag(PYQ.src||{}),'','#1d4ed8',PYQ,pyqA);
+  if(PART!=='kesif'&&!HWK&&typeof SUMQ!=='undefined') h+=qBlock(T.sumqPdf,'','#e8590c',SUMQ,sqA);
+  if(PART!=='kesif') EXQ.forEach((e,i)=>{ h+=qBlock(`${HWK?T.hwPdf:T.exPdf} ${i+1}`,e.lvl,e.c,e,eans[i]); });
+  box.innerHTML=h; document.body.appendChild(box); return box; }
+
+/* A4, 8 mm kenar; blok sayfa arasında bölünmez, yalnızca bir sayfadan uzun blok bölünür */
+async function makePdf(){ await loadPdfLibs(); const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'mm',format:'a4',compress:true});
+  const M=8, PW=210-2*M, PH=297-2*M, GAP=3, box=reportDOM(); let y=M, first=true;
+  try{ for(const el of box.querySelectorAll('.pblk')){
+      const cv=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',windowWidth:1000,logging:false});
+      const mmPx=PW/cv.width, h=cv.height*mmPx;
+      if(h<=PH){ if(y+h>M+PH&&!first){ doc.addPage(); y=M; } doc.addImage(cv.toDataURL('image/jpeg',.78),'JPEG',M,y,PW,h); y+=h+GAP; }
+      else { if(y>M){ doc.addPage(); y=M; } const sliceH=Math.floor(PH/mmPx); for(let sy=0;sy<cv.height;sy+=sliceH){
+          const c=document.createElement('canvas'); c.width=cv.width; c.height=Math.min(sliceH,cv.height-sy); c.getContext('2d').drawImage(cv,0,sy,cv.width,c.height,0,0,cv.width,c.height);
+          if(sy>0){ doc.addPage(); y=M; } const hh=c.height*mmPx; doc.addImage(c.toDataURL('image/jpeg',.78),'JPEG',M,y,PW,hh); y+=hh+GAP; } }
+      first=false; } }
+  finally{ box.remove(); }
+  const blob=doc.output('blob'); return new File([blob],pdfName(),{type:'application/pdf'}); }
+
+function pdfMsg(t){ const m=G('sendMsg'); if(m) m.innerHTML=t; }
+function pdfBtn(t,dis){ const b=G('pdfBtn'); if(!b) return; b.textContent=t; b.disabled=!!dis; }
+function busy(on){ let o=document.getElementById('pdfBusy'); if(on&&!o){ o=document.createElement('div'); o.id='pdfBusy'; o.className='no-pdf';
+    o.style.cssText='position:fixed;inset:0;background:rgba(11,18,38,.55);z-index:20;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px';
+    o.textContent=T.pdfMaking; document.body.appendChild(o); } else if(!on&&o) o.remove(); }
+const PDF_BTN_TXT=T.pdfBtn, SECOND_TAP=T.pdfTap2, DL_TXT=T.pdfDl;
+function pdfReset(){ pdfFile=null; if(pdfUrl){ URL.revokeObjectURL(pdfUrl); pdfUrl=null; } pdfFails=0; }
+const canShareFile=f=>{ try{ return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]})); }catch(e){ return false; } };
+/* PDF bir kez yapılır; iki düğme de aynı dosyayı kullanır */
+async function ensurePdf(){ if(pdfFile) return pdfFile; busy(true); try{ pdfFile=await makePdf(); } finally{ busy(false); } return pdfFile; }
+function pdfFallback(){ const name=pdfName(); if(!pdfUrl) pdfUrl=URL.createObjectURL(pdfFile);
+  if(isIOS()){ pdfMsg(T.pdfOpenIOS(pdfUrl)); pdfBtn(PDF_BTN_TXT); return; }
+  const a=document.createElement('a'); a.href=pdfUrl; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  pdfMsg(T.pdfGot('https://wa.me/'+TEACHER_WHATSAPP,esc(name))); pdfBtn(PDF_BTN_TXT); }
+function pdfShare(){ if(!canShareFile(pdfFile)) return pdfFallback();
+  return navigator.share({files:[pdfFile]}).then(()=>{ pdfBtn(PDF_BTN_TXT); pdfMsg(T.shareOk); },
+    e=>{ if(e&&e.name==='AbortError'){ pdfBtn(PDF_BTN_TXT); pdfMsg(''); return; }
+      pdfFails++; if(pdfFails>=2) return pdfFallback(); pdfBtn(SECOND_TAP); pdfMsg(T.shareFail); }); }
+async function pdfTap(){ if(pdfFile) return pdfShare();
+  pdfBtn(T.pdfMaking,true); pdfMsg(T.pdfMaking);
+  try{ await ensurePdf(); }
+  catch(e){ pdfBtn(PDF_BTN_TXT); pdfMsg(T.pdfFail); return; }
+  if(isIOS()&&canShareFile(pdfFile)){ pdfBtn(SECOND_TAP); pdfMsg(T.pdfReady); return; }
+  pdfBtn(PDF_BTN_TXT); pdfMsg(''); return pdfShare(); }
+/* ⬇️ PDF'i indir: her cihazda; iPhone Safari (iOS 13+) Dosyalar → İndirilenler'e kaydeder */
+async function pdfDownload(){ const b=G('pdfDl'); if(b){ b.disabled=true; b.textContent=T.pdfMaking; }
+  try{ await ensurePdf(); }
+  catch(e){ if(b){ b.disabled=false; b.textContent=DL_TXT; } pdfMsg(T.pdfFail); return; }
+  if(!pdfUrl) pdfUrl=URL.createObjectURL(pdfFile); const name=pdfName();
+  const a=document.createElement('a'); a.href=pdfUrl; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  if(b){ b.disabled=false; b.textContent=DL_TXT; }
+  pdfMsg(isIOS()?T.dlIOS(esc(name),pdfUrl):T.dlOk(esc(name))); }
+/* 💬 Yazı raporu → WhatsApp: kısa özet, öğretmenin numarasına hazır mesaj (PDF ve kütüphane gerekmez) */
+const TXT_BTN_TXT=T.txtBtn;
+function reportText(){ const s=student(), p=buildPayload(), R=[];
+  R.push('📊 BURAK ACADEMY','*'+GAME.title+'*',T.tName+': '+(s.name||'-')+' · '+T.tCls+': '+(s.cls||'-'),
+    T.tDate+': '+new Date().toLocaleDateString(T.locale)+' · '+T.tTry+': '+p.attempt+' · '+T.tTime+': '+p.minutes+' '+T.min,'',T.tPts+': '+p.points);
+  if(p.stars!=='-') R.push(T.tStars+': '+p.stars);
+  if(!HWK) R.push(T.tEasy+': '+pq.filter(x=>x).length+'/'+LV.length);
+  if(!HWK&&LV.some(l=>l.hq)) R.push(T.tHard+': '+hq.filter(x=>x).length+'/'+LV.filter(l=>l.hq).length);
+  if(HASPYQ) R.push(T.pyqShort+' ('+[(PYQ.src||{}).exam,(PYQ.src||{}).year].join(' ')+' · '+(PYQ.src||{}).no+'): '+(pyqOk===null?T.notDone:pyqOk?T.rRight:T.rWrong));
+  if(PART!=='kesif'&&!HWK) R.push(T.tSumq+': '+(sqOk===null?T.notDone:sqOk?T.rRight:T.rWrong));
+  if(PART!=='kesif') R.push('📝 '+(HWK?T.rHW:T.rExam)+': '+(escore===null?T.notDone:escore+'/'+EXQ.length));
+  if(p.skipped) R.push('',T.tSkip+p.skipped);
+  if(p.wrong) R.push('',T.tWrong+p.wrong);
+  const ML=[...new Set(misL.map(m=>m.txt))]; if(ML.length) R.push('',T.tMis,...ML.map(t=>'• '+t));
+  return R.join('\n'); }
+function txtSend(){ const a=document.createElement('a'); a.href='https://wa.me/'+TEACHER_WHATSAPP+'?text='+encodeURIComponent(reportText());
+  a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
+  pdfMsg(T.txtSent); }
+const pdfBoxHTML=()=>`<button class="wa no-pdf" id="pdfBtn" style="border:none;font:inherit;font-weight:800;font-size:15px;cursor:pointer" onclick="pdfTap()">${PDF_BTN_TXT}</button><div id="sendMsg" class="no-pdf mi" style="text-align:center;font-size:13.5px;min-height:18px"></div><button class="wa no-pdf" id="pdfDl" style="border:none;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:#2b8fd6" onclick="pdfDownload()">${DL_TXT}</button><button class="wa no-pdf" id="txtBtn" style="border:none;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:#128c7e" onclick="txtSend()">${TXT_BTN_TXT}</button>`;
+
+const app = G('app');
+/* açıklamada "Cevap: X" / "Answer: X" yoksa motor doğru harfi ekler */
+const addAns=Q=>{ if(Q&&Q.ex&&!/(Cevap|Answer):\s*[A-E]/.test(Q.ex)) Q.ex+=` <b>${LANG==='en'?'Answer':'Cevap'}: ${'ABCDE'[Q.a]}</b>`; };
+LV.forEach(l=>{ addAns(l.pq); addAns(l.hq); }); CH.forEach(c=>addAns(c.q)); if(typeof SUMQ!=='undefined') addAns(SUMQ); EX.forEach(addAns); if(typeof HW!=='undefined') HW.forEach(addAns); if(typeof PYQ!=='undefined') addAns(PYQ);
+const HASPYQ = typeof PYQ!=='undefined' && (typeof PART_SET==='undefined' || PART_SET==='kesif' || PART_SET==='test');   // 📌 çıkmış soru: konu başına 1, Keşif'te ve Sınıf çalışmasında son deneyden/alıştırmadan sonra
+let pyqOk = null, pyqA;
+let pts = 0, combo = 0, stars = [], res = [], escore = null, sumDone = false, sumDoneC = CH.map(()=>false), pos = 0, pq = [], pqa = [], hq = [], hqa = [], eans = [], sqA, misL = [];
+/* dosya bölme: PART = 'kesif' (yalnız Keşif) · 'test' (Sınıf çalışması: alıştırmalar + Özet + Sınav pratiği) · 'odev' (Ödev) */
+const PART = (typeof PART_SET!=='undefined') ? PART_SET : 'kesif';
+const ITEMS = PART==='kesif' ? [{t:'labs'},{t:'end'}] : PART==='odev' ? [{t:'exam'}] : [{t:'labs'},{t:'final'},{t:'exam'}];
+const HWK = PART==='odev';   // Ödev dosyası: sınav pratiği tarzında farklı sorular
+/* sorular her zaman kolay → orta → zor sırasında (🔁 tekrar sorusu da kendi seviyesine girer) */
+const lvRank=e=>{ const i=T.lv.indexOf(e.lvl); return i<0?9:i; };
+const EXQ = (HWK && typeof HW!=='undefined' ? HW : EX).map((e,i)=>[e,i]).sort((x,y)=>lvRank(x[0])-lvRank(y[0])||x[1]-y[1]).map(x=>x[0]);
+const NOSIM = PART==='test';   // Sınıf çalışması: önce deneylerin soruları (deneysiz), sonra özet ve sınav
+const PQ_SEC = 60;   // Keşif: deney sonrası kolay + zor soru için TEK ortak süre (saniye); iki soru da Başlat'a kadar kilitli
+const TIMED = PART==='kesif';
+const chK = ci => Array.from({length:CH[ci].to-CH[ci].from+1},(_,j)=>CH[ci].from+j);
+const ONE = CH.length===1;   // kısa konu: tek sayfa, sekme ve sayfa özeti yok
+const chDone = ci => chK(ci).every(k=>stars[k]) && (ONE || sumDoneC[ci]);
+const chOf = k => CH.findIndex(c=>k>=c.from&&k<=c.to);
+const nLv = (L,i) => L.filter(x=>x.lvl===T.lv[i]).length;   // seviye sayısı (KOLAY/ORTA/ZOR · EASY/MEDIUM/HARD)
+const QSA = sel => document.querySelectorAll(sel);
+let sec = '', earned = {}, touched = {};   // bölüm başına puan: bir bölüm yeniden yapılınca eski puanı silinir
+
+/* ---------- sonuçlar öğretmene (Google Sheet + PDF raporu) ---------- */
+const RESULTS_URL = '';   // öğretmenin Apps Script web uygulaması linki (…/exec); '' = gönderim kapalı
+const GAME = {curriculum:CURR, id:TOPIC.id+(PART==='kesif'?'-kesif':PART==='test'?'-ozet-sinav':HWK?'-odev':''), title:TOPIC.no+' '+TOPIC.name+(T.part[PART]?' · '+T.part[PART]:'')};
+let wrong = [], t0 = 0, attempt = 0, who = {name:'', cls:''};
+const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
+/* ---------- ilerleme kaydı: sayfa yenilenir ya da telefon sekmeyi kapatırsa kaldığı yerden devam ---------- */
+const PKEY = 'lab_prog_'+GAME.id;
+function saveP(){ if(!t0) return; try{ store.set(PKEY, JSON.stringify({pts,combo,stars,res,pq,pqa,hq,hqa,eans,escore,sumDone,sqOk,sqA,sumDoneC,earned,wrong,misL,t0,attempt,pyqOk,pyqA,saved:Date.now()})); }catch(e){} }
+function loadP(){ try{ const p=JSON.parse(store.get(PKEY)||'null'); return p&&p.t0&&Date.now()-p.saved<14*864e5 ? p : null; }catch(e){ return null; } }
+function clearP(){ try{ localStorage.removeItem(PKEY); }catch(e){} }
+let RESUMED=false;
+function resetVars(){ pos=0; pts=0; combo=0; stars=[]; res=[]; pq=[]; pqa=[]; hq=[]; hqa=[]; eans=[]; sqA=undefined; escore=null; sumDone=false; sqOk=null; sumDoneC=CH.map(()=>false); earned={}; touched={}; wrong=[]; misL=[]; t0=0; pyqOk=null; pyqA=undefined; RESUMED=false; }
+function resetAll(){ clearP(); resetVars(); hud(); intro(); }
+const unNull=a=>(a||[]).map(x=>x===null?undefined:x);
+function resumePlay(){ const p=loadP(); if(!p) return startPlay(); resetVars();
+  ({pts,combo,stars,res,pq,pqa,hq,hqa,eans,escore,sumDone,sqOk,sqA,sumDoneC,earned,wrong,misL,t0,attempt,pyqOk,pyqA}=p); if(pyqOk===undefined) pyqOk=null; if(pyqA===null) pyqA=undefined;
+  pts=pts||0; combo=combo||0; stars=stars||[]; res=(res||[]).map(r=>r||[null,null]); pq=pq||[]; pqa=unNull(pqa); hq=hq||[]; hqa=unNull(hqa); eans=unNull(eans);
+  if(escore===undefined) escore=null; if(sqOk===undefined) sqOk=null; if(sqA===null) sqA=undefined; sumDone=!!sumDone; sumDoneC=sumDoneC||CH.map(()=>false); earned=earned||{}; wrong=wrong||[]; misL=misL||[];
+  RESUMED=true; hud(); if(HWK) return exam();
+  const ci=Math.max(0,CH.findIndex((_,c)=>!chDone(c)));
+  if(PART==='kesif'||!LV.every((_,k)=>stars[k])) return chapter(ci); if(!sumDone) return summary(); exam(); }
+/* yanlış kodları: bir bölüm yeniden yapılınca o bölümün eski kodları silinir */
+function dropWrong(re){ wrong=wrong.filter(c=>!re.test(c)); misL=misL.filter(m=>!re.test(m.code)); }
+function markWrong(code,Q,k){ wrong.push(code); if(Q&&Q.mis&&Q.mis[k]) misL.push({code,txt:Q.mis[k]}); }
+/* şıkları işaretle: doğru yeşil, seçilen yanlış kırmızı, diğerleri soluk */
+const markOpts=(bs,cor,k)=>bs.forEach(b=>{ const bk=+b.dataset.k; b.disabled=true; b.classList.remove('pick','dim'); if(bk===cor) b.classList.add('right'); else if(bk===k) b.classList.add('wrong'); else b.classList.add('dim'); });
+const exBox=(P,k,ok)=>`<div class="idea" style="margin-top:10px"><span class="bulb">💡</span><span>${P.ex}${!ok&&k>=0&&P.mis&&P.mis[k]?`<div class="mis">${T.mis}${P.mis[k]}</div>`:''}</span></div>`;
+function student(){ return who.name || who.cls ? who : {name:(store.get('lab_name')||'').trim(), cls:(store.get('lab_class')||'').trim()}; }
+function resultsUrl(){ const t=store.get('lab_results_url_test'); return t!==null ? t : RESULTS_URL; }
+function startPlay(){ resetVars(); clearP(); attempt = (+store.get('lab_attempts_'+GAME.id)||0) + 1; store.set('lab_attempts_'+GAME.id, attempt);
+  t0=Date.now(); hud(); if(HWK) exam(); else chapter(0); }
+function enter(key){ sec=key; touched[key]=false; }
+function addPts(v){ if(!touched[sec]){ pts-=earned[sec]||0; earned[sec]=0; touched[sec]=true; if(sec.startsWith('exp')) stars[+sec.slice(3)]=undefined; } pts+=v; earned[sec]+=v; }
+/* Sheet / rapor kodları (öğretmen için; dilden bağımsız) */
+function notDone(){ if(HWK) return escore===null?'Homework':''; const a=LV.map((_,k)=>stars[k]?null:'Exp '+(k+1)).filter(Boolean); if(PART!=='kesif'){ if(!sumDone) a.push('Summary'); if(escore===null) a.push('Exam'); } return a.join(', '); }
+function goTo(i){ if(!t0){ popText(T.needName); return; } clearT(); const it=ITEMS[i];
+  if(it.t==='labs'){ const c=CH.findIndex((_,ci)=>!chDone(ci)); chapter(c<0?0:c); } else if(it.t==='final') summary(); else if(it.t==='end') end(); else exam(); }
+function scoreText(v,n){ return v===null ? 'not done' : v+'/'+n; }
+function buildPayload(){ const s=student(), total=stars.reduce((a,b)=>a+(b||0),0);
+  return {curriculum:GAME.curriculum, game:GAME.title, name:s.name, cls:s.cls, attempt,
+    minutes:Math.max(1, Math.round((Date.now()-t0)/60000)), stars:NOSIM||HWK?'-':total+'/'+(LV.length*3), points:pts,
+    finalCheck:HWK?'-':['Practice '+pq.filter(x=>x).length+'/'+LV.length, LV.some(l=>l.hq)?'Hard '+hq.filter(x=>x).length+'/'+LV.filter(l=>l.hq).length:'', PART!=='kesif'&&typeof SUMQ!=='undefined'?'SumQ '+(sqOk===null?'-':sqOk?'✓':'✗'):'', HASPYQ?'PastQ '+(pyqOk===null?'-':pyqOk?'✓':'✗'):''].filter(Boolean).join(' · '),
+    exam:PART==='kesif'?'-':scoreText(escore, EXQ.length),
+    skipped:notDone(), wrong:wrong.join(', '), misconceptions:[...new Set(misL.map(m=>m.txt))].join(' | ')}; }
+// Yalnızca Sheet betiği "ok" cevabı verirse gönderildi sayılır.
+function sendResults(){ const url=resultsUrl(); if(!url) return Promise.resolve(null);
+  const ctl=('AbortController' in window)?new AbortController():null; let tm;
+  const timeout=new Promise(r=>{ tm=setTimeout(()=>{ ctl&&ctl.abort(); r(false); },8000); });
+  const send=fetch(url,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(buildPayload()), signal:ctl?ctl.signal:undefined})
+    .then(res=>res.ok?res.text():'').then(t=>t.trim()==='ok', ()=>false);
+  return Promise.race([send,timeout]).finally(()=>clearTimeout(tm)); }
+function nameOk(save){ const n=G('sname'), c=G('sclass'); const ok=n.value.trim()&&c.value.trim();
+  G('enter').disabled=!ok; if(G('resume')) G('resume').disabled=!ok;
+  who={name:n.value.trim(), cls:c.value.trim()};
+  if(save){ store.set('lab_name', who.name); store.set('lab_class', who.cls); } }
+const col = p => p === 'A' ? '#2b8fd6' : p === 'B' ? '#e8590c' : '#7c3aed';
+
+function drawMap(){ if(HWK){ G('map').style.display='none'; return; } const nDone=CH.filter((_,ci)=>chDone(ci)).length;
+  const nE=LV.filter((_,k)=>stars[k]).length;
+  const PM={labs:[NOSIM?'✏️':'🔍',NOSIM?T.mapPractice:T.mapLabs,nDone===CH.length,ONE?`${nE}/${LV.length}`:`${nDone}/${CH.length}`],final:['📋',T.mapSum,sumDone,''],exam:['📝',HWK?T.mapHW:T.mapExam,escore!==null,''],end:['🏆',T.mapEnd,pos===ITEMS.length,'']};
+  const P=ITEMS.map((it,i)=>{ const p=PM[it.t]; return [p[0],(i+1)+'. '+p[1],p[2],p[3]]; });
+  const m=G('map');
+  m.innerHTML = P.map(([ic,nm,dn,sub],i)=>`<button class="node big ${dn?'done':''} ${i===pos?'cur':''}" data-i="${i}" title="${nm}">${ic}<small class="lb">${nm}${sub?' · '+sub:''}</small></button>`).join('');
+  m.querySelectorAll('.node').forEach(b=>b.onclick=()=>goTo(+b.dataset.i)); }
+function hud(){ saveP(); G('pts').textContent = '⭐ ' + pts; const c = G('combo'); if (combo>=2){ c.style.display=''; c.textContent='🔥 x'+combo; } else c.style.display='none'; }
+function popText(t){ const d=document.createElement('div'); d.className='pop'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),1000); }
+
+/* resmî sınav görünümü: YKS'de soru kökü kalın (Cambridge'de değil), tablo şıklarda sütun başlıkları */
+const STYLE_TAG = T.style;
+const fmtQ=q=>{ if(!T.boldStem) return q; const i=q.lastIndexOf('<br>'); if(i>=0) return q.slice(0,i+4)+'<b>'+q.slice(i+4)+'</b>'; const m=q.lastIndexOf('. '); return m>=0? q.slice(0,m+2)+'<b>'+q.slice(m+2)+'</b>' : '<b>'+q+'</b>'; };
+const optsHTML=(o,cols,id)=>{ const LT='ABCDE', g=cols?`grid-template-columns:repeat(${cols.length},1fr)`:'';
+  return (cols?`<div class="ohead" style="${g}">${cols.map(c=>`<span>${c}</span>`).join('')}</div>`:'')
+   +`<div class="opts" id="${id}" style="grid-template-columns:1fr;${cols?'margin-top:6px':''}">${o.map((t,j)=>`<button class="opt" data-k="${j}"><span class="ol">${LT[j]}</span>${cols?`<span class="cells" style="${g}">${t.split(' · ').map(c=>`<span>${c}</span>`).join('')}</span>`:`<span>${t}</span>`}</button>`).join('')}</div>`; };
+const btns=(o,id)=>`<div class="opts" id="${id}">${o.map((t,k)=>`<button class="opt" data-k="${k}"><span class="ol">${'ABC'[k]}</span><span>${t}</span></button>`).join('')}</div>`;
+
+/* ---------- giriş ---------- */
+function intro(){ pos=-1; drawMap(); const rule=(ic,bg,t)=>`<div class="rule"><b class="n" style="background:${bg}">${ic}</b><span>${t}</span></div>`, saved=loadP();
+  app.innerHTML = `<div class="card intro"><div class="top"><span class="lvl" style="background:#7c3aed">${T.start}</span><h2>${TOPIC.no} ${TOPIC.name}</h2></div><div class="body">
+  <div class="qrow" style="font-size:22px;font-weight:800;color:#14213d">${TOPIC.welcome}</div>
+  <p>${HWK?T.introHW(EXQ.length,nLv(EXQ,0),nLv(EXQ,1),nLv(EXQ,2)):PART==='test'?T.introTest(LV.length):T.introKesif(LV.length,PQ_SEC)}</p>
+  <div class="rules">${HWK?rule('⭐','#e8590c',T.rHW1)+rule('📝','#e5484d',T.rHW2):(PART==='test'?rule('✏️','#0891b2',T.rTest):rule('🤔','#7c3aed',T.rPredict)+'\n  '+rule('🔬','#2b8fd6',T.rExp)+'\n  '+rule('✅','#16a34a',T.rSo))+'\n  '
+   +rule('⭐','#e8590c',T.rPoints(NOSIM))+'\n  '+(!NOSIM?rule('✏️','#0891b2',T.rPq):'')+'\n  '+(TIMED?rule('⏱','#e5484d',T.rTimer(PQ_SEC)):'')+'\n  '
+   +(PART!=='kesif'?rule('📋','#14213d',T.rSum(typeof SUMQ!=='undefined'))+'\n  '+rule('📝','#e5484d',T.rExamRule):'')}</div>
+  <div class="who"><label>${T.name}<input id="sname" maxlength="60" autocomplete="off" placeholder="${T.namePh}"></label>
+   <label>${T.cls}<input id="sclass" maxlength="20" autocomplete="off" placeholder="${T.clsPh}"></label></div>
+  ${saved?`<button class="next" id="resume" onclick="resumePlay()" style="background:linear-gradient(135deg,#16a34a,#0891b2)">${T.resume}</button>`:''}
+  <button class="next" id="enter" onclick="startPlay()" ${saved?'style="background:#64748b;box-shadow:none"':''}>${saved?T.restart:HWK?T.startHW:T.startLab}</button></div></div>`;
+  const s=student(); G('sname').value=s.name; G('sclass').value=s.cls;
+  ['sname','sclass'].forEach(id=>G(id).oninput=()=>nameOk(true)); nameOk(false); fchip(); }
+
+/* ---------- bölüm sayfası: bölümün bütün deneyleri alt alta + en altta bölüm özeti ---------- */
+const expTop=(k,extra='')=>{ const l=LV[k], c=col(l.part); return `<div class="top"><span class="lvl" style="background:${c}">${T.exp} ${k+1}</span><h2>${l.title}</h2>${extra}</div>`; };
+const tabSmall=j=>{ const ks2=chK(j); return ks2.filter(k=>stars[k]).length+'/'+ks2.length+T.tabExp+(sumDoneC[j]?T.tabSum:''); };
+function chapter(ci){ clearT(); const C=CH[ci], ks=chK(ci); pos=0; drawMap();
+  app.innerHTML = (ONE?'':`<div class="ctabs">${CH.map((c,j)=>`<button class="ctab ${j===ci?'on':''}" data-c="${j}" style="--c:${c.c}"><b>${chDone(j)?'✓ ':''}${c.num}</b><span>${c.name}</span><small>${tabSmall(j)}</small></button>`).join('')}</div>`) + `
+   <div class="card" style="margin-top:${ONE?0:12}px"><div class="top"><span class="lvl" style="background:${C.c}">${NOSIM?T.lvPractice:T.lvExplore}</span><h2>${C.num} ${C.name}</h2></div><div class="body" style="padding-top:8px">
+    <p class="mi">${T.bookSec}${[...new Set(ks.map(k=>SEC[k]))].map(s=>`<b>${s}</b> ${SECNAME[s]}`).join(' · ')}.<br>${NOSIM?T.chPractice(ks.length):T.chExplore(ks.length,ONE,TIMED,PQ_SEC)}</p></div></div>`
+   + ks.map(k=>`<div class="card" id="ex${k}" data-k="${k}"></div>`).join('') + (HASPYQ&&ci===CH.length-1?'<div class="card" id="pyqc"></div>':'') + (ONE?`<div class="card"><div class="body"><button class="next" id="pgend" onclick="${PART==='kesif'?'end()':'summary()'}">${PART==='kesif'?T.endKesif:T.toSummary}</button></div></div>`:`<div class="card" id="chsum"></div>`);
+  ks.forEach(k=>build(k,false)); pyqRender();
+  app.querySelectorAll('.ctab').forEach(b=>b.onclick=()=>chapter(+b.dataset.c));
+  renderChSum(ci); fchip();
+  window.scrollTo({top:0,behavior:'smooth'}); }
+
+/* ---------- deney kartları: her kartın kendi durumu (XS[k]) ve kendi elemanları; kimlikler kartın içinde aranır ---------- */
+let XS = [];
+const cq = (k,sel) => XS[k] ? XS[k].el.querySelector(sel) : null;
+const cqa = (k,sel) => XS[k] ? XS[k].el.querySelectorAll(sel) : [];
+const cid = (k,id) => cq(k,'#'+id);
+const useExp = k => { sec='exp'+k; };   // puan bu deneyin bölümüne yazılır
+const bindRedo=el=>el.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>activate(+b.dataset.redo));
+function build(k,fresh){ const el=G('ex'+k); if(!el) return; const l=LV[k], c=col(l.part);
+  pqTimerStop(k); XS[k]={el, unlocked:false, pick:null, aq:false, ah:false};
+  /* biten deney: kısa özet kartı (cevap sonuçları) + tekrar düğmesi */
+  if(!fresh&&stars[k]){ const mk=(t,v)=>`<span class="dchip ${v===true?'ok':v===false?'no':'na'}">${t} ${v===true?'✓':v===false?'✗':'—'}</span>`, r=res[k]||[null,null];
+    el.innerHTML=expTop(k,`<span style="color:#f59e0b;font-size:15px;white-space:nowrap">${NOSIM?'':'★'.repeat(stars[k])+'☆'.repeat(3-stars[k])}</span>${hq[k]?'<span class="gem">💎</span>':''}`)
+      +`<div class="body"><div class="dsum">${NOSIM?'':mk(T.chipPred,r[0])+mk(T.chipSo,r[1])}${mk(T.chipEasy,pq[k])}${l.hq?mk(T.chipHard,hq[k]):''}</div><button class="skip" data-redo="${k}">${T.redo}</button></div>`;
+    el.dataset.todo='0'; bindRedo(el); return; }
+  touched['exp'+k]=false; res[k]=[null,null];
+  if(fresh) dropWrong(new RegExp('^Exp'+(k+1)+'-'));
+  el.classList.add('live'); el.dataset.todo='1';
+  if(NOSIM) el.innerHTML = `${expTop(k)}<div class="body"><div id="s3"></div></div>`; else
+  el.innerHTML = `${expTop(k)}
+  <div class="steps" id="stp">${T.steps.slice(0,l.hq?5:4).map((t,i)=>`<span data-s="${i}">${t}</span>`).join('')}</div>
+  ${anaQ(l)}
+  <div class="body stg-p" style="padding-bottom:4px"><span class="tag">${l.an?T.predTagAna:T.predTag}</span><div class="qrow"><span class="qn" style="background:${c}">?</span><div>${l.q}</div></div>
+  ${btns(l.o,'o1')}<div class="fb" id="fb1" aria-live="polite"></div><div id="anlk"></div></div>
+  <div id="labw"><div class="simroot" style="display:contents"></div><div class="task" id="task">🔬 ${l.task}${T.tip}</div></div>
+  <div class="body"><div id="s2"></div><div id="s3"></div></div>`;
+  if(NOSIM){ XS[k].unlocked=true; showPQ(k,false); } else { startSim(k,{}); stepDone(k,-1); bqRender(k,false); showPQ(k,false); }   /* kilit yok: bütün adımlar baştan açık */
+  cqa(k,'#o1 button').forEach(b=>b.onclick=()=>predict(k,+b.dataset.k));
+  cqa(k,'#oa button').forEach(b=>b.onclick=()=>anaAns(k,+b.dataset.k));
+  drawMap(); }
+/* deneyin kendi kutusu: sim.init(root, st, done) */
+function startSim(k,st){ const root=cq(k,'.simroot'); if(!root) return; root.innerHTML=SIM[k].html(); SIM[k].init(root,st,()=>unlock(k)); }
+/* deney kartındaki adım çizgisi: 🤔 → 🔬 → ✅ → ✏️ → 💎 */
+function stepDone(k,i){ const st=cq(k,'#stp'); if(!st) return; const sp=st.querySelectorAll('span'); if(sp[i]) sp[i].classList.add('ok');
+  let c=false; sp.forEach(s=>{ s.classList.remove('cur'); if(!c&&!s.classList.contains('ok')){ s.classList.add('cur'); c=true; } }); }
+/* ⬇ Sıradaki: ilk bitmemiş karta götüren yüzen düğme (sıra zorunlu değil) */
+function fchip(){ let b=G('fchip'); if(!b){ b=document.createElement('button'); b.id='fchip'; b.className='fchip';
+    b.onclick=()=>{ const t=app.querySelector('[data-todo="1"]'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }; document.body.appendChild(b); }
+  const n=app.querySelectorAll('[data-todo="1"]').length; b.style.display=n?'':'none'; b.textContent=T.next(n); }
+function activate(k,scroll=true){ clearT(); build(k,true); if(scroll) setTimeout(()=>G('ex'+k).scrollIntoView({behavior:'smooth',block:'start'}),50); }
+function refreshTabs(){ QSA('.ctab').forEach(b=>{ const j=+b.dataset.c;
+  b.querySelector('b').textContent=(chDone(j)?'✓ ':'')+CH[j].num; b.querySelector('small').textContent=tabSmall(j); }); }
+
+/* deney bitti (sim done() çağırır): tahmin kontrol edilir */
+function unlock(k){ const X=XS[k]; if(!X||X.unlocked) return; X.unlocked=true; const t=cid(k,'task'); t.className='task ok'; addReplay(k); stepDone(k,1);
+  if(X.pick===null){ t.textContent=T.expDoneNoPick; return; }
+  t.textContent=T.expDone; ans(k,1,X.pick); }
+/* deneyi tekrar oynat: yalnızca düzenek sıfırlanır, cevaplar ve puan değişmez */
+function addReplay(k){ if(cid(k,'rpl')) return; const t=cid(k,'task'); if(!t) return;
+  t.insertAdjacentHTML('afterend',`<div class="ctrl" style="padding-top:6px"><button class="skip" id="rpl" style="margin:0">${T.replay}</button><span class="val" style="font-size:12.5px;color:#64748b">${T.replayNote}</span></div>`);
+  cid(k,'rpl').onclick=()=>{ clearT(); startSim(k,{replay:1}); }; }
+
+function predict(k,ch){ const X=XS[k], l=LV[k]; X.pick=ch; useExp(k); stepDone(k,0);
+  if(l.an&&!NOSIM){ const n=cid(k,'anlk'); if(n) n.innerHTML=`<div class="ana" style="margin-top:8px"><b>${T.anaTag}</b> ${l.an.link}</div>`; }
+  cqa(k,'#o1 button').forEach(b=>{ b.disabled=true; if(+b.dataset.k===ch) b.classList.add('pick'); else b.classList.add('dim'); });
+  if(X.unlocked||NOSIM){ X.unlocked=true; ans(k,1,ch); return; }
+  const fb=cid(k,'fb1'); fb.className='fb'; fb.style.color='#7c3aed'; fb.textContent=T.predSaved;
+  cid(k,'task').textContent='🔬 '+l.task;
+  cid(k,'labw').scrollIntoView({behavior:'smooth',block:'start'}); }
+
+function ans(k,step,ch){ const l=LV[k], cor=step===1?l.a:l.a2, ok=ch===cor; useExp(k); res[k][step-1]=ok;
+  markOpts(cqa(k,'#o'+step+' button'),cor,ch);
+  const fb=cid(k,'fb'+step); fb.style.color=''; fb.className='fb '+(ok?'ok':'no');
+  if(ok){ combo++; const gain=10+(combo>=2?5:0); addPts(gain); popText('+'+gain+(combo>=2?' 🔥':'')); fb.textContent=(step===1&&!NOSIM?T.okPred:T.ok)+(combo>=2?T.combo(combo):''); }
+  else { combo=0; addPts(0); wrong.push('Exp'+(k+1)+'-'+(step===1?'P':'S')); fb.textContent=(step===1&&!NOSIM?T.noPred:T.no)+'ABC'[cor]+'.'; }
+  hud();
+  if(step===1){ if(!cid(k,'o2')) bqRender(k,true); tryFinish(k); return; }
+  stepDone(k,2); if(!cid(k,'pq')) showPQ(k,true); tryFinish(k); }
+function bqRender(k,scroll){ const l=LV[k], s2=cid(k,'s2'); s2.innerHTML=`<div class="so stg-s"><div class="bq"><b style="color:#7c3aed">${T.so}</b> ${l.bq}</div>${btns(l.o2,'o2')}<div class="fb" id="fb2" aria-live="polite"></div></div>`;
+    cqa(k,'#o2 button').forEach(b=>b.onclick=()=>ans(k,2,+b.dataset.k)); if(scroll) setTimeout(()=>s2.scrollIntoView({behavior:'smooth',block:'center'}),600); }
+/* deney sonrası 2 soru: ✏️ kolay (pq) + 💎 zor (hq); Keşif'te ikisi de ⏱ 30 sn (zoru bitiren beklemez) */
+function qBox(kind,P){ const H=kind==='h', id=H?'hqo':'pq', fb=H?'fbh':'fbq', x=H?'hqx':'pqx', g=H?'hgo':'tgo', f=H?'hfill':'tfill', n=H?'hnum':'tnum';
+  return `<div class="so ${H?'stg-h':'stg-q'}" style="background:${H?'#fff1f2':'#ecfeff'}"><span class="tag" style="color:#fff;background:${H?'#be123c':'#0891b2'}">${H?T.hardTag:T.easyTag} · ${STYLE_TAG}</span>${H?`<span class="mi" style="margin-left:6px;font-size:13px;font-weight:700">${T.hard20}</span>`:''}
+    <div class="qrow tyt" style="margin-top:2px"><div>${fmtQ(P.q)}</div></div>
+    ${optsHTML(P.o,P.cols,id)}
+    <div class="fb" id="${fb}" aria-live="polite"></div><div id="${x}"></div></div>`; }
+/* 💡 benzetme (LV[k].an = {q, o, a, link}): Keşif'te deneyin İLK adımı — günlük hayattan kolay bir soru; cevaplanınca "Buna göre" tahmin sorusu + deney açılır; 💡 bağlantı cümlesi tahmin seçildikten SONRA görünür (cevabı önceden vermesin). Puan/yanlış kodu yok (ısınma sorusu). Sınıf çalışmasında benzetme yok */
+const anaBox=l=>'';   // Sınıf çalışmasında benzetme notu yok (yalnızca Keşif'te)
+const anaQ=l=>l.an?`<div class="body ana-q"><span class="tag" style="color:#854d0e;background:#fde68a">${T.anaQTag}</span><div class="qrow"><span class="qn" style="background:#ca8a04">💡</span><div>${l.an.q}</div></div>${btns(l.an.o,'oa')}<div id="anl"></div></div>`:'';
+function anaAns(k,ch){ const a=LV[k].an, ok=ch===a.a; markOpts(cqa(k,'#oa button'),a.a,ch);
+  cid(k,'anl').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?T.anaOk:T.anaNo+'ABC'[a.a]+'.'}</div>`;
+  XS[k].el.querySelectorAll('.anlock').forEach(e=>e.classList.remove('anlock')); const lk=cid(k,'anmsg'); if(lk) lk.remove();
+  setTimeout(()=>{ const p=cq(k,'.stg-p'); if(p) p.scrollIntoView({behavior:'smooth',block:'start'}); },900); }
+/* Keşif: kolay + zor soru birlikte görünür; üstte TEK ⏱ süre */
+const tmrBox=()=>`<div class="tmr tshared"><button class="act tgo" id="tgo">${T.tStart(PQ_SEC)}</button><div class="tbar"><div id="tfill"></div></div><span class="tnum" id="tnum">${T.tFmt(PQ_SEC)}</span></div><div class="fb" id="tmsg" aria-live="polite" style="color:#0891b2">${T.tPress}</div>`;
+function showPQ(k,scroll){ const l=LV[k], s3=cid(k,'s3'); XS[k].aq=XS[k].ah=false;
+  s3.innerHTML=anaBox(l)+(TIMED?tmrBox():'')+qBox('q',l.pq)+`<div id="s5">${TIMED&&l.hq?qBox('h',l.hq):''}</div><div id="s4"></div>`;
+  cqa(k,'#pq button').forEach(b=>b.onclick=()=>practice(k,+b.dataset.k));
+  if(TIMED){ if(l.hq) cqa(k,'#hqo button').forEach(b=>b.onclick=()=>hard(k,+b.dataset.k)); qTimerSetup(k); }
+  if(scroll) setTimeout(()=>s3.scrollIntoView({behavior:'smooth',block:'start'}),400); }
+function showHQ(k){ const l=LV[k], s5=cid(k,'s5'); if(!l.hq||!s5) return; s5.innerHTML=qBox('h',l.hq);
+  cqa(k,'#hqo button').forEach(b=>b.onclick=()=>hard(k,+b.dataset.k)); }
+
+/* ⏱ TEK süre (Keşif): kolay + zor sorunun şıkları Başlat'a basınca birlikte açılır; süre bitince cevaplanmamış soru(lar) yanlış sayılır. TM'ye eklenmez */
+const PQT = {};
+function pqTimerStop(k){ if(PQT[k]){ clearInterval(PQT[k]); PQT[k]=null; } }
+function qTimerSetup(k){ pqTimerStop(k); const go=cid(k,'tgo'), msg=cid(k,'tmsg'), ops=['pq','hqo'].map(id=>cid(k,id)).filter(Boolean), obs=ops.flatMap(o=>[...o.querySelectorAll('button')]);
+  go.onclick=()=>{ const end=Date.now()+PQ_SEC*1000; go.disabled=true; go.textContent=T.tRun;
+    msg.textContent='';
+    const tickT=()=>{ const f=cid(k,'tfill'), n=cid(k,'tnum'); if(!f||!n) return pqTimerStop(k);
+      const left=Math.max(0,end-Date.now()), s=Math.ceil(left/1000); f.style.width=(left/(PQ_SEC*1000)*100)+'%'; n.textContent=T.tFmt(s); const low=s<=10; f.classList.toggle('low',low); n.classList.toggle('low',low);
+      if(left<=0){ pqTimerStop(k); const X=XS[k]; if(!X.aq) practice(k,-1); if(LV[k].hq&&!X.ah) hard(k,-1); } };
+    tickT(); PQT[k]=setInterval(tickT,100); }; }
+/* iki soru da bitince (ya da süre dolunca) süre durur */
+function timerDone(k,timeout){ if(!TIMED) return; const X=XS[k]; if(!timeout&&!(X.aq&&(X.ah||!LV[k].hq))) return;
+  pqTimerStop(k); const tg=cid(k,'tgo'); if(tg){ tg.disabled=true; tg.textContent=timeout?T.tUp:T.tAns; } }
+const expFinish=k=>{ XS[k].el.dataset.todo='0'; afterExp(k); };
+
+function practice(k,ch){ const l=LV[k], P=l.pq, timeout=ch<0, ok=ch===P.a, LT='ABCDE'; useExp(k); pq[k]=ok; pqa[k]=timeout?undefined:ch; XS[k].aq=true;
+  timerDone(k,timeout); markOpts(cqa(k,'#pq button'),P.a,ch);
+  const fb=cid(k,'fbq'); fb.style.color=''; fb.className='fb '+(ok?'ok':'no');
+  if(ok){ combo++; const gain=10+(combo>=2?5:0); addPts(gain); popText('+'+gain+(combo>=2?' 🔥':'')); fb.textContent=T.ok+(combo>=2?T.combo(combo):''); }
+  else { combo=0; addPts(0); markWrong('Exp'+(k+1)+'-Q'+(timeout?'⏰':''),P,ch); fb.textContent=(timeout?T.noTime:T.no)+LT[P.a]+'.'; }
+  cid(k,'pqx').innerHTML=exBox(P,ch,ok);
+  stepDone(k,3); hud(); if(l.hq&&!TIMED&&!cid(k,'hqo')) showHQ(k); tryFinish(k); }
+/* kilit yok: deney, tahmin, "Buna göre", kolay ve zor soru her sırayla yapılabilir; hepsi bitince deney tamam */
+function tryFinish(k){ const X=XS[k], l=LV[k]; if(!X||!X.aq) return;
+  const nc=(res[k][0]?1:0)+(res[k][1]?1:0)+(pq[k]?1:0), st=NOSIM?1:Math.max(1,nc), s4=cid(k,'s4');
+  if(s4) s4.innerHTML=NOSIM?'':`<div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div>`;
+  const all=(NOSIM||(res[k][0]!==null&&res[k][1]!==null))&&(!l.hq||X.ah);
+  if(!all||X.fin) return; X.fin=true; stars[k]=st; if(st===3&&!NOSIM) confetti(40); hud(); expFinish(k); }
+function hard(k,ch){ const l=LV[k], P=l.hq, timeout=ch<0, ok=ch===P.a, LT='ABCDE'; useExp(k); hq[k]=ok; hqa[k]=timeout?undefined:ch; XS[k].ah=true;
+  timerDone(k,timeout); markOpts(cqa(k,'#hqo button'),P.a,ch);
+  const fb=cid(k,'fbh'); fb.style.color=''; fb.className='fb '+(ok?'ok':'no');
+  if(ok){ addPts(20); popText('+20 💎'); fb.textContent=T.hardOk; }
+  else { addPts(0); markWrong('Exp'+(k+1)+'-H'+(timeout?'⏰':''),P,ch); fb.textContent=(timeout?T.noTime:T.no)+LT[P.a]+'.'; }
+  cid(k,'hqx').innerHTML=exBox(P,ch,ok); stepDone(k,4);
+  const el=XS[k].el; const tp=el.querySelector('.top'); if(ok&&tp&&!tp.querySelector('.gem')) tp.insertAdjacentHTML('beforeend',`<span class="gem" title="${T.gemTitle}">💎</span>`);
+  hud(); tryFinish(k); }
+/* 📌 çıkmış soru ikizi (PYQ): gerçek sorunun aynı fikri/stili, kopya değil; üstte sınav + yıl + soru no, altta resmî kitapçık linki; süresiz */
+function pyqRender(){ const el=G('pyqc'); if(!el) return; const P=PYQ, s=P.src||{};
+  el.innerHTML=`<div class="top"><span class="lvl" style="background:#1d4ed8">📌</span><h2>${T.pyqTitle}</h2></div><div class="body"><div class="so" style="background:#eff6ff;border-left:5px solid #1d4ed8"><span class="tag" style="color:#fff;background:#1d4ed8">${T.pyqTag(s)}</span>
+    <div class="mi" style="font-size:13px;margin:6px 0 2px">${T.pyqNote}</div><div class="qrow tyt" style="margin-top:2px"><div>${fmtQ(P.q)}</div></div>${optsHTML(P.o,P.cols,'pyqo')}
+    <div class="fb" id="fbp" aria-live="polite"></div><div id="pyqx"></div></div>${s.url?`<a class="pyql" href="${s.url}" target="_blank" rel="noopener">${T.pyqLink(s)}</a>`:''}</div>`;
+  const bs=el.querySelectorAll('#pyqo button');
+  if(pyqOk!==null){ el.dataset.todo='0'; markOpts(bs,P.a,pyqA); G('pyqx').innerHTML=exBox(P,pyqA,pyqOk); return; }
+  el.dataset.todo='1'; bs.forEach(b=>b.onclick=()=>pyqAns(+b.dataset.k)); }
+function pyqAns(ch){ const P=PYQ, ok=ch===P.a; sec='pyq'; touched.pyq=false; pyqOk=ok; pyqA=ch; dropWrong(/^PastQ$/);
+  markOpts(G('pyqc').querySelectorAll('#pyqo button'),P.a,ch); const fb=G('fbp'); fb.className='fb '+(ok?'ok':'no');
+  if(ok){ addPts(20); popText('+20 📌'); fb.textContent=T.pyqOk; } else { addPts(0); markWrong('PastQ',P,ch); fb.textContent=T.no+'ABCDE'[P.a]+'.'; }
+  G('pyqx').innerHTML=exBox(P,ch,ok); G('pyqc').dataset.todo='0'; hud(); fchip(); }
+function afterExp(k){ const ci=chOf(k), nextK=chK(ci).find(j=>!stars[j]); drawMap(); refreshTabs(); fchip();
+  if(nextK===undefined&&!ONE){ renderChSum(ci); setTimeout(()=>G('chsum').scrollIntoView({behavior:'smooth',block:'start'}),300); } }
+
+/* ---------- özet: yalnızca ana fikirler; öğrenci her boşluğu doldurur ---------- */
+const sumCards=(list)=>list.map(([c,k])=>`<div class="scard" style="--c:${c.c}">
+       <div class="sh"><span class="sn">${k+1}</span><b>${c.t}</b></div>
+       <svg viewBox="0 0 200 115" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">${c.pic}</svg>
+       ${c.lines.map((ln,j)=>`<div class="sline" id="sl${k}_${j}"><span>${ln[0]}</span> <span class="blank">?</span>
+         <div class="sopts">${ln[1].map((o,q)=>`<button data-k="${k}" data-j="${j}" data-q="${q}">${o}</button>`).join('')}</div></div>`).join('')}
+     </div>`).join('');
+function renderChSum(ci){ const C=CH[ci], el=G('chsum'); if(!el) return; const ks=chK(ci), ready=true;   /* kilit yok (03.12.2026): sayfa özeti her zaman açık */
+  const head=`<div class="top"><span class="lvl" style="background:${C.c}">${T.sumLv}</span><h2>${C.num} ${C.name}${T.ideas}</h2></div>`;
+  if(!ready){ el.innerHTML=head+`<div class="body"><div class="locked" style="margin:6px 0 0">${T.sumLocked(ks.length)}</div></div>`; return; }
+  enter('sum'+ci);
+  const cards=C.cards, n=cards.reduce((a,k)=>a+SUMM[k].lines.length,0); let got=0; const lastCh=ci===CH.length-1;
+  el.innerHTML = head+`<div class="body">
+   <p class="mi">${T.sumTeacher(n)}</p>
+   <div class="sbar"><div id="sfill"></div></div>
+   <div class="sgrid">${sumCards(cards.map(k=>[SUMM[k],k]))}</div>
+   <div id="csq"></div><div id="cdone"></div>
+   <button class="next" id="sgo">${T.fill(0,n)}</button></div>`;
+  const go=G('sgo'), nextTxt = lastCh ? T.toSummary : `${CH[ci+1].num} ${CH[ci+1].name} ▶`;
+  const finish0=()=>{ if(C.q) { go.textContent=T.sumqFirst; sumQ(G('csq'),C.q,false,finish); } else finish(); };
+  const finish=()=>{ sumDoneC[ci]=true; drawMap(); refreshTabs(); go.disabled=false; go.textContent=nextTxt;
+    G('cdone').innerHTML=`<div class="idea" style="background:#ecfdf3;border-color:#16a34a;color:#14532d"><span class="bulb">🎉</span><span>${T.chDoneT(C.num+' '+C.name,lastCh)}</span></div>`;
+    confetti(60); go.scrollIntoView({behavior:'smooth',block:'center'}); };
+  el.querySelectorAll('.sopts button').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k, j=+b.dataset.j, q=+b.dataset.q, ln=SUMM[k].lines[j], row=G(`sl${k}_${j}`);
+    if(row.classList.contains('ok')) return;
+    if(q!==ln[2]){ b.classList.add('no'); b.disabled=true; return; }
+    row.classList.add('ok'); row.querySelector('.blank').textContent=ln[1][q]; got++;
+    G('sfill').style.width=(got/n*100)+'%';
+    if(got===n) finish0(); else go.textContent=T.fill(got,n); });
+  go.onclick=()=>{ if(lastCh) summary(); else chapter(ci+1); }; }
+
+/* özet sorusu: her özetten sonra özetin bütün fikirlerini kapsayan 1 kolay resmî sınav tarzı soru */
+let sqOk=null;
+function sumQ(box,Q,send,done){ const LT='ABCDE';
+  box.innerHTML=`<div class="so stg-sq" style="background:#fff7ed;margin-top:14px"><span class="tag" style="color:#fff;background:#e8590c">${T.sumqTag} · ${STYLE_TAG}</span>
+   <p class="mi" style="margin:6px 0 2px">${T.sumqNote}</p>
+   <div class="qrow tyt" style="margin-top:2px"><div>${fmtQ(Q.q)}</div></div>${optsHTML(Q.o,Q.cols,'sqo')}<div class="fb" id="sqfb" aria-live="polite"></div><div id="sqx"></div></div>`;
+  const bs=box.querySelectorAll('#sqo button');
+  bs.forEach(b=>b.onclick=()=>{ const k=+b.dataset.k, ok=k===Q.a;
+    bs.forEach(x=>{ const bk=+x.dataset.k; x.disabled=true; if(bk===Q.a) x.classList.add('right'); else if(bk===k) x.classList.add('wrong'); else x.classList.add('dim'); });
+    const fb=G('sqfb'); fb.className='fb '+(ok?'ok':'no'); fb.textContent=ok?T.ok:T.no+LT[Q.a]+'.';
+    if(send){ sqOk=ok; sqA=k; if(ok){ addPts(10); popText('+10'); } else { addPts(0); if(!wrong.includes('SumQ')) markWrong('SumQ',Q,k); } hud(); }
+    G('sqx').innerHTML=exBox(Q,k,ok);
+    done(); });
+  setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),300); }
+
+function summary(){ clearT(); pos=ITEMS.length-2; enter('sum'); dropWrong(/^Sum/); RESUMED=false; drawMap();
+  const n=SUMM.reduce((a,c)=>a+c.lines.length,0); let got=0;
+  app.innerHTML = `<div class="card"><div class="top"><span class="lvl" style="background:#14213d">${T.sumAllLv}</span><h2>${TOPIC.no} ${TOPIC.name}${T.ideas}</h2></div><div class="body">
+   <p class="mi">${T.sumAll(n)}</p>
+   <div class="sbar"><div id="sfill"></div></div>
+   <div class="sgrid">${sumCards(SUMM.map((c,k)=>[c,k]))}</div>
+   <div id="sq"></div>
+   <button class="next" id="sgo">${T.fill(0,n)}</button></div></div>`;
+  const go=G('sgo');
+  app.querySelectorAll('.sopts button').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k, j=+b.dataset.j, q=+b.dataset.q, ln=SUMM[k].lines[j], row=G(`sl${k}_${j}`);
+    if(row.classList.contains('ok')) return;
+    if(q!==ln[2]){ b.classList.add('no'); b.disabled=true; const code='Sum'+(k+1)+'.'+(j+1); if(!wrong.includes(code)) wrong.push(code); return; }
+    row.classList.add('ok'); row.querySelector('.blank').textContent=ln[1][q]; got++;
+    G('sfill').style.width=(got/n*100)+'%';
+    if(got===n){ const fin=()=>{ sumDone=true; drawMap(); go.disabled=false; go.textContent=T.sumAllDone; confetti(40); setTimeout(()=>go.scrollIntoView({behavior:'smooth',block:'center'}),400); };
+      if(typeof SUMQ!=='undefined'){ go.textContent=T.sumqNow; sumQ(G('sq'),SUMQ,true,fin); } else fin(); }
+    else go.textContent=T.fill(got,n); });
+  go.onclick=exam; fchip();
+  window.scrollTo({top:0,behavior:'smooth'}); }
+
+/* sınav pratiği / ödev: bütün sorular tek sayfada; her cevaptan hemen sonra kontrol + açıklama */
+function exam(){ clearT(); pos=ITEMS.length-1; enter('exam'); drawMap(); const LT='ABCDE', n=EXQ.length; let got=0, done=0;
+  const restore=RESUMED&&eans.some(x=>x!==undefined&&x!==null); RESUMED=false; if(restore) touched['exam']=true; else { eans=[]; dropWrong(/^E\d+=/); }
+  app.innerHTML = `<div class="card"><div class="top"><span class="lvl" style="background:#e5484d">${HWK?T.exLvHW:T.exLv}</span><h2>${HWK?T.exH2HW:T.exH2} · ${n}${T.qWord}</h2></div><div class="body">
+     <p class="mi">${T.exIntro(HWK,nLv(EXQ,0),nLv(EXQ,1),nLv(EXQ,2))}</p>
+     <div class="sbar"><div id="exbar" style="width:0%"></div></div><div class="mi" id="excnt" style="margin-top:6px;font-weight:700">${T.exCnt(0,n)}</div></div></div>`
+   + EXQ.map((e,i)=>`<div class="card" id="eq${i}" data-todo="1"><div class="body"><div class="exq stg-e"><span class="tag" style="color:#fff;background:${e.c}">${e.lvl} · ${STYLE_TAG}</span>${e.rev?`<span class="tag" style="color:#fff;background:#64748b;margin-left:6px">${T.rev} · ${e.rev}</span>`:''}${e.fig}
+      <div class="qrow tyt"><span class="qn" style="background:${e.c}">${i+1}</span><div>${fmtQ(e.q)}</div></div>
+      ${optsHTML(e.o,e.cols,'eo'+i)}
+      <div class="fb" id="efb${i}" aria-live="polite"></div><div id="eid${i}"></div></div></div></div>`).join('')
+   + `<div class="card"><div class="body"><div id="exsum"></div><button class="next" id="enb">${T.seeRes}</button></div></div>`;
+  const answer=(i,k,replay)=>{ const e=EXQ[i], ok=k===e.a; eans[i]=k; markOpts(QSA('#eo'+i+' button'),e.a,k); if(ok) got++;
+      if(!replay){ if(ok){ addPts(10); popText('+10'); } else { addPts(0); markWrong('E'+(i+1)+'='+LT[k],e,k); } }
+      done++; escore=got; const cd=G('eq'+i); if(cd) cd.dataset.todo='0';
+      const fb=G('efb'+i); fb.className='fb '+(ok?'ok':'no'); fb.textContent= ok?T.ok:T.no+LT[e.a]+'.';
+      G('eid'+i).innerHTML=exBox(e,k,ok);
+      G('exbar').style.width=(done/n*100)+'%'; G('excnt').textContent=T.exCnt2(done,n,got);
+      if(done===n){ G('exsum').innerHTML=`<div class="idea" style="background:#f5f3ff;border-color:#7c3aed;color:#3b0764"><span class="bulb">📝</span><span>${T.exAll(got,n)}</span></div>`; if(got===n&&!replay) confetti(60); }
+      if(!replay){ hud(); drawMap(); fchip(); } };
+  EXQ.forEach((e,i)=>QSA('#eo'+i+' button').forEach(b=>b.onclick=()=>answer(i,+b.dataset.k,false)));
+  G('enb').onclick=()=>end();
+  if(restore){ eans.forEach((k,i)=>{ if(k!==undefined&&k!==null) answer(i,k,true); }); hud(); drawMap(); } else escore=null;
+  fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function end(){ pdfReset(); clearT(); pos=ITEMS.length; drawMap(); const TT=NOSIM||HWK; const total=stars.reduce((a,b)=>a+(b||0),0), max=LV.length*3, pct=HWK?(escore||0)/EXQ.length:NOSIM?(pq.filter(x=>x).length+(escore||0)+(sqOk?1:0))/(LV.length+EXQ.length+1):total/max;
+  const title = pct>=.85?T.tMaster(TOPIC.badge):pct>=.6?T.tExplorer(TOPIC.badge):T.tYoung;
+  const medal = pct>=.85?'#f6c453':pct>=.6?'#cbd5e1':'#d97706';
+  app.innerHTML=`<div class="card end"><div class="body">
+   <svg class="badge" viewBox="0 0 150 150"><path d="M45 92 L30 145 L55 132 L68 148 L75 100 Z M105 92 L120 145 L95 132 L82 148 L75 100 Z" fill="#e8590c"/>
+   <circle cx="75" cy="70" r="56" fill="${medal}" stroke="#14213d" stroke-width="5"/><circle cx="75" cy="70" r="42" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/>
+   <text x="75" y="86" font-size="44" text-anchor="middle">${TOPIC.icon}</text></svg>
+   <h2>${title}!</h2><div class="sub">${HWK?`⭐ ${pts}${T.pts} · ${T.hw}: ${escore===null?T.notDone:escore+' / '+EXQ.length}`:[TT?'':`${total} / ${max}${T.starsW}`, `⭐ ${pts}${T.pts}`, `${T.easy}: ${pq.filter(x=>x).length} / ${LV.length}`, LV.some(l=>l.hq)?`${T.hard}: ${hq.filter(x=>x).length} / ${LV.filter(l=>l.hq).length}`:'', PART==='kesif'?'':`${T.sumq}: ${sqOk===null?T.notDone:sqOk?'✓':'✗'}`, HASPYQ?`${T.pyqShort}: ${pyqOk===null?T.notDone:pyqOk?'✓':'✗'}`:'', PART==='kesif'?'':`${T.exam}: ${escore===null?T.notDone:escore+' / '+EXQ.length}`].filter(Boolean).join(' · ')}</div>
+   <div class="sendbox no-pdf">${pdfBoxHTML()}</div>
+   <div style="margin-top:14px;font-weight:800;font-size:14px;letter-spacing:1.5px;color:#64748b">${TT?T.mainIdeas:T.discovered}</div>
+   ${LV.map((l,k)=>`<div class="li"><span class="d" style="background:${col(l.part)}">${k+1}</span><span>${l.idea}${hq[k]?' 💎':''}</span>${TT?'':`<span class="st">${stars[k]?'★'.repeat(stars[k]):`<span style="color:#94a3b8">${T.notDone}</span>`}</span>`}</div>`).join('')}
+   <button class="next" onclick="resetAll()">${T.again}</button></div></div>`;
+  confetti(160); fchip(); window.scrollTo({top:0,behavior:'smooth'});
+  sendResults(); clearP(); }
+
+/* ---------- konfeti ---------- */
+const cv=G('conf'), cx=cv.getContext('2d'); let parts=[];
+function confetti(n){ cv.width=innerWidth; cv.height=innerHeight; for(let k=0;k<n;k++) parts.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*12,vy:Math.random()*-10-3,c:['#2b8fd6','#e8590c','#f6c453','#16a34a','#7c3aed'][k%5],r:Math.random()*6+3,l:90}); if(parts.length===n) tick(); }
+function tick(){ cx.clearRect(0,0,cv.width,cv.height); parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.35; p.l--; cx.fillStyle=p.c; cx.fillRect(p.x,p.y,p.r,p.r*.6); }); parts=parts.filter(p=>p.l>0); if(parts.length) requestAnimationFrame(tick); else cx.clearRect(0,0,cv.width,cv.height); }
+
+hud(); intro();
+
+</script></body></html>

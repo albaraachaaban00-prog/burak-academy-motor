@@ -1,6 +1,6 @@
-/* ÖRNEK DERS v2 (06.12.2026): 2 konu, her konuda 1 deney — motor değişikliklerini ucuza denemek için.
+/* ÖRNEK DERS (06.12.2026): 2 konu, her konuda 1 deney — motor değişikliklerini ucuza denemek için.
    Keşif (öğretmen): 🤔 ilk soru → 💡 BENZETME (1 resim + 1 soru) → 🔬 GERÇEK (+ aynı soru) → ✏️ kolay soru → 🗣️ anlat. Öğrenci dosyası: her deneyin soruları + 💎 zor soru → konu özeti + özet sorusu → 📚 bölüm özeti (farklı: büyük resim zinciri) + bölüm soruları → Ödev */
-const TOPIC = {no:'6.9', name:'Sera Etkisi (ÖRNEK v2)', id:'6-9-ornek-v2', welcome:'İklim Laboratuvarına hoş geldiniz! 🌍', badge:'İklim', icon:'🌍', curriculum:'YKS', v:2};
+const TOPIC = {no:'6.9', name:'Sera Etkisi (ÖRNEK)', id:'6-9-ornek', welcome:'İklim Laboratuvarına hoş geldiniz! 🌍', badge:'İklim', icon:'🌍', curriculum:'YKS'};
 const LV = [
  {part:'B', title:'Sera gazları Dünya’yı nasıl ısıtır?',
   q:"Atmosferdeki sera gazı miktarı artarsa Dünya'nın ortalama sıcaklığı ne olur?", o:['Artar.','Değişmez.','Azalır.'], a:0,
