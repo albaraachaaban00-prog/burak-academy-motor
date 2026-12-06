@@ -5,17 +5,15 @@ rd=lambda p: open(p,encoding='utf-8').read()
 # konu adı data.js'teki TOPIC'ten okunur (build.py artık değiştirilmez)
 _t=rd(os.path.join(D,'data.js')); _no=re.search(r"no:'([^']*)'",_t).group(1); _nm=re.search(r"name:'([^']*)'",_t).group(1)
 NAME=f'{_no} {_nm}'
-V2=bool(re.search(r"\bv:\s*2\b",_t))   # v2 ders akışı (06.12.2026): flow2.js + lang2.js
 # müfredat (data.js → TOPIC.curriculum): YKS / MEB → Türkçe dosyalar · Cambridge → İngilizce dosyalar (ekran yazıları: motor/lang.js)
 _cm=re.search(r"curriculum:'([^']*)'",_t); CURR=_cm.group(1) if _cm else 'YKS'; EN=CURR=='Cambridge'
-FILES=[('kesif','Explore.html','Explore'),('test','Classwork.html','Classwork'),('odev','Homework.html','Homework')] if EN else \
-      [('kesif','Keşif.html','Keşif'),('test','Sınıf çalışması.html','Sınıf çalışması'),('odev','Ödev.html','Ödev')]
-if V2: FILES=[('kesif','Teacher.html','Teacher'),('ogr','Student.html','Student')] if EN else [('kesif','Öğretmen.html','Öğretmen'),('ogr','Öğrenci.html','Öğrenci')]
-if V2 and re.search(r'\bconst CHSUM\b',_t): FILES+=([('bolumM','Chapter summary - Main ideas.html','Chapter summary · Main ideas')] if EN else [('bolumM','Bölüm özeti - En önemli fikirler.html','Bölüm özeti · En önemli fikirler')])   # 📚 'Bütün fikirler' öğrenci dosyasında; ayrı dosya yalnızca en önemli fikirler (06.12.2026)
+# 3 dosya: öğretmen (Keşif akışı) · öğrenci (sınıf çalışması + konu özetleri + bütün fikirler + ödev) · bölüm özeti (en önemli fikirler)
+FILES=[('kesif','Teacher.html','Teacher'),('ogr','Student.html','Student')] if EN else [('kesif','Öğretmen.html','Öğretmen'),('ogr','Öğrenci.html','Öğrenci')]
+if re.search(r'\bconst CHSUM\b',_t): FILES+=([('bolumM','Chapter summary.html','Chapter summary')] if EN else [('bolumM','Bölüm özeti.html','Bölüm özeti')])
 LEVELS=('EASY','MEDIUM','HARD') if EN else ('KOLAY','ORTA','ZOR')
 
-# ---------- v2 veri kontrolü ----------
-def check2():
+# ---------- veri kontrolü: cevap / şık / özet / benzetme hataları build'den önce yakalanır ----------
+def check():
     if not shutil.which('node'): print('! node yok: veri kontrolü atlandı'); return
     js=rd(os.path.join(M,'qhelp.js'))+'\n'+_t+"\nconsole.log(JSON.stringify({LV,CH,SUMM,SUMQ:typeof SUMQ!=='undefined'?SUMQ:null,HW:typeof HW!=='undefined'?HW:[],PYQ:typeof PYQ!=='undefined'?PYQ:null,CHSUM:typeof CHSUM!=='undefined'?CHSUM:null}))"
     r=subprocess.run(['node','-e',js],capture_output=True,text=True)
@@ -83,61 +81,12 @@ def check2():
                 cc=[sum(1 for x in L if x.get('t')==ci and x['lvl']==v) for v in LEVELS]
                 print(f'    konu {ci+1}: kolay {cc[0]} · orta {cc[1]} · zor {cc[2]}')
                 if not all(cc): err.append(f'Konu {ci+1} ödevi: kolay, orta ve zor sorunun hepsi olmalı')
-    print(f"  v2: {len(d['CH'])} konu · {len(d['LV'])} deney")
+    print(f"  {len(d['CH'])} konu · {len(d['LV'])} deney")
     if err: print('\n'.join('✗ '+x for x in err)); sys.exit(f'✗ {len(err)} veri hatası: build yapılmadı')
     print('✓ veri kontrolü: hata yok')
 
-# ---------- veri kontrolü: cevap anahtarı / şık / boşluk hataları build'den önce yakalanır ----------
-def check():
-    if not shutil.which('node'): print('! node yok: veri kontrolü atlandı'); return
-    js=rd(os.path.join(M,'qhelp.js'))+'\n'+_t+"\nconsole.log(JSON.stringify({LV,SUMM,SUMQ:typeof SUMQ!=='undefined'?SUMQ:null,EX,HW:typeof HW!=='undefined'?HW:null,PYQ:typeof PYQ!=='undefined'?PYQ:null}))"
-    r=subprocess.run(['node','-e',js],capture_output=True,text=True)
-    if r.returncode: print(r.stderr); sys.exit('✗ data.js çalışmıyor')
-    d=json.loads(r.stdout); err=[]; LT='ABCDE'
-    def q(name,Q,need_letter=True):
-        if not Q: return
-        n=len(Q['o'])
-        if not (0<=Q['a']<n): err.append(f'{name}: cevap indeksi {Q["a"]} şık dışında')
-        if not Q.get('ex'): err.append(f'{name}: açıklama (ex) yok')
-        elif need_letter:
-            m=re.search(r'(?:Cevap|Answer):\s*([A-E])',Q['ex'])
-            if m and LT.index(m.group(1))!=Q['a']: err.append(f'{name}: açıklama "Cevap: {m.group(1)}" diyor ama a={LT[Q["a"]]}')
-        if Q.get('cols'):
-            for j,o in enumerate(Q['o']):
-                if len(o.split(' · '))!=len(Q['cols']): err.append(f'{name}: şık {LT[j]} sütun sayısı {len(Q["cols"])} değil')
-        for k in (Q.get('mis') or {}):
-            if int(k)==Q['a']: err.append(f'{name}: doğru şıkka kavram yanılgısı yazılmış')
-            if int(k)>=n: err.append(f'{name}: mis indeksi {k} şık dışında')
-    for i,l in enumerate(d['LV']):
-        e=f'Deney {i+1}'
-        if not (0<=l['a']<len(l['o'])): err.append(f'{e}: tahmin cevabı şık dışında')
-        if not (0<=l['a2']<len(l['o2'])): err.append(f'{e}: "Buna göre" cevabı şık dışında')
-        q(e+' kolay soru',l.get('pq')); q(e+' zor soru',l.get('hq'))
-        if not l.get('pq'): err.append(f'{e}: kolay soru (pq) yok')
-    for i,c in enumerate(d['SUMM']):
-        for j,ln in enumerate(c['lines']):
-            if not (0<=ln[2]<len(ln[1])): err.append(f'Özet {i+1}.{j+1}: cevap şık dışında')
-    q('Özet sorusu',d['SUMQ'])
-    if d['PYQ']:
-        q('Çıkmış soru',d['PYQ']); s=d['PYQ'].get('src') or {}
-        for f in ('exam','year','no'):
-            if not s.get(f): err.append(f'Çıkmış soru: src.{f} yok (sınav, yıl ve soru no yazılmalı)')
-        print(f"  📌 çıkmış soru: {s.get('exam')} {s.get('year')} · soru {s.get('no')} · link: {'var' if s.get('url') else 'YOK'}")
-    for i,l in enumerate(d['LV']):
-        a=l.get('an')
-        if a and not (isinstance(a,dict) and a.get('q') and a.get('link') and 0<=a.get('a',-1)<len(a.get('o',[]))): err.append(f'Deney {i+1}: benzetme an={{q,o,a,link}} eksik/hatalı')
-    na=sum(1 for l in d['LV'] if l.get('an')); print(f'  💡 benzetme: {na}/{len(d["LV"])} deney')
-    for nm,L in (('Sınav',d['EX']),('Ödev',d['HW'] or [])):
-        for i,Q in enumerate(L): q(f'{nm} {i+1}',Q)
-        if L:
-            for i,Q in enumerate(L):
-                if Q['lvl'] not in LEVELS: err.append(f'{nm} {i+1}: seviye "{Q["lvl"]}" — {"/".join(LEVELS)} olmalı')
-            c=[sum(1 for x in L if x['lvl']==v) for v in LEVELS]; n=len(L)
-            print(f'  {nm}: {n} soru · kolay {c[0]} ({c[0]*100//n}%) · orta {c[1]} ({c[1]*100//n}%) · zor {c[2]} ({c[2]*100//n}%)  [hedef ≈50/30/20]')
-    if err: print('\n'.join('✗ '+x for x in err)); sys.exit(f'✗ {len(err)} veri hatası: build yapılmadı')
-    print('✓ veri kontrolü: hata yok')
 print(f'  müfredat: {CURR} → {"İngilizce" if EN else "Türkçe"}')
-check2() if V2 else check()
+check()
 h=rd(os.path.join(M,'head.html'))
 h=h.replace('<html lang="en">',f'<html lang="{"en" if EN else "tr"}">').replace('<title>16.2 Electric Field · Simulation Game</title>','<title>@@TITLE@@</title>')
 css='''@media (max-width:520px) { .node { width:22px; height:22px; font-size:11px; border-width:2px; } .node.xtra { font-size:11px; } .node small { top:25px; } .map .sep { height:16px; } }
@@ -174,7 +123,7 @@ body=f'''<body><canvas id="conf"></canvas><div class="wrap">
 </div>
 <script>
 '''
-js=''.join(rd(p)+'\n' for p in [os.path.join(M,'qhelp.js'),os.path.join(D,'data.js'),os.path.join(M,'lang.js'),*([os.path.join(M,'lang2.js')] if V2 else []),os.path.join(M,'helpers.js'),os.path.join(M,'tpl.js'),os.path.join(D,'sim.js'),os.path.join(M,'report.js'),os.path.join(M,'flow2.js' if V2 else 'flow.js')])
+js=''.join(rd(p)+'\n' for p in [os.path.join(M,'qhelp.js'),os.path.join(D,'data.js'),os.path.join(M,'lang.js'),os.path.join(M,'helpers.js'),os.path.join(M,'tpl.js'),os.path.join(D,'sim.js'),os.path.join(M,'report.js'),os.path.join(M,'flow.js')])
 for part,out,sub in FILES:
     hh=h.replace('@@TITLE@@',f'{NAME} · {sub}')
     bb=body.replace('@@SUB@@',sub)

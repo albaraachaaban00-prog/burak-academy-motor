@@ -1,35 +1,39 @@
-# Burak Academy – oyun motoru
+# Burak Academy – game engine
 
-**Kurallar: önce `KURALLAR.md` okunur.**
+**Rules: read `KURALLAR.md` first.**
 
-Simülasyon oyunlarının motoru: `build.py`, `head.html`, `lang.js` (Türkçe + İngilizce), `helpers.js`, `report.js`, `flow.js`.
+Engine files: `build.py`, `head.html`, `lang.js` (Turkish + English), `helpers.js`, `tpl.js`, `qhelp.js`, `report.js`, `flow.js`.
+One engine, one lesson design (06.12.2026). The old engine lives only on the branch `eski-motor-v1`; old topic sources are in `arsiv/konular-eski-motor/` (they need that branch to build).
 
-## Kullanım
+## Use
 ```
 git clone --depth 1 https://github.com/albaraachaaban00-prog/burak-academy-motor motor
-python3 motor/build.py "<konu klasörü>"   # klasörde data.js + sim.js
+python3 motor/build.py "<topic folder>"   # folder contains data.js + sim.js
 ```
-- YKS / MEB → `Keşif.html`, `Sınıf çalışması.html`, `Ödev.html`
-- Cambridge → `Explore.html`, `Classwork.html`, `Homework.html`
-- Müfredat: `data.js` → `TOPIC.curriculum` = `'YKS'` (varsayılan) / `'MEB'` / `'Cambridge'`.
+Output (YKS / MEB → Turkish, Cambridge → English):
+- `Öğretmen.html` (Teacher.html) — lesson flow
+- `Öğrenci.html` (Student.html) — classwork, topic summaries, all-ideas chapter summary, Ödev per topic, report buttons
+- `Bölüm özeti.html` (Chapter summary.html) — the main ideas of the chapter; made when `CHSUM` exists
 
-## Klasörler
-- `konular/<no> <ad>/` → her konunun `data.js` + `sim.js` dosyaları (HTML'ler depoya konmaz).
-- `ornek/0.0 Sablon Testi/` → bütün şablonların ve kısayolların en kısa örneği.
+Curriculum: `data.js` → `TOPIC.curriculum` = `'YKS'` (default) / `'MEB'` / `'Cambridge'`.
 
-## Kısa yazım (kullanım tasarrufu)
-- **Sorular** (`qhelp.js`): `o:ROM('I','II','I,II','I,III','I,II,III')`, tablo şıkları `o:TBO(['Artırır','Azaltır'],'00','01',…)`, sıralama `o:SEQ('MKNL',…)`. Açıklamada "Cevap: X" gerekmez (motor ekler).
-- **Deneyler** (`tpl.js`): `simButtons` (sırayla düğmeler), `simSlider` (kaydırıcı + isteğe bağlı ölçüm tablosu/grafik), `simToggles` (grup grup açma düğmeleri), `simCases` (durum karşılaştırma). Konu yalnızca `draw(st)` çizimini (ve isterse `panel(st)`) yazar.
-- **Çizim** (`helpers.js`): `zz` dalgalı ok, `seg` aşamalı ok, `cl` aşama, `fx` ondalık, `emo` emoji, `lbl` okunur etiket, `arrow`, `pill`, `therm`, `flame`, `panelH`, `barsH`.
-- **Yeni alanlar (01.12.2026):** `LV[k].an={q,o,a,link}` deneyin ilk adımı olan günlük hayat benzetme sorusu · `const PYQ={q,o,a,ex,mis,src:{exam,year,no,url}}` konu başına 1 çıkmış soru ikizi · Keşif'te kolay+zor soru için tek 1 dk süre (`PQ_SEC=60`).
+## Folders
+- `konular/<no> <name>/` → each topic's `data.js` + `sim.js` (HTML files are not kept in the repo).
+- `ornek/6.9 Ornek Ders/` → the sample lesson (2 topics, 1 experiment each) — copy its format; test engine changes here.
 
-## v2 ders akışı (06.12.2026, deneme dalı `deneme-v2`)
-- `data.js` → `TOPIC.v:2` olunca `build.py` `flow2.js` + `lang2.js` kullanır (eski oyunlar değişmez).
-- Deney: `q,o,a,mis` (ilk soru + tekrar) · `an:{title,q:{q,o,a,mis},link}` (benzetme = 1 resim + 1 soru; resim `sim.js` → `SIM[k].anaPic()`) · `task` · `idea` · `pq`. Deney ayrıca `hq` (💎 zor soru, öğrenci dosyasında). Konu (`CH`): `cards` (özet kartları) + `q` (konu özet sorusu) + `explain:{p,w:[3 kelime]}`.
-- `sim.js`: `SIM=[{anaPic:()=>svg, real: simSlider/simSort(...)}]`. Yeni şablon `simSort` (sınıflandırma, ezber yok).
-- 2 dosya (06.12.2026): `Öğretmen.html` (Keşif akışı) + `Öğrenci.html` (Cambridge: `Teacher.html` + `Student.html`; öğrenci: konu konu sorular + 💎 + konu özeti, en sonda `HW`).
-- Örnek: `ornek/6.9 Ornek Ders v2/`.
-- 📚 Bölüm özeti (06.12.2026): `const CHSUM={full:[[grup,[[metin,[şıklar],doğru],…]],…], main:[[metin,[şıklar],doğru],…], qsFull:[…], qsMain:[…]}` → `full` (bütün fikirler) öğrenci dosyasında; `main` (en önemli fikirler) ayrı dosya `Bölüm özeti - En önemli fikirler.html` (Cambridge: `Chapter summary - Main ideas.html`). `full` = bütün fikirler (gruplar), `main` = yalnızca en önemli fikirler (zincir), `qsFull` / `qsMain` = her özet sayfasının altında, o özetin bütün fikirlerini kapsayan en az soru. Konu özet sorusu (`CH.q`) da konu özetinin bütün fikirlerini kapsar. Konu özeti satırlarını aynen tekrar etmez (build kontrol eder).
-- Benzetmeler yalnızca anlamak için: benzetme kelimesi yalnızca Keşif'in BENZETME bölümünde (`an`) ve anlatma kartında olur — hiçbir soruda, ipucunda (`mis`), açıklamada (`ex`) ve özette olmaz. `an.words` (ör. `['küvet','musluk','gider']`) yazılırsa build bunları özetlerde arar.
-- 📝 Ödev konu konu ayrı sayfa (06.12.2026): birden çok konu varsa her `HW` sorusunda `t` = konu indeksi (0, 1, …); her konunun ödevinde kolay + orta + zor (build kontrol eder).
-- Öğrenci dosyasında da "Bütün fikirler" sayfası var (06.12.2026): konular → 📚 Bütün fikirler (+ soruları) → Ödev.
+## data.js
+- `TOPIC = {no, name, id, welcome, badge, icon, curriculum}`
+- `LV[k]` (one experiment): `part`, `title`, `q, o, a, mis` (real question: asked first, then again after the simulation), `an:{title, words, q:{q,o,a,mis}, link}` (analogy: 1 question + picture; `words` = analogy words build.py keeps out of questions/summaries), `task`, `idea`, `pq` (easy), `hq` (💎 hard, student file).
+- `CH[i]` (one topic/page): `name, num, from, to, c`, `cards:[summary card indexes]`, `q` (topic summary question covering all its ideas), `explain:{p, w:[3 words]}`.
+- `SUMM` = summary cards `{t, c, pic, lines:[[text,[options],answer],…]}`.
+- `CHSUM = {full:[[group,[[text,[options],answer],…]],…], main:[[text,[options],answer],…], qsFull:[…], qsMain:[…]}` — `full` goes in the student file, `main` is its own file; each list of questions covers all ideas of its summary.
+- `HW = [{t, lvl, c, fig, q, o, a, ex, mis, cols?, rev?}]` — `t` = topic index (one Ödev page per topic; each topic needs easy + medium + hard).
+- `PYQ` (optional past-exam twin) = `{q, o, a, ex, mis, src:{exam, year, no, url}}`.
+
+## sim.js
+`SIM = [{anaPic: () => svg, real: simSlider(...) / simSort(...) / …}, …]` — one entry per experiment.
+
+## Shortcuts
+- **Questions** (`qhelp.js`): `ROM('I','II','I,II','I,III','I,II,III')`, table options `TBO(['Artırır','Azaltır'],'00','01',…)`, ordering `SEQ('MKNL',…)`. No "Cevap: X" needed (engine adds it).
+- **Experiments** (`tpl.js`): `simButtons`, `simSlider` (+ `meas` table/graph), `simToggles`, `simCases`, `simSort` (tap a card, then its group; wrong group → shake, no answer shown). A topic writes only `draw(st)` (and `panel(st)` if needed).
+- **Drawing** (`helpers.js`): `zz`, `seg`, `cl`, `fx`, `emo`, `lbl`, `arrow`, `pill`, `therm`, `flame`, `panelH`, `barsH`.
