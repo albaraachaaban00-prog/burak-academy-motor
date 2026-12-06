@@ -13,6 +13,19 @@ Bu dosya bütün projelerin **tek kural kaynağıdır**. `burak-academy-simulati
 
 - **Language (02.12.2026):** new rules, notes, indexes and docs are written in **English**; old Turkish text is translated to English when it is next edited (no separate translation job). Stays Turkish: everything YKS/MEB students see, quoted exam wording, student file names, code names and repo folder names, book titles.
 
+## 1b. NEW LESSON DESIGN (06.12.2026) — overrides older rules in sections 4, 6, 7 where they conflict
+Engine work on branch `deneme-v2`; the rules below apply once the teacher approves the new sample.
+- **Before each lesson:** check the best teaching style with the teacher (e.g. maths-heavy topics may need a different flow), and suggest improvements for that lesson's self-learning. Wait for the teacher's choice.
+- **Self-learning:** the game must teach without the teacher explaining.
+- **Sample lesson (`ornek/`):** 2 topics on separate pages, **1 experiment each** — the cheap test for every engine change.
+- **Topic flow in Keşif (per idea):** 1) 🤔 the real "Buna göre" question first, to motivate — the student picks, no feedback, not scored → 2) 💡 **BENZETME** part: simple picture/emoji cases (cheap, not a full simulation) + 1–2 questions on the analogy → 3) 🔬 **GERÇEK** part: the real simulation, then the first question asked again (now scored) → 4) ✏️ easy question (1 min timer) with 💎 **"Erken bitirenler için"** closed box under it → 5) 🗣️ **"Arkadaşlarınıza anlatın"** card at the end of each topic.
+- **💎 Hard questions:** 1 per topic (not per experiment), optional closed box under the easy question in Keşif, for fast finishers in class; no timer; **bonus ⭐ only**, shown separately in the report, not in the main score.
+- **🗣️ Explain card:** 1 short prompt + 3 key words the student must use + "Anlattım ✔" button (recorded in the report). No written answer for now.
+- **No rote learning:** lists like causes / what we must do are learned by an activity (e.g. sorting cards into groups) — never just told.
+- **Answers:** wrong answer → the correct answer is NOT shown; the `mis` hint is shown and the student tries again until correct. Timer ends → the answer is NOT shown. **Points only for the first try**; the report also shows the number of tries.
+- **Files:** Keşif has **no summary**. Sınıf çalışması = experiment questions + 📋 Özet. **Ödev = one set** replacing Sınav pratiği + old Ödev: the minimum questions that cover every idea, easy/medium/hard (~50/30/20).
+- **End of game:** ⭐ rating + "suggestions to improve" box, sent with the results report.
+
 ## 2. Motor ve konu dosyaları (GitHub)
 - `add_repo` (owner: albaraachaaban00-prog, repo: burak-academy-motor, access: push) → `git clone --depth 1 https://github.com/albaraachaaban00-prog/burak-academy-motor motor`.
 - Önce `motor/KURALLAR.md` (bu dosya), sonra `motor/README.md` okunur (kısayollar ve şablonlar). Motor elle yeniden yazılmaz; proje dokümanlarındaki eski motor kopyaları arşivdir.
