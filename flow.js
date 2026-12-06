@@ -109,7 +109,7 @@ function nameOk(save){ const n=G('sname'), c=G('sclass'), ok=n.value.trim()&&c.v
   if(save){ store.set('lab_name',who.name); store.set('lab_class',who.cls); } }
 function intro(){ pos=-1; drawMap(); const rule=(ic,bg,t)=>`<div class="rule"><b class="n" style="background:${bg}">${ic}</b><span>${t}</span></div>`, saved=loadP();
   const rules = CSF ? rule('📚','#0f766e',T.rAll) : HWK ? rule('📝','#e5484d',T.rAll) : TST ? rule('✏️','#0891b2',T.rAll)+rule('📋','#14213d',T.rSum(typeof SUMQ!=='undefined'))
-    : rule('🤔','#7c3aed',T.rK1)+rule('💡','#ca8a04',T.rK2)+rule('🔬','#2b8fd6',T.rK3)+rule('⭐','#e8590c',T.rAll)+rule('⏱','#0891b2',T.rTime)+rule('🗣️','#14213d',T.rK4);
+    : rule('🤔','#7c3aed',T.rK1)+rule('💡','#ca8a04',T.rK2)+rule('🔬','#2b8fd6',T.rK3)+rule('⭐','#e8590c',T.rAll)+rule('⏱','#0891b2',T.rTimeK)+rule('🗣️','#14213d',T.rK4);
   app.innerHTML=`<div class="card intro"><div class="top"><span class="lvl" style="background:#7c3aed">${T.start}</span><h2>${TOPIC.no} ${TOPIC.name}</h2></div><div class="body">
   <div class="qrow" style="font-size:22px;font-weight:800;color:#14213d">${TOPIC.welcome}</div>
   <p>${CSF?(CSP==='full'?T.introCF:T.introCM):HWK?T.introH(EXQ.length,nLv(EXQ,0),nLv(EXQ,1),nLv(EXQ,2)):TST?T.introT(LV.length):T.introK(CH.length)}</p>
@@ -306,7 +306,50 @@ function fbBox(){ const el=G('fbk');
   G('sugg').oninput=e=>{ sugg=e.target.value; upd(); }; }
 
 /* ---------- rapor (report.js'teki PDF / WhatsApp düğmeleri bunları kullanır) ---------- */
-function reportDOM(){ const s=student(), box=document.createElement('div'), p=buildPayload(), c=cnt();
+/* ---------- 📊 öğrenci raporu (06.12.2026) ----------
+   reportDOM('sum')  = yalnızca rapor (WhatsApp'a gönderilen PDF)
+   reportDOM('full') = 1. sayfa rapor + bütün çalışma ayrıntılı (indirilen PDF) */
+const stat=keys=>{ const r=keys.map(k=>R[k]); return {n:keys.length, f:r.filter(x=>x&&x.f===true).length, d:r.filter(x=>x&&x.ok).length, t:r.reduce((a,x)=>a+(x?x.t:0),0)}; };
+function repRows(){ const rows=[];   // [grup, başlık, anahtarlar]
+  if(KES){ LV.forEach((l,k)=>rows.push([T.rRowExp,`${k+1}. ${l.title}`,[...(l.an&&l.an.q?['A'+k]:[]),'R'+k,'Q'+k]])); return rows; }
+  if(CSF){ rows.push([T.rRowChs,T.chsMain,csQ(CSP).map((_,i)=>csK(CSP,i))]); return rows; }
+  CH.forEach((c,ci)=>{ const ks=chK(ci), g=`${c.num} ${c.name}`;
+    rows.push([g,T.rRowClass,ks.map(k=>'Q'+k)]);
+    if(ks.some(k=>LV[k].hq)) rows.push([g,T.rRowHard,ks.filter(k=>LV[k].hq).map(k=>'H'+k),true]);
+    if(c.q) rows.push([g,T.rRowSum,['S'+ci]]);
+    if(EXQ.length) T.lv.forEach((lv,li)=>{ const ks2=hwOf(ci).filter(([e])=>e.lvl===lv).map(([,i])=>'E'+i); if(ks2.length) rows.push([g,`${T.rRowHW} · ${lv}`,ks2]); }); });
+  if(HASCS) rows.push([T.rRowChs,T.chsFull,csQ('full').map((_,i)=>csK('full',i))]);
+  if(HASPYQ) rows.push([T.rRowChs,T.pyqTitle,['P']]);
+  return rows; }
+function repHTML(){ const s=student(), p=buildPayload(), c=cnt(), rows=repRows();
+  const pc=c.n?Math.round(c.g/c.n*100):0, col3=v=>v>=85?'#16a34a':v>=60?'#d97706':'#e5484d';
+  const tile=(big,small,cl)=>`<div style="flex:1;min-width:170px;background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:12px 14px;text-align:center"><div style="font-size:30px;font-weight:800;color:${cl}">${big}</div><div style="font-size:15px;color:#475569;font-weight:700">${small}</div></div>`;
+  const bar=(v,cl)=>`<div style="height:12px;background:#e2e8f0;border-radius:8px;overflow:hidden"><div style="height:100%;width:${v}%;background:${cl}"></div></div>`;
+  let lastG='', tr='';
+  rows.forEach(([g,lab,keys,bonusRow])=>{ const st=stat(keys), v=st.n?Math.round(st.f/st.n*100):0, notd=st.d<st.n;
+    if(g!==lastG){ tr+=`<tr><td colspan="4" style="padding:10px 8px 4px;font-weight:800;color:#14213d;font-size:17px">${g}</td></tr>`; lastG=g; }
+    tr+=`<tr style="border-top:1px solid #e2e8f0"><td style="padding:6px 8px">${bonusRow?'💎 ':''}${lab}</td><td style="padding:6px 8px;width:110px;font-weight:800;color:${col3(v)}">${st.f} / ${st.n}</td><td style="padding:6px 8px;width:220px">${bar(v,col3(v))}</td><td style="padding:6px 8px;width:150px;color:#64748b">${notd?`<b style="color:#e5484d">${T.rNotDone}</b>`:`${T.rTries}: ${st.t}`}</td></tr>`; });
+  /* güçlü / tekrar: her deney (fikir) ve her konunun ödevi */
+  const good=[], weak=[];
+  if(!CSF) LV.forEach((l,k)=>{ const keys=KES?['R'+k,'Q'+k]:['Q'+k], st=stat(keys); if(!st.d) return; (st.f===st.n?good:weak).push(l.title); });
+  if(STU&&HWT) CH.forEach((c,ci)=>{ const st=stat(hwOf(ci).map(([,i])=>'E'+i)); if(st.d&&st.f/st.n<.6) weak.push(`${T.rRowHW}: ${c.name}`); });
+  const ML=[...new Set(misL.map(m=>m.txt))];
+  const advice = pc>=85?T.rAdv1:pc>=60?T.rAdv2:T.rAdv3;
+  return `<div class="pblk" style="padding:22px 26px;margin:0 0 10px;background:#f8fafc;border:3px solid #14213d;border-radius:16px;font-size:17px;line-height:1.5">
+   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div style="font-size:14px;font-weight:800;letter-spacing:3px;color:#2b8fd6">BURAK ACADEMY · ${T.rRepTitle}</div><div style="font-size:25px;font-weight:800;color:#14213d">${esc(GAME.title)}</div></div><div style="font-size:44px">${TOPIC.icon}</div></div>
+   <div style="margin-top:6px">${T.rName}: <b>${esc(s.name)}</b> · ${T.rCls}: <b>${esc(s.cls)}</b> · ${T.rDate}: <b>${new Date().toLocaleDateString(T.locale)}</b> · ${T.rTry}: <b>${p.attempt}</b> · ${T.rTime}: <b>${p.minutes} ${T.min}</b></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">${tile(pc+'%',T.rFirst+` (${c.g}/${c.n})`,col3(pc))}${tile('⭐ '+pts,T.rPts,'#e8590c')}${c.hn?tile(c.hg+'/'+c.hn,T.rBonus,'#be123c'):''}${c.en?tile(c.eg+'/'+c.en,T.rExpl,'#14213d'):''}${tile(c.tries,T.rTries,'#475569')}</div>
+   <div style="margin-top:14px;font-weight:800;color:#14213d">${T.rTable}</div>
+   <table style="width:100%;border-collapse:collapse;margin-top:4px;font-size:16px">${tr}</table>
+   <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+    <div style="flex:1;min-width:280px;background:#ecfdf3;border:2px solid #86efac;border-radius:12px;padding:10px 14px"><b style="color:#166534">${T.rGood}</b>${good.length?good.map(t=>`<div>✓ ${t}</div>`).join(''):`<div style="color:#64748b">—</div>`}</div>
+    <div style="flex:1;min-width:280px;background:#fef2f2;border:2px solid #fca5a5;border-radius:12px;padding:10px 14px"><b style="color:#991b1b">${T.rWeak}</b>${weak.length?weak.map(t=>`<div>↻ ${t}</div>`).join(''):`<div style="color:#64748b">—</div>`}</div></div>
+   ${ML.length?`<div style="margin-top:10px;background:#fff7ed;border:2px solid #fdba74;border-radius:12px;padding:10px 14px"><b style="color:#9a3412">${T.rHardPts}</b>${ML.map(t=>`<div>• ${t}</div>`).join('')}</div>`:''}
+   ${p.skipped?`<div style="margin-top:10px;color:#e5484d"><b>${T.rSkipped}</b>${esc(p.skipped)}</div>`:''}
+   <div style="margin-top:10px;background:#eff6ff;border:2px solid #93c5fd;border-radius:12px;padding:10px 14px"><b style="color:#1d4ed8">${T.rAdvT}</b> ${advice}${weak.length?' '+T.rAdvWeak(weak.length):''}</div>
+   <div style="margin-top:10px;background:#f5f3ff;border:2px solid #c4b5fd;border-radius:12px;padding:10px 14px"><b style="color:#6d28d9">${T.rRate}:</b> ${rate?'⭐'.repeat(rate)+` (${rate}/5)`:'—'}${sugg?`<div><b>${T.rSugg}:</b> ${esc(sugg)}</div>`:''}</div>
+  </div>`; }
+function reportDOM(mode){ const box=document.createElement('div');
   box.id='pdfsrc'; box.style.cssText='position:fixed;left:-12000px;top:0;width:1000px;background:#fff;font-family:Inter,system-ui,sans-serif;color:#1f2937';
   const blk=(html,bg='#fff')=>`<div class="pblk" style="padding:18px 26px;margin:0 0 10px;background:${bg};border:2px solid #e2e8f0;border-radius:14px;font-size:18px;line-height:1.5">${html}</div>`;
   const qBlock=([key,ttl,Q,cl])=>{ const r=R[key];
@@ -316,21 +359,58 @@ function reportDOM(){ const s=student(), box=document.createElement('div'), p=bu
      <div style="font-weight:800;margin-top:6px;color:${r&&r.f?'#16a34a':'#e5484d'}">${st}</div>
      ${r&&r.w!==null&&Q.mis&&Q.mis[r.w]?`<div style="margin-top:4px;font-weight:800;color:#9a3412">${T.misPdf}${Q.mis[r.w]}</div>`:''}
      ${Q.ex?`<div style="margin-top:6px;background:#fffbeb;border-radius:8px;padding:8px 12px;font-size:16px">💡 ${Q.ex}</div>`:''}`); };
-  let h=blk(`<div style="font-size:14px;font-weight:800;letter-spacing:3px;color:#2b8fd6">BURAK ACADEMY</div><div style="font-size:26px;font-weight:800;color:#14213d">${esc(GAME.title)}</div>
-    <div style="margin-top:6px">${T.rName}: <b>${esc(s.name)}</b> · ${T.rCls}: <b>${esc(s.cls)}</b> · ${T.rDate}: <b>${new Date().toLocaleDateString(T.locale)}</b> · ${T.rTry}: <b>${p.attempt}</b> · ${T.rTime}: <b>${p.minutes} ${T.min}</b></div>
-    <div style="margin-top:6px">${T.rPts}: <b>${pts}</b> · ${T.rFirst}: <b>${c.g}/${c.n}</b> · ${T.rTries}: <b>${c.tries}</b>${c.hn?` · ${T.rBonus}: <b>${c.hg}/${c.hn}</b>`:''}${c.en?` · ${T.rExpl}: <b>${c.eg}/${c.en}</b>`:''}</div>
-    ${p.skipped?`<div style="margin-top:6px;color:#e5484d">${T.rSkipped}${esc(p.skipped)}</div>`:''}`,'#f8fafc');
-  if(rate||sugg) h+=blk(`<div style="font-weight:800;color:#7c3aed">${T.rRate}: ${rate?'⭐'.repeat(rate)+' ('+rate+'/5)':'—'}</div>${sugg?`<div style="margin-top:4px">${T.rSugg}: ${esc(sugg)}</div>`:''}`,'#f5f3ff');
-  const ML=[...new Set(misL.map(m=>m.txt))]; if(ML.length) h+=blk(`<div style="font-weight:800;color:#9a3412">${T.rMisList}</div>${ML.map(t=>`<div>• ${t}</div>`).join('')}`,'#fff7ed');
-  scored().concat(hardL()).forEach(x=>{ h+=qBlock(x); });
+  let h=repHTML();
+  if(mode==='full'){ h+=`<div class="pblk" style="padding:10px 26px;margin:14px 0 10px;font-size:22px;font-weight:800;color:#14213d;border-bottom:3px solid #14213d">${T.rWork}</div>`;
+    scored().concat(hardL()).forEach(x=>{ h+=qBlock(x); }); }
   box.innerHTML=h; document.body.appendChild(box); return box; }
+
+/* ---------- iki PDF: 📲 WhatsApp = yalnızca rapor · ⬇️ indir = rapor (1. sayfa) + bütün çalışma ---------- */
+const pdfF={}, pdfU={};
+function pdfName(mode){ const s=student(); return (GAME.title+' - '+(s.name||T.student)+' - '+(mode==='full'?T.rWorkShort:T.rRepTitle)).replace(/[\\/:*?"<>|]/g,'-')+'.pdf'; }
+async function makePdf(mode){ await loadPdfLibs(); const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'mm',format:'a4',compress:true});
+  const M=8, PW=210-2*M, PH=297-2*M, GAP=3, box=reportDOM(mode); let y=M, first=true, n=0;
+  try{ for(const el of box.querySelectorAll('.pblk')){
+      const cv=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',windowWidth:1000,logging:false});
+      const mmPx=PW/cv.width, h=cv.height*mmPx;
+      if(n===1&&mode==='full'){ doc.addPage(); y=M; }   /* rapor 1. sayfada tek başına */
+      if(h<=PH){ if(y+h>M+PH&&!first){ doc.addPage(); y=M; } doc.addImage(cv.toDataURL('image/jpeg',.8),'JPEG',M,y,PW,h); y+=h+GAP; }
+      else { if(y>M){ doc.addPage(); y=M; } const sliceH=Math.floor(PH/mmPx); for(let sy=0;sy<cv.height;sy+=sliceH){
+          const c=document.createElement('canvas'); c.width=cv.width; c.height=Math.min(sliceH,cv.height-sy); c.getContext('2d').drawImage(cv,0,sy,cv.width,c.height,0,0,cv.width,c.height);
+          if(sy>0){ doc.addPage(); y=M; } const hh=c.height*mmPx; doc.addImage(c.toDataURL('image/jpeg',.8),'JPEG',M,y,PW,hh); y+=hh+GAP; } }
+      first=false; n++; } }
+  finally{ box.remove(); }
+  return new File([doc.output('blob')],pdfName(mode),{type:'application/pdf'}); }
+async function ensurePdf(mode){ if(pdfF[mode]) return pdfF[mode]; busy(true); try{ pdfF[mode]=await makePdf(mode); } finally{ busy(false); } return pdfF[mode]; }
+function pdfReset(){ Object.keys(pdfF).forEach(k=>delete pdfF[k]); Object.keys(pdfU).forEach(k=>{ URL.revokeObjectURL(pdfU[k]); delete pdfU[k]; }); pdfFails=0; }
+const pdfUrlOf=mode=>pdfU[mode]||(pdfU[mode]=URL.createObjectURL(pdfF[mode]));
+function pdfFallback(){ const f=pdfF.sum, u=pdfUrlOf('sum');
+  if(isIOS()){ pdfMsg(T.pdfOpenIOS(u)); pdfBtn(PDF_BTN_TXT); return; }
+  const a=document.createElement('a'); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove();
+  pdfMsg(T.pdfGot('https://wa.me/'+TEACHER_WHATSAPP,esc(f.name))); pdfBtn(PDF_BTN_TXT); }
+function pdfShare(){ const f=pdfF.sum; if(!canShareFile(f)) return pdfFallback();
+  return navigator.share({files:[f]}).then(()=>{ pdfBtn(PDF_BTN_TXT); pdfMsg(T.shareOk); },
+    e=>{ if(e&&e.name==='AbortError'){ pdfBtn(PDF_BTN_TXT); pdfMsg(''); return; } pdfFails++; if(pdfFails>=2) return pdfFallback(); pdfBtn(SECOND_TAP); pdfMsg(T.shareFail); }); }
+async function pdfTap(){ if(pdfF.sum) return pdfShare(); pdfBtn(T.pdfMaking,true); pdfMsg(T.pdfMaking);
+  try{ await ensurePdf('sum'); } catch(e){ pdfBtn(PDF_BTN_TXT); pdfMsg(T.pdfFail); return; }
+  if(isIOS()&&canShareFile(pdfF.sum)){ pdfBtn(SECOND_TAP); pdfMsg(T.pdfReady); return; }
+  pdfBtn(PDF_BTN_TXT); pdfMsg(''); return pdfShare(); }
+async function pdfDownload(){ const b=G('pdfDl'); if(b){ b.disabled=true; b.textContent=T.pdfMaking; }
+  try{ await ensurePdf('full'); } catch(e){ if(b){ b.disabled=false; b.textContent=DL_TXT; } pdfMsg(T.pdfFail); return; }
+  const u=pdfUrlOf('full'), name=pdfF.full.name, a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  if(b){ b.disabled=false; b.textContent=DL_TXT; } pdfMsg(isIOS()?T.dlIOS(esc(name),u):T.dlOk(esc(name))); }
+
 function reportText(){ const s=student(), p=buildPayload(), c=cnt(), L=[];
   L.push('📊 BURAK ACADEMY','*'+GAME.title+'*',T.tName+': '+(s.name||'-')+' · '+T.tCls+': '+(s.cls||'-'),T.tDate+': '+new Date().toLocaleDateString(T.locale)+' · '+T.tTry+': '+p.attempt+' · '+T.tTime+': '+p.minutes+' '+T.min,'',
     T.tPts+': '+pts, T.rFirst+': '+c.g+'/'+c.n+' · '+T.rTries+': '+c.tries);
   if(c.hn) L.push(T.rBonus+': '+c.hg+'/'+c.hn); if(c.en) L.push(T.rExpl+': '+c.eg+'/'+c.en);
   if(rate) L.push(T.rRate+': '+'⭐'.repeat(rate)); if(sugg) L.push(T.rSugg+': '+sugg);
-  if(p.skipped) L.push('',T.tSkip+p.skipped); if(p.wrong) L.push('',T.tWrong+p.wrong);
-  const ML=[...new Set(misL.map(m=>m.txt))]; if(ML.length) L.push('',T.tMis,...ML.map(t=>'• '+t));
+  L.push('','📋 '+T.rTable+':'); let lg=''; repRows().forEach(([g,lab,keys,b])=>{ const st=stat(keys); if(g!==lg){ L.push('*'+g+'*'); lg=g; } L.push(`• ${b?'💎 ':''}${lab}: ${st.f}/${st.n}${st.d<st.n?' ('+T.rNotDone+')':''}`); });
+  const good=[], weak=[]; if(!CSF) LV.forEach((l,k)=>{ const st=stat(KES?['R'+k,'Q'+k]:['Q'+k]); if(st.d) (st.f===st.n?good:weak).push(l.title); });
+  if(STU&&HWT) CH.forEach((ch,ci)=>{ const st=stat(hwOf(ci).map(([,i])=>'E'+i)); if(st.d&&st.f/st.n<.6) weak.push(T.rRowHW+': '+ch.name); });
+  if(good.length) L.push('',T.rGood+':',...good.map(t=>'✓ '+t)); if(weak.length) L.push('',T.rWeak+':',...weak.map(t=>'↻ '+t));
+  const pc=c.n?c.g/c.n:0; L.push('',T.rAdvT+' '+(pc>=.85?T.rAdv1:pc>=.6?T.rAdv2:T.rAdv3));
+  if(p.skipped) L.push('',T.tSkip+p.skipped);
+  const ML=[...new Set(misL.map(m=>m.txt))]; if(ML.length) L.push('',T.rHardPts+':',...ML.map(t=>'• '+t));
   return L.join('\n'); }
 
 /* ---------- konfeti ---------- */

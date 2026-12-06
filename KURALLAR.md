@@ -68,7 +68,10 @@ There is **one engine and one lesson design** (06.12.2026). The old engine is ke
 - **Other projects (SAT, CSCA, …):** same game design and rules; only language, sources, exam question style and option count follow that exam. These are agreed with the teacher in the first game and added here as a short item. A new curriculum first needs language/label support in the engine (lang.js, both languages), with the cost told to the teacher.
 
 ## 8. Results and site
-- Report (student file only): PDF report → WhatsApp, PDF download, WhatsApp text report. Teacher WhatsApp: 905537978520. The report includes first-try results, tries, 💎 bonus, "Anlattım", the rating and the suggestion.
+- Report (student file only, 06.12.2026), teacher WhatsApp 905537978520:
+  - **📲 WhatsApp (PDF)** = only the **student report** (1 page): name/class/date/time, score tiles (first-try %, points, 💎 bonus, tries), results by section (each topic: classwork, 💎, topic summary question, Ödev by level; chapter summary), 💪 strong ideas / ↻ needs review, ⚠️ points that were hard (hints from wrong answers), not done, 🎯 advice, ⭐ rating + suggestion.
+  - **⬇️ Download (PDF)** = the same report on page 1 + **the whole work in detail** (every question, the right answer, the first wrong choice, tries, explanation).
+  - **💬 WhatsApp text** = the same report as a message.
 - Google Sheet (optional): `RESULTS_URL` = Apps Script (personal Gmail, access "Anyone"), the same URL for all games.
 - Wrong codes: `Exp1-A` analogy, `Exp1-R` real question, `Exp1-Q` easy (`⏰` = time up), `Exp1-H` hard, `Sum1.3` summary gap, `SumQ1` topic summary question, `ChSum-…` / `ChSumQ-…` chapter summary, `E2=C` Ödev, `PastQ` past-exam twin.
 - Site: burakacademy.pages.dev (Cloudflare); folders `yks/`, `cambridge/`, `meb/` (new project → new folder); file names lower-case, hyphenated, no Turkish characters (e.g. `yks/6-9-sera-etkisi-ve-kuresel-isinma-ogrenci.html`).
