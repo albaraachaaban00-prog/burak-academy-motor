@@ -11,7 +11,7 @@ _cm=re.search(r"curriculum:'([^']*)'",_t); CURR=_cm.group(1) if _cm else 'YKS'; 
 FILES=[('kesif','Explore.html','Explore'),('test','Classwork.html','Classwork'),('odev','Homework.html','Homework')] if EN else \
       [('kesif','Keşif.html','Keşif'),('test','Sınıf çalışması.html','Sınıf çalışması'),('odev','Ödev.html','Ödev')]
 if V2: FILES=[('kesif','Teacher.html','Teacher'),('ogr','Student.html','Student')] if EN else [('kesif','Öğretmen.html','Öğretmen'),('ogr','Öğrenci.html','Öğrenci')]
-if V2 and re.search(r'\bconst CHSUM\b',_t): FILES.append(('bolum','Chapter summary.html','Chapter summary') if EN else ('bolum','Bölüm özeti.html','Bölüm özeti'))   # 📚 bölüm özeti ayrı dosya (06.12.2026)
+if V2 and re.search(r'\bconst CHSUM\b',_t): FILES+=([('bolumF','Chapter summary 1 - All ideas.html','Chapter summary 1 · All ideas'),('bolumM','Chapter summary 2 - Main ideas.html','Chapter summary 2 · Main ideas')] if EN else [('bolumF','Bölüm özeti 1 - Bütün fikirler.html','Bölüm özeti 1 · Bütün fikirler'),('bolumM','Bölüm özeti 2 - En önemli fikirler.html','Bölüm özeti 2 · En önemli fikirler')])   # 📚 iki bölüm özeti iki ayrı dosya (06.12.2026)
 LEVELS=('EASY','MEDIUM','HARD') if EN else ('KOLAY','ORTA','ZOR')
 
 # ---------- v2 veri kontrolü ----------
@@ -53,7 +53,8 @@ def check2():
         if not cs.get('full') or not cs.get('main'): err.append('Bölüm özeti: iki özet gerekli — full (bütün fikirler) + main (en önemli fikirler)')
         for j,ln in enumerate(cl):
             if not (0<=ln[2]<len(ln[1])): err.append(f'Bölüm özeti satır {j+1}: cevap şık dışında')
-        for i,Q in enumerate(cs.get('qs') or []): q(f'Bölüm özet sorusu {i+1}',Q)
+        if not cs.get('qsFull') or not (cs.get('qsMain') or cs.get('qs')): err.append('Bölüm özeti: her özetin altında sorular gerekli — qsFull (bütün fikirler) + qsMain (en önemli fikirler)')
+        for i,Q in enumerate((cs.get('qsFull') or [])+(cs.get('qsMain') or cs.get('qs') or [])): q(f'Bölüm özet sorusu {i+1}',Q)
         tl=set(ln[0] for c in d['SUMM'] for ln in c['lines'])
         for ln in cl:
             if ln[0] in tl: err.append('Bölüm özeti konu özetini tekrar ediyor: '+ln[0])
@@ -63,7 +64,7 @@ def check2():
     st=[ln[0]+' '+' '.join(ln[1]) for c in d['SUMM'] for ln in c['lines']]+[ln[0]+' '+' '.join(ln[1]) for ln in (cs and ([x for g in (cs.get('full') or []) for x in g[1]]+(cs.get('main') or [])) or [])]
     QT=lambda Q: (Q or {}).get('q','')+' '+(Q or {}).get('ex','')+' '+' '.join((Q or {}).get('o',[]))+' '+' '.join(str(v) for v in ((Q or {}).get('mis') or {}).values())
     # benzetme kelimesi yalnızca Keşif'in BENZETME bölümünde (an) ve anlatma kartında olur; hiçbir soruda, ipucunda, açıklamada ve özette olmaz (06.12.2026)
-    st+=[QT(c.get('q')) for c in d['CH']]+[QT(Q) for Q in ((cs or {}).get('qs') or [])]+[QT(Q) for Q in d['HW']]
+    st+=[QT(c.get('q')) for c in d['CH']]+[QT(Q) for Q in (((cs or {}).get('qsFull') or [])+((cs or {}).get('qsMain') or (cs or {}).get('qs') or []))]+[QT(Q) for Q in d['HW']]
     st+=[QT({'q':l['q'],'o':l['o'],'mis':l.get('mis')})+' '+l.get('idea','') for l in d['LV']]+[QT(l.get('pq')) for l in d['LV']]+[QT(l.get('hq')) for l in d['LV']]
     for t in st:
         for w in aw:
@@ -75,6 +76,13 @@ def check2():
     if L:
         c=[sum(1 for x in L if x['lvl']==v) for v in LEVELS]; n=len(L)
         print(f'  Ödev: {n} soru · kolay {c[0]} · orta {c[1]} · zor {c[2]}  [hedef ≈50/30/20]')
+        if len(d['CH'])>1:   # konu konu ödev sayfası (06.12.2026): her soruda t = konu indeksi
+            for i,Q in enumerate(L):
+                if not isinstance(Q.get('t'),int) or not (0<=Q['t']<len(d['CH'])): err.append(f'Ödev {i+1}: konu (t) yok/hatalı')
+            for ci in range(len(d['CH'])):
+                cc=[sum(1 for x in L if x.get('t')==ci and x['lvl']==v) for v in LEVELS]
+                print(f'    konu {ci+1}: kolay {cc[0]} · orta {cc[1]} · zor {cc[2]}')
+                if not all(cc): err.append(f'Konu {ci+1} ödevi: kolay, orta ve zor sorunun hepsi olmalı')
     print(f"  v2: {len(d['CH'])} konu · {len(d['LV'])} deney")
     if err: print('\n'.join('✗ '+x for x in err)); sys.exit(f'✗ {len(err)} veri hatası: build yapılmadı')
     print('✓ veri kontrolü: hata yok')
