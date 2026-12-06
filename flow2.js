@@ -7,10 +7,10 @@
    Sonuç ekranı: ⭐ değerlendirme + öneri kutusu → rapor. */
 const app = G('app');
 const PART = (typeof PART_SET!=='undefined') ? PART_SET : 'kesif';
-const KES = PART==='kesif', TST = PART==='test', HWK = PART==='odev', NOSIM = !KES, TIMED = KES, PQ_SEC = 60, LT = 'ABCDE';
+const KES = PART==='kesif', STU = !KES, TST = STU, HWK = false, NOSIM = !KES, TIMED = KES, PQ_SEC = 60, LT = 'ABCDE';
 const addAns=Q=>{ if(Q&&Q.ex&&!/(Cevap|Answer):\s*[A-E]/.test(Q.ex)) Q.ex+=` <b>${LANG==='en'?'Answer':'Cevap'}: ${LT[Q.a]}</b>`; };
-LV.forEach(l=>addAns(l.pq)); CH.forEach(c=>addAns(c.hq)); if(typeof SUMQ!=='undefined') addAns(SUMQ); if(typeof HW!=='undefined') HW.forEach(addAns); if(typeof PYQ!=='undefined') addAns(PYQ);
-const HASPYQ = typeof PYQ!=='undefined' && TST;
+LV.forEach(l=>{ addAns(l.pq); addAns(l.hq); }); CH.forEach(c=>addAns(c.q)); if(typeof SUMQ!=='undefined') addAns(SUMQ); if(typeof HW!=='undefined') HW.forEach(addAns); if(typeof PYQ!=='undefined') addAns(PYQ);
+const HASPYQ = typeof PYQ!=='undefined' && STU;
 const lvRank=e=>{ const i=T.lv.indexOf(e.lvl); return i<0?9:i; };
 const EXQ = (typeof HW!=='undefined'?HW:[]).map((e,i)=>[e,i]).sort((x,y)=>lvRank(x[0])-lvRank(y[0])||x[1]-y[1]).map(x=>x[0]);
 const nLv=(L,i)=>L.filter(x=>x.lvl===T.lv[i]).length;
@@ -49,14 +49,14 @@ details.gem2 > div { padding:0 14px 14px; }
 </style>`);
 
 /* ---------- durum ---------- */
-let pts=0, bonus=0, R={}, first={}, expl={}, sumDone=false, rate=0, sugg='', fbSent=false, wrong=[], misL=[], t0=0, attempt=0, who={name:'',cls:''}, pos=0, curCh=0;
-const GAME = {curriculum:CURR, id:TOPIC.id+(KES?'-kesif':TST?'-sinif':'-odev'), title:TOPIC.no+' '+TOPIC.name+(T.part[PART]?' · '+T.part[PART]:'')};
+let pts=0, bonus=0, R={}, first={}, expl={}, SF={}, sumDone=false, rate=0, sugg='', fbSent=false, wrong=[], misL=[], t0=0, attempt=0, who={name:'',cls:''}, pos=0, curCh=0;
+const GAME = {curriculum:CURR, id:TOPIC.id+(KES?'-kesif':'-ogrenci'), title:TOPIC.no+' '+TOPIC.name+' · '+(KES?T.part.kesif:T.partStu)};
 const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
 const PKEY = 'lab2_prog_'+GAME.id;
-function saveP(){ if(!t0) return; try{ store.set(PKEY, JSON.stringify({pts,bonus,R,first,expl,sumDone,rate,sugg,fbSent,wrong,misL,t0,attempt,curCh,saved:Date.now()})); }catch(e){} }
+function saveP(){ if(!t0) return; try{ store.set(PKEY, JSON.stringify({pts,bonus,R,first,expl,SF,sumDone,rate,sugg,fbSent,wrong,misL,t0,attempt,curCh,saved:Date.now()})); }catch(e){} }
 function loadP(){ try{ const p=JSON.parse(store.get(PKEY)||'null'); return p&&p.t0&&Date.now()-p.saved<14*864e5 ? p : null; }catch(e){ return null; } }
 function clearP(){ try{ localStorage.removeItem(PKEY); }catch(e){} }
-function resetVars(){ pts=0; bonus=0; R={}; first={}; expl={}; sumDone=false; rate=0; sugg=''; fbSent=false; wrong=[]; misL=[]; t0=0; curCh=0; }
+function resetVars(){ pts=0; bonus=0; R={}; first={}; expl={}; SF={}; sumDone=false; rate=0; sugg=''; fbSent=false; wrong=[]; misL=[]; t0=0; curCh=0; }
 function resetAll(){ clearP(); resetVars(); hud(); intro(); }
 function student(){ return who.name||who.cls ? who : {name:(store.get('lab_name')||'').trim(), cls:(store.get('lab_class')||'').trim()}; }
 const RESULTS_URL = '';   // öğretmenin Apps Script linki (…/exec); '' = gönderim kapalı
@@ -109,21 +109,22 @@ function intro(){ pos=-1; drawMap(); const rule=(ic,bg,t)=>`<div class="rule"><b
   ${saved?`<button class="next" id="resume" onclick="resumePlay()" style="background:linear-gradient(135deg,#16a34a,#0891b2)">${T.resume}</button>`:''}
   <button class="next" id="enter" onclick="startPlay()" ${saved?'style="background:#64748b;box-shadow:none"':''}>${saved?T.restart:HWK?T.startHW:T.startLab}</button></div></div>`;
   const s=student(); G('sname').value=s.name; G('sclass').value=s.cls; ['sname','sclass'].forEach(id=>G(id).oninput=()=>nameOk(true)); nameOk(false); fchip(); }
-function startPlay(){ resetVars(); clearP(); attempt=(+store.get('lab_attempts_'+GAME.id)||0)+1; store.set('lab_attempts_'+GAME.id,attempt); t0=Date.now(); hud(); HWK?homework():chapter(0); }
-function resumePlay(){ const p=loadP(); if(!p) return startPlay(); resetVars(); ({pts,bonus,R,first,expl,sumDone,rate,sugg,fbSent,wrong,misL,t0,attempt,curCh}=p);
-  R=R||{}; first=first||{}; expl=expl||{}; wrong=wrong||[]; misL=misL||[]; hud(); if(HWK) return homework(); if(TST&&pracDone()&&!sumDone) return summary(); chapter(curCh||0); }
+function startPlay(){ resetVars(); clearP(); attempt=(+store.get('lab_attempts_'+GAME.id)||0)+1; store.set('lab_attempts_'+GAME.id,attempt); t0=Date.now(); hud(); chapter(0); }
+function resumePlay(){ const p=loadP(); if(!p) return startPlay(); resetVars(); ({pts,bonus,R,first,expl,SF,sumDone,rate,sugg,fbSent,wrong,misL,t0,attempt,curCh}=p);
+  R=R||{}; first=first||{}; expl=expl||{}; SF=SF||{}; wrong=wrong||[]; misL=misL||[]; hud(); if(STU&&pracDone()) return homework(); chapter(curCh||0); }
 
 /* ---------- ilerleme ---------- */
 const expOk = k => KES ? !!(rec('R'+k).ok && rec('Q'+k).ok) : !!(rec('R'+k).ok && rec('Q'+k).ok);
-const chDone = ci => chK(ci).every(expOk) && (!KES || !!expl[ci]);
+const sumOk = ci => (CH[ci].cards||[]).every(c=>SUMM[c].lines.every((_,j)=>SF[c+'_'+j])) && (!CH[ci].q || rec('S'+ci).ok);
+const chDone = ci => chK(ci).every(expOk) && (KES ? (!CH[ci].explain || !!expl[ci]) : sumOk(ci));
 const pracDone = () => CH.every((_,ci)=>chDone(ci)) && (!HASPYQ || rec('P').ok);
-const ITEMS = KES ? ['labs','end'] : TST ? ['labs','final','end'] : ['hw','end'];
+const ITEMS = KES ? ['labs','end'] : ['labs','hw','end'];
 function drawMap(){ const m=G('map'); const nd=CH.filter((_,ci)=>chDone(ci)).length, hwd=EXQ.filter((_,i)=>rec('E'+i).ok).length;
   const PM={labs:[KES?'🔍':'✏️',KES?T.mapLabs2:T.mapPrac2,nd===CH.length,`${nd}/${CH.length}`], final:['📋',T.mapSum2,sumDone,''], hw:['📝',T.mapHW2,hwd===EXQ.length,`${hwd}/${EXQ.length}`], end:['🏆',T.mapEnd2,pos===ITEMS.length-1,'']};
   m.innerHTML=ITEMS.map((t,i)=>{ const [ic,nm,dn,sub]=PM[t]; return `<button class="node big ${dn?'done':''} ${i===pos?'cur':''}" data-i="${i}" title="${nm}">${ic}<small class="lb">${i+1}. ${nm}${sub?' · '+sub:''}</small></button>`; }).join('');
   m.querySelectorAll('.node').forEach(b=>b.onclick=()=>goTo(+b.dataset.i)); }
 function goTo(i){ if(!t0){ popText(T.needName); return; } clearT(); const t=ITEMS[i];
-  if(t==='labs') chapter(curCh); else if(t==='final') summary(); else if(t==='hw') homework(); else end(); }
+  if(t==='labs') chapter(curCh); else if(t==='hw') homework(); else end(); }
 function fchip(){ let b=G('fchip'); if(!b){ b=document.createElement('button'); b.id='fchip'; b.className='fchip';
     b.onclick=()=>{ const t=app.querySelector('[data-todo="1"]'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }; document.body.appendChild(b); }
   const n=app.querySelectorAll('[data-todo="1"]').length; b.style.display=n?'':'none'; b.textContent=T.next(n); }
@@ -131,19 +132,19 @@ function refresh(){ drawMap(); fchip(); QSA('.ctab').forEach(b=>{ const j=+b.dat
 
 /* ---------- konu sayfası (Keşif ve Sınıf çalışması) ---------- */
 function chapter(ci){ clearT(); Object.keys(PQT).forEach(pqStop); curCh=ci; pos=0; const C=CH[ci], ks=chK(ci), last=ci===CH.length-1; drawMap(); saveP();
-  const nextBtn = !last ? T.nextTopic(CH[ci+1].num+' '+CH[ci+1].name) : KES ? T.toEnd : T.toSum;
+  const nextBtn = !last ? T.nextTopic(CH[ci+1].num+' '+CH[ci+1].name) : KES ? T.toEnd : T.toHW;
   app.innerHTML = (ONE?'':`<div class="ctabs">${CH.map((c,j)=>`<button class="ctab ${j===ci?'on':''}" data-c="${j}" style="--c:${c.c}"><b>${chDone(j)?'✓ ':''}${c.num}</b><span>${c.name}</span><small>${KES?T.topicLv:T.topicLvT}</small></button>`).join('')}</div>`)
    + ks.map(k=>`<div class="card" id="ex${k}" data-todo="${expOk(k)?0:1}" style="margin-top:12px"></div>`).join('')
-   + (KES&&C.hq?`<details class="gem2" id="gem${ci}" ${rec('H'+ci).ok?'':''}><summary>${T.hardBox}</summary><div><p class="mi" style="margin:0 0 4px;font-size:13.5px">${T.hardNote}</p><div id="hqb${ci}"></div></div></details>`:'')
    + (KES&&C.explain?`<div class="card" id="expl${ci}" data-todo="${expl[ci]?0:1}"></div>`:'')
-   + (TST&&last&&HASPYQ?`<div class="card" id="pyqc" data-todo="${rec('P').ok?0:1}"></div>`:'')
+   + (STU&&last&&HASPYQ?`<div class="card" id="pyqc" data-todo="${rec('P').ok?0:1}"></div>`:'')
+   + (STU?`<div class="card" id="tsum${ci}" data-todo="${sumOk(ci)?0:1}"></div>`:'')
    + `<div class="card"><div class="body"><button class="next" id="pgnext">${nextBtn}</button></div></div>`;
   ks.forEach(k=>KES?buildExp(k):buildPrac(k));
-  if(KES&&C.hq) askQ(G('hqb'+ci),'H'+ci,C.hq,{exam:true,tag:T.hardTag+' · '+STYLE_TAG,c:'#be123c',bonus:true,code:'Top'+(ci+1)+'-H',onDone:refresh});
   if(KES&&C.explain) explCard(ci);
-  if(TST&&last&&HASPYQ) pyqCard();
+  if(STU&&last&&HASPYQ) pyqCard();
+  if(STU) topicSum(ci);
   app.querySelectorAll('.ctab').forEach(b=>b.onclick=()=>chapter(+b.dataset.c));
-  G('pgnext').onclick=()=>{ if(!last) chapter(ci+1); else if(KES) end(); else summary(); };
+  G('pgnext').onclick=()=>{ if(!last) chapter(ci+1); else if(KES) end(); else homework(); };
   fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
 const expHead=k=>{ const l=LV[k]; return `<div class="top"><span class="lvl" style="background:${col(l.part)}">${T.expLv} ${k+1}</span><h2>${l.title}</h2></div>`; };
 const done1=k=>{ const el=G('ex'+k); if(el&&expOk(k)) el.dataset.todo='0'; refresh(); };
@@ -175,7 +176,9 @@ function buildExp(k){ const l=LV[k], a=l.an||{}, el=G('ex'+k), S=SIM[k]||{};
   if(TIMED) tmrSetup(k); }
 /* Sınıf çalışması: deneysiz — aynı soru + kolay soru */
 function buildPrac(k){ const l=LV[k], el=G('ex'+k);
-  el.innerHTML=expHead(k)+`<div class="body"><div id="rq${k}"></div><div id="pq${k}" style="margin-top:14px"></div></div>`;
+  el.innerHTML=expHead(k)+`<div class="body"><div id="rq${k}"></div><div id="pq${k}" style="margin-top:14px"></div></div>`
+   +(l.hq?`<details class="gem2"><summary>${T.hardBox}</summary><div><p class="mi" style="margin:0 0 4px;font-size:13.5px">${T.hardNote}</p><div id="hqb${k}"></div></div></details>`:'');
+  if(l.hq) askQ(G('hqb'+k),'H'+k,l.hq,{exam:true,tag:T.hardTag+' · '+STYLE_TAG,c:'#be123c',bonus:true,code:`Exp${k+1}-H`,onDone:refresh});
   askQ(G('rq'+k),'R'+k,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},{tag:T.predTagAna,c:'#7c3aed',code:`Exp${k+1}-R`,onDone:()=>done1(k)});
   askQ(G('pq'+k),'Q'+k,l.pq,{exam:true,tag:T.easyTag+' · '+STYLE_TAG,c:'#0891b2',code:`Exp${k+1}-Q`,onDone:()=>done1(k)}); }
 
@@ -206,21 +209,20 @@ function pyqCard(){ const P=PYQ, s=P.src||{}, el=G('pyqc');
 const sumCards=list=>list.map(([c,k])=>`<div class="scard" style="--c:${c.c}"><div class="sh"><span class="sn">${k+1}</span><b>${c.t}</b></div>
   <svg viewBox="0 0 200 115" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">${c.pic}</svg>
   ${c.lines.map((ln,j)=>`<div class="sline" id="sl${k}_${j}"><span>${ln[0]}</span> <span class="blank">?</span><div class="sopts">${ln[1].map((o,q)=>`<button data-k="${k}" data-j="${j}" data-q="${q}">${o}</button>`).join('')}</div></div>`).join('')}</div>`).join('');
-function summary(){ clearT(); pos=1; drawMap(); const n=SUMM.reduce((a,c)=>a+c.lines.length,0); let got=0;
-  app.innerHTML=`<div class="card"><div class="top"><span class="lvl" style="background:#14213d">${T.sumAllLv}</span><h2>${TOPIC.no} ${TOPIC.name}${T.ideas}</h2></div><div class="body">
-   <p class="mi">${T.sumIntro(n)}</p><div class="sbar"><div id="sfill"></div></div><div class="sgrid">${sumCards(SUMM.map((c,k)=>[c,k]))}</div>
-   <div id="sq" data-todo="1"></div><button class="next" id="sgo">${T.toEnd2}</button></div></div>`;
-  const fin=()=>{ if(typeof SUMQ==='undefined'||rec('S').ok){ sumDone=true; G('sq').dataset.todo='0'; hud(); refresh(); } };
-  app.querySelectorAll('.sopts button').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k, j=+b.dataset.j, q=+b.dataset.q, ln=SUMM[k].lines[j], row=G(`sl${k}_${j}`);
+function topicSum(ci){ const C=CH[ci], el=G('tsum'+ci), cards=C.cards||[]; const n=cards.reduce((a,k)=>a+SUMM[k].lines.length,0);
+  el.innerHTML=`<div class="top"><span class="lvl" style="background:#14213d">${T.sumTopic}</span><h2>${C.num} ${C.name}${T.ideas}</h2></div><div class="body">
+   <p class="mi">${T.sumIntro(n)}</p><div class="sbar"><div id="sfill${ci}"></div></div><div class="sgrid">${sumCards(cards.map(k=>[SUMM[k],k]))}</div><div id="sq${ci}"></div></div>`;
+  const got=()=>cards.reduce((a,k)=>a+SUMM[k].lines.filter((_,j)=>SF[k+'_'+j]).length,0), bar=()=>{ G('sfill'+ci).style.width=(n?got()/n*100:100)+'%'; };
+  const fin=()=>{ if(sumOk(ci)){ el.dataset.todo='0'; hud(); refresh(); } };
+  cards.forEach(k=>SUMM[k].lines.forEach((ln,j)=>{ if(SF[k+'_'+j]){ const row=G(`sl${k}_${j}`); row.classList.add('ok'); row.querySelector('.blank').textContent=ln[1][ln[2]]; } })); bar();
+  el.querySelectorAll('.sopts button').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k, j=+b.dataset.j, q=+b.dataset.q, ln=SUMM[k].lines[j], row=G(`sl${k}_${j}`);
     if(row.classList.contains('ok')) return;
     if(q!==ln[2]){ b.classList.add('no'); b.disabled=true; const code='Sum'+(k+1)+'.'+(j+1); if(!wrong.includes(code)) wrong.push(code); hud(); return; }
-    row.classList.add('ok'); row.querySelector('.blank').textContent=ln[1][q]; got++; G('sfill').style.width=(got/n*100)+'%'; });
-  if(typeof SUMQ!=='undefined') askQ(G('sq'),'S',SUMQ,{exam:true,tag:T.sumqTag+' · '+STYLE_TAG,c:'#e8590c',code:'SumQ',onDone:fin}); else fin();
-  if(rec('S').ok) fin();
-  G('sgo').onclick=end; fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
+    row.classList.add('ok'); row.querySelector('.blank').textContent=ln[1][q]; SF[k+'_'+j]=true; bar(); hud(); fin(); });
+  if(C.q) askQ(G('sq'+ci),'S'+ci,C.q,{exam:true,tag:T.sumqTag+' · '+STYLE_TAG,c:'#e8590c',code:'SumQ'+(ci+1),onDone:fin}); }
 
 /* ---------- 📝 Ödev (tek set: kolay → orta → zor) ---------- */
-function homework(){ clearT(); pos=0; drawMap(); const n=EXQ.length;
+function homework(){ clearT(); pos=1; drawMap(); const n=EXQ.length;
   app.innerHTML=`<div class="card"><div class="top"><span class="lvl" style="background:#e5484d">${T.hwTitle}</span><h2>${TOPIC.no} ${TOPIC.name} · ${n}${T.qWord}</h2></div><div class="body"><p class="mi">${T.hwIntro}</p></div></div>`
    + EXQ.map((e,i)=>`<div class="card" id="eq${i}" data-todo="${rec('E'+i).ok?0:1}"><div class="body" id="eb${i}"></div></div>`).join('')
    + `<div class="card"><div class="body"><button class="next" id="enb">${T.toEnd2}</button></div></div>`;
@@ -230,20 +232,20 @@ function homework(){ clearT(); pos=0; drawMap(); const n=EXQ.length;
 
 /* ---------- sonuç: sayım + ⭐ değerlendirme + rapor ---------- */
 function scored(){ const L=[]; // [key, başlık, soru, renk]
-  if(HWK) EXQ.forEach((e,i)=>L.push(['E'+i,`${T.qHW} ${i+1} · ${e.lvl}`,e,e.c]));
-  else { LV.forEach((l,k)=>{ if(KES) (l.an&&l.an.qs||[]).forEach((Q,j)=>L.push([`A${k}_${j}`,`${T.exp} ${k+1} · ${T.qAna} ${j+1}`,Q,'#ca8a04']));
+  { LV.forEach((l,k)=>{ if(KES) (l.an&&l.an.qs||[]).forEach((Q,j)=>L.push([`A${k}_${j}`,`${T.exp} ${k+1} · ${T.qAna} ${j+1}`,Q,'#ca8a04']));
       L.push(['R'+k,`${T.exp} ${k+1} · ${T.qReal}`,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},'#1d4ed8']); L.push(['Q'+k,`${T.exp} ${k+1} · ${T.qEasy}`,l.pq,'#0891b2']); });
-    if(HASPYQ) L.push(['P',T.pyqTitle,PYQ,'#1d4ed8']); if(TST&&typeof SUMQ!=='undefined') L.push(['S',T.qSum,SUMQ,'#e8590c']); }
+    if(STU) CH.forEach((c,ci)=>{ if(c.q) L.push(['S'+ci,`${T.qSum} · ${c.num}`,c.q,'#e8590c']); }); if(HASPYQ) L.push(['P',T.pyqTitle,PYQ,'#1d4ed8']);
+    if(STU) EXQ.forEach((e,i)=>L.push(['E'+i,`${T.qHW} ${i+1} · ${e.lvl}`,e,e.c])); }
   return L; }
-const hardL=()=>KES?CH.map((c,ci)=>c.hq?['H'+ci,`${T.qHard} · ${c.num}`,c.hq,'#be123c']:null).filter(Boolean):[];
+const hardL=()=>STU?LV.map((l,k)=>l.hq?['H'+k,`${T.exp} ${k+1} · ${T.qHard}`,l.hq,'#be123c']:null).filter(Boolean):[];
 const cnt=()=>{ const L=scored(), H=hardL(); return {n:L.length, g:L.filter(([k])=>R[k]&&R[k].f===true).length, d:L.filter(([k])=>R[k]&&R[k].ok).length,
   hn:H.length, hg:H.filter(([k])=>R[k]&&R[k].f===true).length, en:KES?CH.filter(c=>c.explain).length:0, eg:KES?CH.filter((c,ci)=>c.explain&&expl[ci]).length:0,
   tries:L.reduce((a,[k])=>a+(R[k]?R[k].t:0),0)}; };
-function notDone(){ const a=scored().filter(([k])=>!(R[k]&&R[k].ok)).map(([,t])=>t); if(TST&&!sumDone) a.push('Summary'); if(KES) CH.forEach((c,ci)=>{ if(c.explain&&!expl[ci]) a.push('Explain '+c.num); }); return a.join(', '); }
+function notDone(){ const a=scored().filter(([k])=>!(R[k]&&R[k].ok)).map(([,t])=>t); if(STU) CH.forEach((c,ci)=>{ if(!sumOk(ci)) a.push('Summary '+c.num); }); if(KES) CH.forEach((c,ci)=>{ if(c.explain&&!expl[ci]) a.push('Explain '+c.num); }); return a.join(', '); }
 function buildPayload(){ const s=student(), c=cnt();
   return {curriculum:GAME.curriculum, game:GAME.title, name:s.name, cls:s.cls, attempt, minutes:Math.max(1,Math.round((Date.now()-t0)/60000)),
     stars:c.hn?`💎 ${c.hg}/${c.hn}`:'-', points:pts, finalCheck:`First try ${c.g}/${c.n} · Tries ${c.tries}`+(c.en?` · Explained ${c.eg}/${c.en}`:''),
-    exam:HWK?`${c.g}/${c.n}`:'-', skipped:notDone(), wrong:wrong.join(', '), misconceptions:[...new Set(misL.map(m=>m.txt))].join(' | '),
+    exam:STU&&EXQ.length?`${EXQ.filter((_,i)=>R['E'+i]&&R['E'+i].f===true).length}/${EXQ.length}`:'-', skipped:notDone(), wrong:wrong.join(', '), misconceptions:[...new Set(misL.map(m=>m.txt))].join(' | '),
     rating:rate||'', suggestion:sugg||''}; }
 function sendResults(){ const url=resultsUrl(); if(!url) return Promise.resolve(null);
   const ctl=('AbortController' in window)?new AbortController():null; let tm; const to=new Promise(r=>{ tm=setTimeout(()=>{ ctl&&ctl.abort(); r(false); },8000); });
@@ -257,7 +259,7 @@ function end(){ pdfReset(); clearT(); pos=ITEMS.length-1; drawMap(); const c=cnt
    <h2>${title}!</h2><div class="sub">${[`⭐ ${pts}${T.pts}`, T.endFirst(c.g,c.n), c.hn?T.endBonus(c.hg,c.hn):'', c.en?T.endExpl(c.eg,c.en):''].filter(Boolean).join(' · ')}</div>
    <div class="fbk2" id="fbk"></div>
    <div class="sendbox no-pdf">${pdfBoxHTML()}</div>
-   ${KES||TST?`<div style="margin-top:14px;font-weight:800;font-size:14px;letter-spacing:1.5px;color:#64748b">${T.mainIdeas}</div>${LV.map((l,k)=>`<div class="li"><span class="d" style="background:${col(l.part)}">${k+1}</span><span>${l.idea}</span></div>`).join('')}`:''}
+   ${true?`<div style="margin-top:14px;font-weight:800;font-size:14px;letter-spacing:1.5px;color:#64748b">${T.mainIdeas}</div>${LV.map((l,k)=>`<div class="li"><span class="d" style="background:${col(l.part)}">${k+1}</span><span>${l.idea}</span></div>`).join('')}`:''}
    <button class="next" onclick="resetAll()">${T.again}</button></div></div>`;
   fbBox(); confetti(120); fchip(); window.scrollTo({top:0,behavior:'smooth'}); saveP(); }
 function fbBox(){ const el=G('fbk'); if(fbSent){ el.innerHTML=`<b>${T.rateTitle}</b><div class="fb ok">${T.rateThanks} ${'⭐'.repeat(rate)}</div>`; return; }

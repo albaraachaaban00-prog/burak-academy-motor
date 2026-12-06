@@ -10,6 +10,7 @@ V2=bool(re.search(r"\bv:\s*2\b",_t))   # v2 ders akışı (06.12.2026): flow2.js
 _cm=re.search(r"curriculum:'([^']*)'",_t); CURR=_cm.group(1) if _cm else 'YKS'; EN=CURR=='Cambridge'
 FILES=[('kesif','Explore.html','Explore'),('test','Classwork.html','Classwork'),('odev','Homework.html','Homework')] if EN else \
       [('kesif','Keşif.html','Keşif'),('test','Sınıf çalışması.html','Sınıf çalışması'),('odev','Ödev.html','Ödev')]
+if V2: FILES=[('kesif','Explore.html','Explore'),('ogr','Classwork and Homework.html','Classwork and Homework')] if EN else [('kesif','Keşif.html','Keşif'),('ogr','Sınıf çalışması ve Ödev.html','Sınıf çalışması ve Ödev')]
 LEVELS=('EASY','MEDIUM','HARD') if EN else ('KOLAY','ORTA','ZOR')
 
 # ---------- v2 veri kontrolü ----------
@@ -35,10 +36,10 @@ def check2():
         if not a.get('qs'): err.append(e+': benzetme soruları (an.qs) yok')
         for j,Q in enumerate(a.get('qs') or []): q(f'{e} benzetme sorusu {j+1}',Q,ex=False)
         if not a.get('link'): err.append(e+': an.link yok')
-        q(e+' kolay soru',l.get('pq'))
+        q(e+' kolay soru',l.get('pq')); q(e+' 💎 zor soru',l.get('hq'))
     for i,c in enumerate(d['CH']):
-        if c.get('hq'): q(f'Konu {i+1} 💎 zor soru',c['hq'])
-        else: err.append(f'Konu {i+1}: 💎 hq yok')
+        if not c.get('cards'): err.append(f'Konu {i+1}: özet kartları (cards) yok')
+        q(f'Konu {i+1} özet sorusu',c.get('q'))
         x=c.get('explain') or {}
         if not x.get('p') or len(x.get('w') or [])!=3: err.append(f'Konu {i+1}: explain {{p, w:[3 kelime]}} eksik')
     for i,c in enumerate(d['SUMM']):

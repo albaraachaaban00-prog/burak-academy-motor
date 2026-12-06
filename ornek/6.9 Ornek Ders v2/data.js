@@ -1,5 +1,5 @@
 /* ÖRNEK DERS v2 (06.12.2026): 2 konu, her konuda 1 deney — motor değişikliklerini ucuza denemek için.
-   Akış: 🤔 ilk soru (puansız) → 💡 BENZETME (basit durumlar + sorular) → 🔬 GERÇEK (deney + aynı soru) → ✏️ kolay soru → 💎 bonus + 🗣️ anlat */
+   Keşif (öğretmen): 🤔 ilk soru → 💡 BENZETME → 🔬 GERÇEK (+ aynı soru) → ✏️ kolay soru → 🗣️ anlat. Öğrenci dosyası: her deneyin soruları + 💎 zor soru → konu özeti + özet sorusu → en sonda Ödev */
 const TOPIC = {no:'6.9', name:'Sera Etkisi (ÖRNEK v2)', id:'6-9-ornek-v2', welcome:'İklim Laboratuvarına hoş geldiniz! 🌍', badge:'İklim', icon:'🌍', curriculum:'YKS', v:2};
 const LV = [
  {part:'B', title:'Sera gazları Dünya’yı nasıl ısıtır?',
@@ -16,7 +16,9 @@ const LV = [
   idea:"Sera gazları (su buharı, CO₂, metan…) yeryüzünün yaydığı ısının bir kısmını tutar: buna <b>sera etkisi</b> denir. Sera gazı <b>arttıkça</b> Dünya'nın ortalama sıcaklığı <b>artar</b>.",
   pq:{q:"Sera etkisi ile ilgili;<br>I. Güneş ışınlarının bir kısmı uzaya yansır.<br>II. Sera gazları yeryüzünün yaydığı ısının bir kısmını tutar.<br>III. Sera gazı miktarı artarsa ortalama sıcaklık azalır.<br>yargılarından hangileri doğrudur?", o:ROM('I','II','I,II','I,III','I,II,III'), a:2,
    ex:"I ve II doğru. III yanlış: sera gazı arttıkça daha çok ısı tutulur, ortalama sıcaklık <b>artar</b>.",
-   mis:{0:'Sera gazları ısıya ne yapıyordu? Montu düşünün.',1:'Güneş ışınlarının hepsi yeryüzünde mi kalır?',3:'Mont sayısı artınca üşür müsünüz?',4:'Mont sayısı artınca üşür müsünüz?'}}},
+   mis:{0:'Sera gazları ısıya ne yapıyordu? Montu düşünün.',1:'Güneş ışınlarının hepsi yeryüzünde mi kalır?',3:'Mont sayısı artınca üşür müsünüz?',4:'Mont sayısı artınca üşür müsünüz?'}},
+  hq:{q:"Sera etkisi sayesinde Dünya'nın ortalama sıcaklığı yaklaşık 14 °C'dir. Sera etkisi olmasaydı bu sıcaklık yaklaşık −18 °C olurdu.<br>Buna göre, sera etkisi Dünya'nın ortalama sıcaklığını yaklaşık kaç °C artırır?", o:['4','14','18','32','36'], a:3,
+   ex:"Fark: 14 − (−18) = 14 + 18 = <b>32 °C</b>.", mis:{0:'Negatif sayıdan çıkarırken işarete dikkat edin.',1:'Soru ortalama sıcaklığı değil, farkı soruyor.',2:'Soru −18’i değil, iki sıcaklığın farkını soruyor.',4:'14 + 18 işlemini tekrar yapın.'}}},
  {part:'C', title:'Nedenler ve tedbirler',
   q:'Bir bölgedeki ormanlar kesilirse atmosferdeki karbondioksit miktarı ne olur?', o:['Artar.','Değişmez.','Azalır.'], a:0,
   mis:{1:'Küvette gider tıkanınca su seviyesi değişiyor muydu?',2:'Ağaçlar CO₂’yi emer. Gider tıkanınca su azalır mı?'},
@@ -31,21 +33,27 @@ const LV = [
   idea:"<b>Nedenler</b> (artırır): baca, egzoz ve ısınma gazları, orman kesimi, aşırı hayvancılık. <b>Tedbirler</b> (azaltır): yenilenebilir enerji, toplu taşıma, geri dönüşüm, ağaçlandırma, ısı yalıtımı.",
   pq:{q:"I. Araç kullanımının artması<br>II. Ormanların kesilmesi<br>III. Yenilenebilir enerji kullanımının artması<br>durumlarından hangileri küresel ısınmayı artırır?", o:ROM('I','III','I,II','II,III','I,II,III'), a:2,
    ex:"Egzoz gazları (I) musluğu açar; orman kesimi (II) gideri tıkar. Yenilenebilir enerji (III) bir <b>tedbirdir</b>.",
-   mis:{0:'Orman kesimi gideri tıkar mı?',1:'Yenilenebilir enerji musluğu açar mı, kısar mı?',3:'Yenilenebilir enerji musluğu açar mı, kısar mı?',4:'Yenilenebilir enerji musluğu açar mı, kısar mı?'}}}
-];
-const CH = [
- {name:'Sera Etkisi', num:'6.9.1', from:0, to:0, c:'#e8590c',
-  hq:{q:"Sera etkisi sayesinde Dünya'nın ortalama sıcaklığı yaklaşık 14 °C'dir. Sera etkisi olmasaydı bu sıcaklık yaklaşık −18 °C olurdu.<br>Buna göre, sera etkisi Dünya'nın ortalama sıcaklığını yaklaşık kaç °C artırır?", o:['4','14','18','32','36'], a:3,
-   ex:"Fark: 14 − (−18) = 14 + 18 = <b>32 °C</b>.", mis:{0:'Negatif sayıdan çıkarırken işarete dikkat edin.',1:'Soru ortalama sıcaklığı değil, farkı soruyor.',2:'Soru −18’i değil, iki sıcaklığın farkını soruyor.',4:'14 + 18 işlemini tekrar yapın.'}},
-  explain:{p:'Montu kullanarak sera etkisini bir arkadaşınıza anlatın: sera gazları ne yapar, artınca ne olur?', w:['sera gazı','ısı','mont']}},
- {name:'Nedenler ve Tedbirler', num:'6.9.2', from:1, to:1, c:'#7c3aed',
+   mis:{0:'Orman kesimi gideri tıkar mı?',1:'Yenilenebilir enerji musluğu açar mı, kısar mı?',3:'Yenilenebilir enerji musluğu açar mı, kısar mı?',4:'Yenilenebilir enerji musluğu açar mı, kısar mı?'}},
   hq:{q:'Hayvancılık faaliyetlerinin artması ve ısı yalıtımının yaygınlaşması küresel ısınmayı nasıl etkiler?', cols:['Hayvancılığın artması','Isı yalıtımı'],
    o:TBO(['Artırır','Azaltır','Etkilemez'],'00','21','01','10','22'), a:2,
    ex:"Hayvancılık <b>metan</b> salar → musluk açılır → artırır. Isı yalıtımı yakılan yakıtı azaltır → musluk kısılır → azaltır.",
-   mis:{0:'Isı yalıtımı daha çok mu, daha az mı yakıt yaktırır?',1:'Hayvancılık hangi gazı salar?',3:'Hayvancılık hangi gazı salar?',4:'İkisi de gaz miktarını etkiler.'}},
+   mis:{0:'Isı yalıtımı daha çok mu, daha az mı yakıt yaktırır?',1:'Hayvancılık hangi gazı salar?',3:'Hayvancılık hangi gazı salar?',4:'İkisi de gaz miktarını etkiler.'}}}
+];
+const CH = [
+ {name:'Sera Etkisi', num:'6.9.1', from:0, to:0, c:'#e8590c', cards:[0],
+  q:{q:"Sera etkisi ile ilgili;<br>I. Güneş ışınlarının bir kısmı uzaya yansır.<br>II. Sera gazları yeryüzünün yaydığı ısının bir kısmını tutar.<br>III. Isıyı tutan ana gaz oksijendir.<br>IV. Sera gazı arttıkça ortalama sıcaklık artar.<br>yargılarından hangileri doğrudur?",
+   o:['I ve II','II ve III','I, II ve IV','II, III ve IV','I, II, III ve IV'], a:2,
+   ex:"I, II ve IV doğru. III yanlış: ısıyı tutan gazlar <b>sera gazlarıdır</b> (su buharı, CO₂, metan…), oksijen değil.",
+   mis:{0:'Mont kalınlaşınca ne oluyordu?',1:'Güneş ışınlarının hepsi yerde mi kalır?',3:'Oksijen bir sera gazı mı?',4:'Oksijen bir sera gazı mı?'}},
+  explain:{p:'Montu kullanarak sera etkisini bir arkadaşınıza anlatın: sera gazları ne yapar, artınca ne olur?', w:['sera gazı','ısı','mont']}},
+ {name:'Nedenler ve Tedbirler', num:'6.9.2', from:1, to:1, c:'#7c3aed', cards:[1],
+  q:{q:"I. Baca ve egzoz gazları küresel ısınmayı artırır.<br>II. Orman kesimi küresel ısınmayı azaltır.<br>III. Toplu taşıma ve geri dönüşüm birer tedbirdir.<br>IV. Ağaçlandırma atmosferdeki CO₂'yi azaltır.<br>Yukarıdaki yargılardan hangileri doğrudur?",
+   o:['I ve III','II ve IV','I, III ve IV','II, III ve IV','I, II, III ve IV'], a:2,
+   ex:"I, III ve IV doğru. II yanlış: orman kesimi gideri tıkar, küresel ısınmayı <b>artırır</b>.",
+   mis:{0:'Ağaçlar CO₂ ile ne yapar?',1:'Baca gazları musluğu açar mı?',3:'Orman kesimi gideri açar mı, tıkar mı?',4:'Orman kesimi gideri açar mı, tıkar mı?'}},
   explain:{p:'Küveti kullanarak küresel ısınmanın nedenlerini ve tedbirlerini bir arkadaşınıza anlatın.', w:['musluk','orman','tedbir']}}
 ];
-/* 📋 özet (yalnızca Sınıf çalışmasında) */
+/* 📋 özet kartları: her konunun sonunda (CH.cards) + konu özet sorusu (CH.q) — yalnızca öğrenci dosyasında */
 const earth=(y,c='#16a34a')=>`<path d="M0 ${y} Q100 ${y-14} 200 ${y} L200 115 L0 115 Z" fill="${c}"/>`;
 const SUMM = [
  {t:'Sera etkisi', c:'#e8590c',
@@ -55,10 +63,6 @@ const SUMM = [
   pic:`<rect width="200" height="115" fill="#f5f3ff"/>${earth(100,'#a3a3a3')}<text x="14" y="88" font-size="28">🏭</text><text x="58" y="88" font-size="28">🪓</text><text x="110" y="88" font-size="28">🚌</text><text x="152" y="88" font-size="28">🌳</text>`,
   lines:[['Baca, egzoz, ısınma gazları →',['musluğu açar','musluğu kısar'],0],['Orman kesimi →',['gideri açar','gideri tıkar'],1],['Toplu taşıma, geri dönüşüm →',['tedbirdir','nedendir'],0],['Ağaçlandırma CO₂’yi →',['artırır','azaltır'],1]]}
 ];
-const SUMQ = {q:"I. Sera gazları yeryüzünün yaydığı ısının bir kısmını tutar.<br>II. Sera gazı arttıkça ortalama sıcaklık artar.<br>III. Orman kesimi küresel ısınmayı azaltır.<br>IV. Toplu taşıma küresel ısınmaya karşı bir tedbirdir.<br>Yukarıdaki yargılardan hangileri doğrudur?",
- o:['I ve II','I ve III','I, II ve IV','II, III ve IV','I, II, III ve IV'], a:2,
- ex:"I, II ve IV doğru. III yanlış: orman kesimi gideri tıkar, küresel ısınmayı <b>artırır</b>.",
- mis:{0:'Toplu taşıma musluğu kısar mı?',1:'Orman kesimi gideri açar mı, tıkar mı?',3:'Orman kesimi gideri açar mı, tıkar mı?',4:'Orman kesimi gideri açar mı, tıkar mı?'}};
 /* 📝 ödev: tek set — her fikir en az 1 soruda; 2 kolay, 1 orta, 1 zor */
 const K='#16a34a', O='#e8590c', Z='#e5484d';
 const HW = [
