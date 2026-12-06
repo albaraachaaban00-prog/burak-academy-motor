@@ -5,11 +5,57 @@ rd=lambda p: open(p,encoding='utf-8').read()
 # konu adı data.js'teki TOPIC'ten okunur (build.py artık değiştirilmez)
 _t=rd(os.path.join(D,'data.js')); _no=re.search(r"no:'([^']*)'",_t).group(1); _nm=re.search(r"name:'([^']*)'",_t).group(1)
 NAME=f'{_no} {_nm}'
+V2=bool(re.search(r"\bv:\s*2\b",_t))   # v2 ders akışı (06.12.2026): flow2.js + lang2.js
 # müfredat (data.js → TOPIC.curriculum): YKS / MEB → Türkçe dosyalar · Cambridge → İngilizce dosyalar (ekran yazıları: motor/lang.js)
 _cm=re.search(r"curriculum:'([^']*)'",_t); CURR=_cm.group(1) if _cm else 'YKS'; EN=CURR=='Cambridge'
 FILES=[('kesif','Explore.html','Explore'),('test','Classwork.html','Classwork'),('odev','Homework.html','Homework')] if EN else \
       [('kesif','Keşif.html','Keşif'),('test','Sınıf çalışması.html','Sınıf çalışması'),('odev','Ödev.html','Ödev')]
 LEVELS=('EASY','MEDIUM','HARD') if EN else ('KOLAY','ORTA','ZOR')
+
+# ---------- v2 veri kontrolü ----------
+def check2():
+    if not shutil.which('node'): print('! node yok: veri kontrolü atlandı'); return
+    js=rd(os.path.join(M,'qhelp.js'))+'\n'+_t+"\nconsole.log(JSON.stringify({LV,CH,SUMM,SUMQ:typeof SUMQ!=='undefined'?SUMQ:null,HW:typeof HW!=='undefined'?HW:[],PYQ:typeof PYQ!=='undefined'?PYQ:null}))"
+    r=subprocess.run(['node','-e',js],capture_output=True,text=True)
+    if r.returncode: print(r.stderr); sys.exit('✗ data.js çalışmıyor')
+    d=json.loads(r.stdout); err=[]
+    def q(name,Q,ex=True):
+        if not Q: err.append(name+': yok'); return
+        if not (0<=Q.get('a',-1)<len(Q.get('o',[]))): err.append(name+': cevap şık dışında')
+        if ex and not Q.get('ex'): err.append(name+': açıklama (ex) yok')
+        for k in (Q.get('mis') or {}):
+            if int(k)==Q['a']: err.append(name+': doğru şıkka ipucu (mis) yazılmış')
+        if Q.get('cols'):
+            for j,o in enumerate(Q['o']):
+                if len(o.split(' · '))!=len(Q['cols']): err.append(f'{name}: şık {j} sütun sayısı yanlış')
+    for i,l in enumerate(d['LV']):
+        e=f'Deney {i+1}'; q(e+' ilk/tekrar soru',l,ex=False)
+        if not l.get('idea'): err.append(e+': idea yok')
+        a=l.get('an') or {}
+        if not a.get('qs'): err.append(e+': benzetme soruları (an.qs) yok')
+        for j,Q in enumerate(a.get('qs') or []): q(f'{e} benzetme sorusu {j+1}',Q,ex=False)
+        if not a.get('link'): err.append(e+': an.link yok')
+        q(e+' kolay soru',l.get('pq'))
+    for i,c in enumerate(d['CH']):
+        if c.get('hq'): q(f'Konu {i+1} 💎 zor soru',c['hq'])
+        else: err.append(f'Konu {i+1}: 💎 hq yok')
+        x=c.get('explain') or {}
+        if not x.get('p') or len(x.get('w') or [])!=3: err.append(f'Konu {i+1}: explain {{p, w:[3 kelime]}} eksik')
+    for i,c in enumerate(d['SUMM']):
+        for j,ln in enumerate(c['lines']):
+            if not (0<=ln[2]<len(ln[1])): err.append(f'Özet {i+1}.{j+1}: cevap şık dışında')
+    if d['SUMQ']: q('Özet sorusu',d['SUMQ'])
+    if d['PYQ']: q('Çıkmış soru',d['PYQ'])
+    L=d['HW']
+    for i,Q in enumerate(L):
+        q(f'Ödev {i+1}',Q)
+        if Q.get('lvl') not in LEVELS: err.append(f'Ödev {i+1}: seviye {Q.get("lvl")}')
+    if L:
+        c=[sum(1 for x in L if x['lvl']==v) for v in LEVELS]; n=len(L)
+        print(f'  Ödev: {n} soru · kolay {c[0]} · orta {c[1]} · zor {c[2]}  [hedef ≈50/30/20]')
+    print(f"  v2: {len(d['CH'])} konu · {len(d['LV'])} deney")
+    if err: print('\n'.join('✗ '+x for x in err)); sys.exit(f'✗ {len(err)} veri hatası: build yapılmadı')
+    print('✓ veri kontrolü: hata yok')
 
 # ---------- veri kontrolü: cevap anahtarı / şık / boşluk hataları build'den önce yakalanır ----------
 def check():
@@ -61,7 +107,7 @@ def check():
     if err: print('\n'.join('✗ '+x for x in err)); sys.exit(f'✗ {len(err)} veri hatası: build yapılmadı')
     print('✓ veri kontrolü: hata yok')
 print(f'  müfredat: {CURR} → {"İngilizce" if EN else "Türkçe"}')
-check()
+check2() if V2 else check()
 h=rd(os.path.join(M,'head.html'))
 h=h.replace('<html lang="en">',f'<html lang="{"en" if EN else "tr"}">').replace('<title>16.2 Electric Field · Simulation Game</title>','<title>@@TITLE@@</title>')
 css='''@media (max-width:520px) { .node { width:22px; height:22px; font-size:11px; border-width:2px; } .node.xtra { font-size:11px; } .node small { top:25px; } .map .sep { height:16px; } }
@@ -98,7 +144,7 @@ body=f'''<body><canvas id="conf"></canvas><div class="wrap">
 </div>
 <script>
 '''
-js=''.join(rd(p)+'\n' for p in [os.path.join(M,'qhelp.js'),os.path.join(D,'data.js'),os.path.join(M,'lang.js'),os.path.join(M,'helpers.js'),os.path.join(M,'tpl.js'),os.path.join(D,'sim.js'),os.path.join(M,'report.js'),os.path.join(M,'flow.js')])
+js=''.join(rd(p)+'\n' for p in [os.path.join(M,'qhelp.js'),os.path.join(D,'data.js'),os.path.join(M,'lang.js'),*([os.path.join(M,'lang2.js')] if V2 else []),os.path.join(M,'helpers.js'),os.path.join(M,'tpl.js'),os.path.join(D,'sim.js'),os.path.join(M,'report.js'),os.path.join(M,'flow2.js' if V2 else 'flow.js')])
 for part,out,sub in FILES:
     hh=h.replace('@@TITLE@@',f'{NAME} · {sub}')
     bb=body.replace('@@SUB@@',sub)

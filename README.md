@@ -22,3 +22,10 @@ python3 motor/build.py "<konu klasörü>"   # klasörde data.js + sim.js
 - **Deneyler** (`tpl.js`): `simButtons` (sırayla düğmeler), `simSlider` (kaydırıcı + isteğe bağlı ölçüm tablosu/grafik), `simToggles` (grup grup açma düğmeleri), `simCases` (durum karşılaştırma). Konu yalnızca `draw(st)` çizimini (ve isterse `panel(st)`) yazar.
 - **Çizim** (`helpers.js`): `zz` dalgalı ok, `seg` aşamalı ok, `cl` aşama, `fx` ondalık, `emo` emoji, `lbl` okunur etiket, `arrow`, `pill`, `therm`, `flame`, `panelH`, `barsH`.
 - **Yeni alanlar (01.12.2026):** `LV[k].an={q,o,a,link}` deneyin ilk adımı olan günlük hayat benzetme sorusu · `const PYQ={q,o,a,ex,mis,src:{exam,year,no,url}}` konu başına 1 çıkmış soru ikizi · Keşif'te kolay+zor soru için tek 1 dk süre (`PQ_SEC=60`).
+
+## v2 ders akışı (06.12.2026, deneme dalı `deneme-v2`)
+- `data.js` → `TOPIC.v:2` olunca `build.py` `flow2.js` + `lang2.js` kullanır (eski oyunlar değişmez).
+- Deney: `q,o,a,mis` (ilk soru + tekrar) · `an:{title,intro,task,qs:[{q,o,a,mis}],link}` · `task` · `idea` · `pq`. Konu (`CH`): `hq` (💎 bonus) + `explain:{p,w:[3 kelime]}`.
+- `sim.js`: `SIM=[{ana: simCases(...), real: simSlider/simSort(...)}]`. Yeni şablon `simSort` (sınıflandırma, ezber yok).
+- Özet yalnızca Sınıf çalışmasında; `HW` = tek ödev seti (eski `EX` yok).
+- Örnek: `ornek/6.9 Ornek Ders v2/`.
