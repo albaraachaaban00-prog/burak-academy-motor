@@ -27,5 +27,5 @@ python3 motor/build.py "<konu klasörü>"   # klasörde data.js + sim.js
 - `data.js` → `TOPIC.v:2` olunca `build.py` `flow2.js` + `lang2.js` kullanır (eski oyunlar değişmez).
 - Deney: `q,o,a,mis` (ilk soru + tekrar) · `an:{title,intro,task,qs:[{q,o,a,mis}],link}` · `task` · `idea` · `pq`. Deney ayrıca `hq` (💎 zor soru, öğrenci dosyasında). Konu (`CH`): `cards` (özet kartları) + `q` (konu özet sorusu) + `explain:{p,w:[3 kelime]}`.
 - `sim.js`: `SIM=[{ana: simCases(...), real: simSlider/simSort(...)}]`. Yeni şablon `simSort` (sınıflandırma, ezber yok).
-- 2 dosya (07.12.2026): `Keşif.html` (öğretmen) + `Sınıf çalışması ve Ödev.html` (öğrenci: konu konu sorular + 💎 + konu özeti, en sonda `HW`).
+- 2 dosya (06.12.2026): `Keşif.html` (öğretmen) + `Sınıf çalışması ve Ödev.html` (öğrenci: konu konu sorular + 💎 + konu özeti, en sonda `HW`).
 - Örnek: `ornek/6.9 Ornek Ders v2/`.
