@@ -13,7 +13,7 @@ python3 motor/build.py "<topic folder>"   # folder contains data.js + sim.js
 Output (YKS / MEB → Turkish, Cambridge → English):
 - `Öğretmen.html` (Teacher.html) — lesson flow
 - `Öğrenci.html` (Student.html) — classwork, topic summaries, all-ideas chapter summary, Ödev per topic, report buttons
-- `Bölüm özeti - En önemli fikirler.html` (Chapter summary - Main ideas.html) — made when `CHSUM` exists
+- `Bölüm özeti.html` (Chapter summary.html) — the main ideas of the chapter; made when `CHSUM` exists
 
 Curriculum: `data.js` → `TOPIC.curriculum` = `'YKS'` (default) / `'MEB'` / `'Cambridge'`.
 

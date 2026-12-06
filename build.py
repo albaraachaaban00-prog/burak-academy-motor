@@ -9,7 +9,7 @@ NAME=f'{_no} {_nm}'
 _cm=re.search(r"curriculum:'([^']*)'",_t); CURR=_cm.group(1) if _cm else 'YKS'; EN=CURR=='Cambridge'
 # 3 dosya: öğretmen (Keşif akışı) · öğrenci (sınıf çalışması + konu özetleri + bütün fikirler + ödev) · bölüm özeti (en önemli fikirler)
 FILES=[('kesif','Teacher.html','Teacher'),('ogr','Student.html','Student')] if EN else [('kesif','Öğretmen.html','Öğretmen'),('ogr','Öğrenci.html','Öğrenci')]
-if re.search(r'\bconst CHSUM\b',_t): FILES+=([('bolumM','Chapter summary - Main ideas.html','Chapter summary · Main ideas')] if EN else [('bolumM','Bölüm özeti - En önemli fikirler.html','Bölüm özeti · En önemli fikirler')])
+if re.search(r'\bconst CHSUM\b',_t): FILES+=([('bolumM','Chapter summary.html','Chapter summary')] if EN else [('bolumM','Bölüm özeti.html','Bölüm özeti')])
 LEVELS=('EASY','MEDIUM','HARD') if EN else ('KOLAY','ORTA','ZOR')
 
 # ---------- veri kontrolü: cevap / şık / özet / benzetme hataları build'den önce yakalanır ----------
