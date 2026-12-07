@@ -18,6 +18,7 @@ There is **one engine and one lesson design** (06.12.2026). The old engine is ke
 - Read `motor/KURALLAR.md` (this file) first, then `motor/README.md` (data format, templates, shortcuts). The engine is never rewritten by hand.
 - Topic folder: `motor/konular/<no> <name>/` (other project: `motor/konular/<project>/<no> <name>/`, e.g. `SAT/…`) → write only `data.js` + `sim.js` → `python3 motor/build.py "<folder>"` (checks the data).
 - When done, the topic files are pushed to GitHub. HTML files are not put in the repo or the project; they are sent to the teacher.
+- **File names sent to the teacher (07.12.2026):** always start with the agreed topic number: `<no> <name> - Öğretmen.html`, `… - Öğrenci.html`, `… - Bölüm özeti.html` (Cambridge: `- Teacher.html` …). No commas or other special characters in the name.
 - **Sample lesson: `ornek/6.9 Ornek Ders/`** — 2 topics on separate pages, 1 experiment each. Every engine change is tested here first. All projects use the same engine: one improvement reaches all of them.
 
 ## 3. Lesson design (approved 06.12.2026)
