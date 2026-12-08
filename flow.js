@@ -8,6 +8,10 @@ const app = G('app');
 const PART = (typeof PART_SET!=='undefined') ? PART_SET : 'kesif';
 const KES = PART==='kesif', CSF = PART==='bolumF'||PART==='bolumM', CSP = PART==='bolumF'?'full':'main', STU = PART==='ogr', TST = STU, HWK = false, NOSIM = !KES, TIMED = KES, PQ_SEC = 60, LT = 'ABCDE';
 const addAns=Q=>{ if(Q&&Q.ex&&!/(Cevap|Answer):\s*[A-E]/.test(Q.ex)) Q.ex+=` <b>${LANG==='en'?'Answer':'Cevap'}: ${LT[Q.a]}</b>`; };
+/* 💡 fikir noktaları (08.12.2026): l.pts = [{q,o,a,mis,t}] — her fikir 1 akıl yürütme sorusu; doğru cevaptan sonra kısa fikir (t) açılır */
+LV.forEach(l=>{ if(l.pts&&!l.idea) l.idea=l.pts.map(p=>'• '+p.t).join('<br>'); (l.pts||[]).forEach(p=>{ if(!p.ex) p.ex='✔ '+p.t; }); });
+const PTS = k => LV[k].pts||[];
+const ptsOk = (k,pre) => PTS(k).every((_,j)=>rec(pre+k+'_'+j).ok);
 LV.forEach(l=>{ addAns(l.pq); addAns(l.hq); }); CH.forEach(c=>addAns(c.q)); if(typeof SUMQ!=='undefined') addAns(SUMQ); if(typeof HW!=='undefined') HW.forEach(addAns); if(typeof PYQ!=='undefined') addAns(PYQ);
 const HASPYQ = typeof PYQ!=='undefined' && STU;
 const HASCS = typeof CHSUM!=='undefined' && (CSF||STU);   // öğrenci dosyasında da "Bütün fikirler" sayfası var (06.12.2026)
@@ -38,6 +42,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .qb2 { margin-top:10px; }
 .qb2 .mis { margin-top:6px; color:#9a3412; font-weight:700; font-size:14px; }
 .link2 { margin-top:10px; background:#fef9c3; border:2px solid #facc15; border-radius:12px; padding:10px 12px; font-size:15.5px; line-height:1.5; color:#713f12; }
+.sec2.pts { background:#f0fdf4; border:2px solid #bbf7d0; } .sec2.pts > .sh2 { color:#15803d; }
+.fr { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 3px; font-size:.92em; line-height:1.15; } .fr > span:first-child { border-bottom:2px solid currentColor; padding:0 3px; }
 .link2.wait { background:#f1f5f9; border-color:#cbd5e1; color:#64748b; font-size:14px; }
 details.gem2 { margin:14px; border:2px solid #fecdd3; border-radius:16px; background:#fff1f2; }
 details.gem2 > summary { cursor:pointer; padding:12px 14px; font-weight:800; color:#be123c; font-size:15.5px; }
@@ -124,8 +130,8 @@ function resumePlay(){ const p=loadP(); if(!p) return startPlay(); resetVars(); 
   R=R||{}; first=first||{}; expl=expl||{}; SF=SF||{}; wrong=wrong||[]; misL=misL||[]; hud(); if(CSF) return chapSum(CSP); if(STU&&pracDone()) return STUCS&&!csOk() ? chapSum('full') : homework(); chapter(curCh||0); }
 
 /* ---------- ilerleme ---------- */
-const expOk = k => KES ? !!(rec('R'+k).ok && rec('Q'+k).ok) : !!rec('Q'+k).ok;   // öğrenci dosyasında "Buna göre" sorusu yok (06.12.2026)
-const sumOk = ci => (CH[ci].cards||[]).every(c=>SUMM[c].lines.every((_,j)=>SF[c+'_'+j])) && (!CH[ci].q || rec('S'+ci).ok);
+const expOk = k => KES ? !!(rec('R'+k).ok && rec('Q'+k).ok && ptsOk(k,'I')) : !!rec('Q'+k).ok;   // öğrenci dosyasında "Buna göre" sorusu yok (06.12.2026)
+const sumOk = ci => (CH[ci].cards||[]).every(c=>SUMM[c].lines.every((_,j)=>SF[c+'_'+j])) && chK(ci).every(k=>ptsOk(k,'U')) && (!CH[ci].q || rec('S'+ci).ok);
 const chDone = ci => chK(ci).every(expOk) && (KES ? (!CH[ci].explain || !!expl[ci]) : sumOk(ci));
 const pracDone = () => CH.every((_,ci)=>chDone(ci)) && (!HASPYQ || rec('P').ok);
 const ITEMS = KES ? ['labs','end'] : CSF ? [CSP==='full'?'chsF':'chsM','end'] : STUCS ? ['labs','chsF','hw','end'] : ['labs','hw','end'];
@@ -166,10 +172,11 @@ const done1=k=>{ const el=G('ex'+k); if(el&&expOk(k)) el.dataset.todo='0'; refre
 function buildExp(k){ const l=LV[k], a=l.an||{}, el=G('ex'+k), S=SIM[k]||{};
   el.innerHTML = expHead(k)+`
    <div class="sec2 first"><div class="sh2">${T.firstTag}</div><div class="qrow"><span class="qn" style="background:#7c3aed">?</span><div>${l.q}</div></div>${btns(l.o,'f'+k)}<div class="fb" id="ff${k}" style="color:#6d28d9"></div></div>
-   <div class="sec2 ana"><div class="sh2">${T.anaTitle}${a.title?' · '+a.title:''}</div>
-     <div id="aq${k}"></div>${S.anaPic?`<div class="lab"><svg ${W} style="width:100%;height:auto;display:block">${S.anaPic()}</svg></div>`:''}<div id="lk${k}"></div></div>
+   ${l.an?`<div class="sec2 ana"><div class="sh2">${T.anaTitle}${a.title?' · '+a.title:''}</div>
+     <div id="aq${k}"></div>${S.anaPic?`<div class="lab"><svg ${W} style="width:100%;height:auto;display:block">${S.anaPic()}</svg></div>`:''}<div id="lk${k}"></div></div>`:''}
    <div class="sec2 real"><div class="sh2">${T.realTitle}</div>
      <div id="rq${k}"></div><div class="simroot" id="sr${k}"></div><div class="task" id="tr${k}" style="margin:8px 0 0">🔬 ${l.task}</div></div>
+   ${PTS(k).length?`<div class="sec2 pts"><div class="sh2">${T.ptsTag}</div>${PTS(k).map((_,j)=>`<div id="ip${k}_${j}"></div>`).join('')}</div>`:''}
    <div class="sec2 easy"><div class="sh2">${T.easyTag} · ${STYLE_TAG}</div>${TIMED?tmrBox(k):''}<div id="pq${k}"></div></div>`;
   /* 1) ilk soru: puansız */
   const fb=[...el.querySelectorAll('#f'+k+' button')];
@@ -181,7 +188,9 @@ function buildExp(k){ const l=LV[k], a=l.an||{}, el=G('ex'+k), S=SIM[k]||{};
   if(a.q) askQ(G('aq'+k),'A'+k,a.q,{tag:T.anaQTag,c:'#ca8a04',code:`Exp${k+1}-A`,onDone:link}); link();
   /* 3) gerçek olay + aynı soru tekrar (puanlı) */
   if(S.real){ const r=G('sr'+k); r.innerHTML=S.real.html(); S.real.init(r,{},()=>{ const t=G('tr'+k); if(t){ t.className='task ok'; t.textContent=T.expDone; } }); }
-  askQ(G('rq'+k),'R'+k,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},{tag:T.againTag,c:'#1d4ed8',code:`Exp${k+1}-R`,onDone:()=>done1(k)});
+  askQ(G('rq'+k),'R'+k,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.pts?'':l.idea},{tag:T.againTag,c:'#1d4ed8',code:`Exp${k+1}-R`,onDone:()=>done1(k)});
+  /* 3b) 💡 fikir soruları: her fikir bir soru; doğru cevaptan sonra fikir (t) görünür = etkileşimli özet */
+  PTS(k).forEach((p,j)=>askQ(G(`ip${k}_${j}`),'I'+k+'_'+j,p,{tag:`${T.qPt} ${j+1}`,c:'#15803d',code:`Exp${k+1}-P${j+1}`,onDone:()=>done1(k)}));
   /* 4) kolay soru (⏱ isteğe bağlı 1 dk) */
   askQ(G('pq'+k),'Q'+k,l.pq,{exam:true,tag:T.easyTag+' · '+STYLE_TAG,c:'#0891b2',code:`Exp${k+1}-Q`,onDone:()=>{ pqStop(k,true); done1(k); }});
   if(TIMED) tmrSetup(k); }
@@ -220,6 +229,11 @@ const sumCards=list=>list.map(([c,k])=>`<div class="scard" style="--c:${c.c}"><d
   <svg viewBox="0 0 200 115" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">${c.pic}</svg>
   ${c.lines.map((ln,j)=>`<div class="sline" id="sl${k}_${j}"><span>${ln[0]}</span> <span class="blank">?</span><div class="sopts">${ln[1].map((o,q)=>`<button data-k="${k}" data-j="${j}" data-q="${q}">${o}</button>`).join('')}</div></div>`).join('')}</div>`).join('');
 function topicSum(ci){ const C=CH[ci], el=G('tsum'+ci), cards=C.cards||[]; const n=cards.reduce((a,k)=>a+SUMM[k].lines.length,0);
+  /* fikir noktalı konu (08.12.2026): konu özeti = deneylerin fikir soruları (ayrı özet kartı yazılmaz) */
+  if(!cards.length){ const P=chK(ci).flatMap(k=>PTS(k).map((p,j)=>[k,j,p])), fin=()=>{ if(sumOk(ci)){ el.dataset.todo='0'; hud(); refresh(); } };
+    el.innerHTML=`<div class="top"><span class="lvl" style="background:#14213d">${T.sumTopic}</span><h2>${C.num} ${C.name}${T.ideas}</h2></div><div class="body"><p class="mi">${T.sumIntroP(P.length)}</p>${P.map(([k,j])=>`<div id="up${k}_${j}"></div>`).join('')}<div id="sq${ci}"></div></div>`;
+    P.forEach(([k,j,p],x)=>askQ(G(`up${k}_${j}`),'U'+k+'_'+j,p,{tag:`${T.qPt} ${x+1}`,c:'#15803d',code:`Sum${ci+1}.${x+1}`,onDone:fin}));
+    if(C.q) askQ(G('sq'+ci),'S'+ci,C.q,{exam:true,tag:T.sumqTag+' · '+STYLE_TAG,c:'#e8590c',code:'SumQ'+(ci+1),onDone:fin}); return; }
   el.innerHTML=`<div class="top"><span class="lvl" style="background:#14213d">${T.sumTopic}</span><h2>${C.num} ${C.name}${T.ideas}</h2></div><div class="body">
    <p class="mi">${T.sumIntro(n)}</p><div class="sbar"><div id="sfill${ci}"></div></div><div class="sgrid">${sumCards(cards.map(k=>[SUMM[k],k]))}</div><div id="sq${ci}"></div></div>`;
   const got=()=>cards.reduce((a,k)=>a+SUMM[k].lines.filter((_,j)=>SF[k+'_'+j]).length,0), bar=()=>{ G('sfill'+ci).style.width=(n?got()/n*100:100)+'%'; };
@@ -268,7 +282,8 @@ function homework(ci){ clearT(); pos=ITEMS.indexOf('hw'); drawMap();
 /* ---------- sonuç: sayım + ⭐ değerlendirme + rapor ---------- */
 function scored(){ const L=[]; // [key, başlık, soru, renk]
   { if(!CSF) LV.forEach((l,k)=>{ if(KES&&l.an&&l.an.q) L.push(['A'+k,`${T.exp} ${k+1} · ${T.qAna}`,l.an.q,'#ca8a04']);
-      if(KES) L.push(['R'+k,`${T.exp} ${k+1} · ${T.qReal}`,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},'#1d4ed8']); L.push(['Q'+k,`${T.exp} ${k+1} · ${T.qEasy}`,l.pq,'#0891b2']); });
+      if(KES) L.push(['R'+k,`${T.exp} ${k+1} · ${T.qReal}`,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},'#1d4ed8']);
+      PTS(k).forEach((p,j)=>L.push([(KES?'I':'U')+k+'_'+j,`${T.exp} ${k+1} · ${T.qPt} ${j+1}`,p,'#15803d'])); L.push(['Q'+k,`${T.exp} ${k+1} · ${T.qEasy}`,l.pq,'#0891b2']); });
     if(STU) CH.forEach((c,ci)=>{ if(c.q) L.push(['S'+ci,`${T.qSum} · ${c.num}`,c.q,'#e8590c']); }); if(HASPYQ) L.push(['P',T.pyqTitle,PYQ,'#1d4ed8']); if(HASCS) [STU?'full':CSP].forEach(pt=>csQ(pt).forEach((Q,i)=>L.push([csK(pt,i),`${T.qChs} · ${pt==='full'?T.mapChsF:T.mapChsM} ${i+1}`,Q,'#0f766e'])));
     if(STU) EXQ.forEach((e,i)=>L.push(['E'+i,`${T.qHW} ${i+1} · ${e.lvl}`,e,e.c])); }
   return L; }
@@ -311,11 +326,12 @@ function fbBox(){ const el=G('fbk');
    reportDOM('full') = 1. sayfa rapor + bütün çalışma ayrıntılı (indirilen PDF) */
 const stat=keys=>{ const r=keys.map(k=>R[k]); return {n:keys.length, f:r.filter(x=>x&&x.f===true).length, d:r.filter(x=>x&&x.ok).length, t:r.reduce((a,x)=>a+(x?x.t:0),0)}; };
 function repRows(){ const rows=[];   // [grup, başlık, anahtarlar]
-  if(KES){ LV.forEach((l,k)=>rows.push([T.rRowExp,`${k+1}. ${l.title}`,[...(l.an&&l.an.q?['A'+k]:[]),'R'+k,'Q'+k]])); return rows; }
+  if(KES){ LV.forEach((l,k)=>rows.push([T.rRowExp,`${k+1}. ${l.title}`,[...(l.an&&l.an.q?['A'+k]:[]),'R'+k,...PTS(k).map((_,j)=>'I'+k+'_'+j),'Q'+k]])); return rows; }
   if(CSF){ rows.push([T.rRowChs,T.chsMain,csQ(CSP).map((_,i)=>csK(CSP,i))]); return rows; }
   CH.forEach((c,ci)=>{ const ks=chK(ci), g=`${c.num} ${c.name}`;
     rows.push([g,T.rRowClass,ks.map(k=>'Q'+k)]);
     if(ks.some(k=>LV[k].hq)) rows.push([g,T.rRowHard,ks.filter(k=>LV[k].hq).map(k=>'H'+k),true]);
+    if(ks.some(k=>PTS(k).length)) rows.push([g,T.rRowPts,ks.flatMap(k=>PTS(k).map((_,j)=>'U'+k+'_'+j))]);
     if(c.q) rows.push([g,T.rRowSum,['S'+ci]]);
     if(EXQ.length) T.lv.forEach((lv,li)=>{ const ks2=hwOf(ci).filter(([e])=>e.lvl===lv).map(([,i])=>'E'+i); if(ks2.length) rows.push([g,`${T.rRowHW} · ${lv}`,ks2]); }); });
   if(HASCS) rows.push([T.rRowChs,T.chsFull,csQ('full').map((_,i)=>csK('full',i))]);

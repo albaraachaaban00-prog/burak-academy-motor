@@ -47,7 +47,9 @@ function simCases(o){ return { html:()=>_box(o.panel)+_legend(o.legend)+`<div cl
    Yanlış grup → kart sallanır, doğru cevap gösterilmez, tekrar dener. Hepsi yerleşince tamam.
    simSort({groups:[['up','⬆️ Artırır','#e5484d'],['down','⬇️ Azaltır','#16a34a']], items:[['🏭 Fabrika bacası','up'],…], draw?, panel?, …})
    st.placed[i] = grup anahtarı · st.n = yerleşen kart sayısı · st.miss = yanlış deneme sayısı */
-function simSort(o){ return { html:()=>(o.draw?_box(o.panel):'')+`<div class="srt"><div class="srt-pool" id="pool">${o.items.map(([t],i)=>`<button class="srt-it" data-i="${i}">${t}</button>`).join('')}</div>
+/* kartlar her açılışta karışık sırayla gösterilir (08.12.2026) — sıra cevabı ele vermez */
+const _mix=n=>{ const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function simSort(o){ return { html:()=>(o.draw?_box(o.panel):'')+`<div class="srt"><div class="srt-pool" id="pool">${_mix(o.items.length).map(i=>`<button class="srt-it" data-i="${i}">${o.items[i][0]}</button>`).join('')}</div>
    <div class="srt-bins">${o.groups.map(([k,t,c])=>`<div class="srt-bin" data-g="${k}" style="--c:${c}"><b>${t}</b><div class="srt-in" id="in_${k}"></div></div>`).join('')}</div>
    <div class="fb" id="srtfb" aria-live="polite">${T.sortHelp}</div></div>`+_note(o.note),
   init(root,st,done){ const $=id=>root.querySelector('#'+id); st.placed={}; st.n=0; st.miss=0; let sel=null; if(o.setup) o.setup(st);
@@ -55,7 +57,7 @@ function simSort(o){ return { html:()=>(o.draw?_box(o.panel):'')+`<div class="sr
    const its=[...root.querySelectorAll('.srt-it')];
    its.forEach(b=>b.onclick=()=>{ if(b.classList.contains('in')) return; its.forEach(x=>x.classList.remove('sel')); sel=+b.dataset.i; b.classList.add('sel'); $('srtfb').textContent=T.sortPick; });
    root.querySelectorAll('.srt-bin').forEach(bin=>bin.onclick=()=>{ if(sel===null){ $('srtfb').textContent=T.sortHelp; return; }
-     const b=its[sel], g=bin.dataset.g, fb=$('srtfb');
+     const b=its.find(x=>+x.dataset.i===sel), g=bin.dataset.g, fb=$('srtfb');
      if(o.items[sel][1]!==g){ st.miss++; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); fb.className='fb no'; fb.textContent=T.sortNo; return; }
      b.classList.remove('sel'); b.classList.add('in'); $('in_'+g).appendChild(b); st.placed[sel]=g; st.n++; sel=null;
      fb.className='fb ok'; fb.textContent=st.n>=o.items.length?T.sortDone:T.sortOk(st.n,o.items.length); draw(); }); } }; }

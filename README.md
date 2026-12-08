@@ -24,6 +24,8 @@ Curriculum: `data.js` → `TOPIC.curriculum` = `'YKS'` (default) / `'MEB'` / `'C
 ## data.js
 - `TOPIC = {no, name, id, welcome, badge, icon, curriculum}`
 - `LV[k]` (one experiment): `part`, `title`, `q, o, a, mis` (real question: asked first, then again after the simulation), `an:{title, words, q:{q,o,a,mis}, link}` (analogy: 1 question + picture; `words` = analogy words build.py keeps out of questions/summaries), `task`, `idea`, `pq` (easy), `hq` (💎 hard, student file).
+- `LV[k].pts` (08.12.2026) = `[{q, o, a, mis, t}]` — one reasoning question per idea; `t` = the short idea shown after the right answer. With `pts`, `idea` and `CH.cards`/`SUMM` can be left out (topic summary = the pts questions). `an` is optional (hard ideas only).
+- Math text: `FR('q','t')` fraction, `<sup>2</sup>` power, `SQ('x')` root (qhelp.js).
 - `CH[i]` (one topic/page): `name, num, from, to, c`, `cards:[summary card indexes]`, `q` (topic summary question covering all its ideas), `explain:{p, w:[3 words]}`.
 - `SUMM` = summary cards `{t, c, pic, lines:[[text,[options],answer],…]}`.
 - `CHSUM = {full:[[group,[[text,[options],answer],…]],…], main:[[text,[options],answer],…], qsFull:[…], qsMain:[…]}` — `full` goes in the student file, `main` is its own file; each list of questions covers all ideas of its summary.

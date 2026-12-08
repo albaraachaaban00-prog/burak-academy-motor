@@ -7,3 +7,6 @@ const _EN=()=>typeof TOPIC!=='undefined'&&TOPIC.curriculum==='Cambridge';
 function ROM(...c){ return c.map(s=>{ const p=s.split(','); if(p.length===1) return _EN()?p[0]+' only':'Yalnız '+p[0]; const last=p.pop(); return p.join(', ')+(_EN()?' and ':' ve ')+last; }); }
 function TBO(w,...c){ return c.map(s=>[...s].map(i=>w[+i]).join(' · ')); }
 function SEQ(...c){ return c.map(s=>[...s].join(', ')); }
+/* MATEMATİK YAZIMI (08.12.2026): FR('q','t') → kesir (pay üstte, payda altta) · üs için <sup>2</sup> · kök: SQ('2gh') */
+function FR(a,b){ return `<span class="fr"><span>${a}</span><span>${b}</span></span>`; }
+function SQ(x){ return `√<span style="border-top:2px solid currentColor;padding:0 2px">${x}</span>`; }

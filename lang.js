@@ -181,7 +181,8 @@ const TXT2 = {
   rAdvWeak:n=>`Özellikle "Tekrar etmesi gerekenler" listesindeki ${n} konuya odaklanmalı.`,
   rFirst:'İlk denemede doğru', rTries:'Deneme sayısı', rBonus:'💎 Bonus', rExpl:'🗣️ Anlattım', rRate:'⭐ Değerlendirme', rSugg:'💬 Öneri',
   rFirstOk:'✓ ilk denemede doğru', rFirstNo:'✗ ilk denemede yanlış', rNotDone:'— yapılmadı', rTO:' (⏰ süre doldu)', rFirstWrong:' ✘ ilk seçimi',
-  qFirst:'İlk soru (puansız)', qAna:'Benzetme sorusu', qReal:'Tekrar sorusu', qEasy:'Kolay soru', qHard:'💎 Bonus soru', qHW:'Ödev sorusu', qSum:'Özet sorusu'
+  qFirst:'İlk soru (puansız)', qAna:'Benzetme sorusu', qReal:'Tekrar sorusu', qEasy:'Kolay soru', qHard:'💎 Bonus soru', qHW:'Ödev sorusu', qSum:'Özet sorusu',
+  ptsTag:'💡 FİKİRLER · her fikri bir soruyla bulun', qPt:'Fikir', rRowPts:'💡 Fikir soruları', sumIntroP:n=>`Konunun bütün fikirleri ${n} soruda. Her soruyu çözün; doğru cevaptan sonra fikir açılır.`
  },
  en:{
   firstTag:'🤔 THINK FIRST', firstMsg:'Keep your answer in mind. We will ask this question again after the analogy and the experiment.',
@@ -228,7 +229,8 @@ const TXT2 = {
   rAdvWeak:n=>`Focus especially on the ${n} item(s) in "Needs review".`,
   rFirst:'Correct first time', rTries:'Tries', rBonus:'💎 Bonus', rExpl:'🗣️ Explained', rRate:'⭐ Rating', rSugg:'💬 Suggestion',
   rFirstOk:'✓ correct first time', rFirstNo:'✗ wrong first time', rNotDone:'— not done', rTO:' (⏰ time up)', rFirstWrong:' ✘ first choice',
-  qFirst:'First question (no points)', qAna:'Analogy question', qReal:'Question again', qEasy:'Easy question', qHard:'💎 Bonus question', qHW:'Homework question', qSum:'Summary question'
+  qFirst:'First question (no points)', qAna:'Analogy question', qReal:'Question again', qEasy:'Easy question', qHard:'💎 Bonus question', qHW:'Homework question', qSum:'Summary question',
+  ptsTag:'💡 IDEAS · find each idea with a question', qPt:'Idea', rRowPts:'💡 Idea questions', sumIntroP:n=>`All ideas of the topic are in ${n} questions. Solve each one; the idea opens after the right answer.`
  }
 };
 Object.assign(T, TXT2[LANG]);

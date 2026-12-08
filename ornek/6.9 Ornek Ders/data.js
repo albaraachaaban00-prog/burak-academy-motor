@@ -10,7 +10,10 @@ const LV = [
       mis:{1:'Resimde 2 montlu kişide kaç kırmızı ok dışarı çıkıyor?',2:'İki kişinin termometrelerini karşılaştırın.'}},
    link:"Sera gazları Dünya'nın <b>montu</b> gibidir: yeryüzünün yaydığı ısının bir kısmını tutar. Sera gazı arttıkça mont <b>kalınlaşır</b>: daha az ısı kaçar, Dünya ısınır."},
   task:"1) Kaydırıcıyla sera gazı miktarını artırın. 2) Her miktarda 📋 Kaydet'e basın (en az 3 ölçüm). Uzaya kaçan okları ve termometreyi izleyin.",
-  idea:"Sera gazları (su buharı, CO₂, metan…) yeryüzünün yaydığı ısının bir kısmını tutar: buna <b>sera etkisi</b> denir. Sera gazı <b>arttıkça</b> Dünya'nın ortalama sıcaklığı <b>artar</b>.",
+  /* 💡 fikir soruları (08.12.2026): her fikir 1 akıl yürütme sorusu; doğru cevaptan sonra kısa fikir (t) açılır */
+  pts:[{q:'Deneyde Güneş ışınlarının hepsi yeryüzünde kalıyor mu?', o:['Evet, hepsi yeryüzünde kalıyor.','Hayır, bir kısmı uzaya yansıyor.'], a:1, mis:{0:'Deneyde yukarı dönen ışın var mı?'}, t:'Güneş ışınlarının bir kısmı uzaya yansır.'},
+       {q:'Isınan yeryüzünün yaydığı ısının bir kısmını atmosferde tutan gazlara ne denir?', o:['Sera gazları (su buharı, CO₂, metan)','Soy gazlar (helyum, neon)'], a:0, mis:{1:'Deneyde ısıyı tutan mor tanecikler hangi gazlar?'}, t:'Yeryüzünün yaydığı ısıyı tutan gazlar sera gazlarıdır; bu olaya sera etkisi denir.'},
+       {q:`Sera gazı 2 birimden 4 birime çıkıyor. Sera gazı kaç katına çıkar, ortalama sıcaklık ne olur?`, o:[`${FR('2','4')} katına iner; sıcaklık azalır`,`${FR('4','2')} = 2 katına çıkar; sıcaklık artar`], a:1, mis:{0:'Yeni miktarı eski miktara bölün.'}, t:'Sera gazı arttıkça ortalama sıcaklık artar.'}],
   pq:{q:"Sera etkisi ile ilgili;<br>I. Güneş ışınlarının bir kısmı uzaya yansır.<br>II. Sera gazları yeryüzünün yaydığı ısının bir kısmını tutar.<br>III. Sera gazı miktarı artarsa ortalama sıcaklık azalır.<br>yargılarından hangileri doğrudur?", o:ROM('I','II','I,II','I,III','I,II,III'), a:2,
    ex:"I ve II doğru. III yanlış: sera gazı arttıkça daha çok ısı tutulur, ortalama sıcaklık <b>artar</b>.",
    mis:{0:'Sera gazları yeryüzünün yaydığı ısıya ne yapar?',1:'Güneş ışınlarının hepsi yeryüzünde mi kalır?',3:'Daha çok ısı tutulursa sıcaklık azalır mı?',4:'Daha çok ısı tutulursa sıcaklık azalır mı?'}},
@@ -19,12 +22,12 @@ const LV = [
  {part:'C', title:'Nedenler ve tedbirler',
   q:'Bir bölgedeki ormanlar kesilirse atmosferdeki karbondioksit miktarı ne olur?', o:['Artar.','Değişmez.','Azalır.'], a:0,
   mis:{1:'Ağaçlar CO₂ ile ne yapar? Ağaç azalınca bu değişir mi?',2:'Ağaçlar CO₂’yi emer. Ağaç azalınca emilen CO₂ artar mı?'},
-  an:{title:'Küvet', words:['küvet','musluk','gider'],
-   q:{q:'Musluk açıkken küvetin gideri tıkanırsa su seviyesi ne olur?', o:['Yükselir.','Değişmez.','Düşer.'], a:0,
-      mis:{1:'Resimde iki küvetin su seviyesini karşılaştırın.',2:'Gider tıkalıyken su nereden çıkabilir?'}},
-   link:"Atmosfer bir <b>küvet</b> gibidir. <b>Musluk</b> = bacalardan, egzozlardan, ısınmadan ve hayvancılıktan çıkan gazlar. <b>Gider</b> = CO₂'yi emen <b>ormanlar</b>. Orman kesmek gideri tıkamaktır. Tedbirler musluğu kısar ya da gideri açar."},
+  /* benzetme yok (08.12.2026): bu fikirler benzetmesiz anlaşılır */
   task:'Her kartı doğru gruba koyun: küresel ısınmayı artırır mı, azaltır mı? İpucu: bu bir musluk mu, gider mi?',
-  idea:"<b>Nedenler</b> (artırır): baca, egzoz ve ısınma gazları, orman kesimi, aşırı hayvancılık. <b>Tedbirler</b> (azaltır): yenilenebilir enerji, toplu taşıma, geri dönüşüm, ağaçlandırma, ısı yalıtımı.",
+  pts:[{q:'Fabrika bacası, araç egzozu ve kömürle ısınma atmosfere ne verir?', o:['Oksijen','Sera gazı'], a:1, mis:{0:'Yakıt yanınca hangi gaz çıkar?'}, t:'Baca, egzoz ve ısınma gazları küresel ısınmayı artırır.'},
+       {q:'Ağaçlar CO₂ emer. Orman kesilirse atmosferdeki CO₂ ne olur?', o:['Artar','Azalır'], a:0, mis:{1:'CO₂ emen ağaç azalınca ne olur?'}, t:'Orman kesimi CO₂ emilimini azaltır; küresel ısınmayı artırır.'},
+       {q:'Aşırı hayvancılıkla atmosferde artan sera gazı hangisidir?', o:['Helyum','Metan'], a:1, t:'Aşırı hayvancılık metan salınımını artırır.'},
+       {q:'Yenilenebilir enerji, toplu taşıma, geri dönüşüm, ısı yalıtımı ve ağaçlandırma küresel ısınmayı ne yapar?', o:['Yavaşlatır: bunlar tedbirdir','Hızlandırır: bunlar nedendir'], a:0, mis:{1:'Bunlar sera gazı salınımını artırır mı?'}, t:'Yenilenebilir enerji, toplu taşıma, geri dönüşüm, ısı yalıtımı ve ağaçlandırma tedbirdir.'}],
   pq:{q:"I. Araç kullanımının artması<br>II. Ormanların kesilmesi<br>III. Yenilenebilir enerji kullanımının artması<br>durumlarından hangileri küresel ısınmayı artırır?", o:ROM('I','III','I,II','II,III','I,II,III'), a:2,
    ex:"Egzoz gazları (I) sera gazı salar; orman kesimi (II) CO₂'yi emen ağaçları azaltır. Yenilenebilir enerji (III) bir <b>tedbirdir</b>.",
    mis:{0:'Orman kesilince emilen CO₂ ne olur?',1:'Yenilenebilir enerji sera gazı salar mı?',3:'Yenilenebilir enerji sera gazı salar mı?',4:'Yenilenebilir enerji sera gazı salar mı?'}},
@@ -34,39 +37,20 @@ const LV = [
    mis:{0:'Isı yalıtımı daha çok mu, daha az mı yakıt yaktırır?',1:'Hayvancılık hangi gazı salar?',3:'Hayvancılık hangi gazı salar?',4:'İkisi de gaz miktarını etkiler.'}}}
 ];
 const CH = [
- {name:'Sera Etkisi', num:'6.9.1', from:0, to:0, c:'#e8590c', cards:[0],
+ {name:'Sera Etkisi', num:'6.9.1', from:0, to:0, c:'#e8590c',
   q:{q:"Sera etkisi ile ilgili;<br>I. Güneş ışınlarının bir kısmı uzaya yansır.<br>II. Yeryüzünün yaydığı ısının sera gazlarınca tutulmasına sera etkisi denir.<br>III. Su buharı, CO₂ ve metan sera gazıdır.<br>IV. Sera etkisi olmasaydı ortalama sıcaklık 14 °C yerine yaklaşık −18 °C olurdu.<br>V. Sera gazı miktarı artınca ortalama sıcaklık azalır.<br>yargılarından hangileri doğrudur?",
    o:['I ve II','III ve V','I, II ve IV','I, II, III ve IV','I, II, III, IV ve V'], a:3,
    ex:"I, II, III ve IV doğru. V yanlış: sera gazı arttıkça daha çok ısı tutulur, ortalama sıcaklık <b>artar</b>.",
    mis:{0:'Su buharı ve CO₂ sera gazı mı?',1:'Sera gazı artınca tutulan ısı ne olur?',2:'Su buharı ve CO₂ sera gazı mı?',4:'Sera gazı artınca tutulan ısı ne olur?'}},
   explain:{p:'Montu kullanarak sera etkisini bir arkadaşınıza anlatın: sera gazları ne yapar, artınca ne olur?', w:['sera gazı','ısı','mont']}},
- {name:'Nedenler ve Tedbirler', num:'6.9.2', from:1, to:1, c:'#7c3aed', cards:[1],
+ {name:'Nedenler ve Tedbirler', num:'6.9.2', from:1, to:1, c:'#7c3aed',
   q:{q:"I. Baca, egzoz ve ısınma gazları küresel ısınmayı artırır.<br>II. Orman kesimi küresel ısınmayı azaltır.<br>III. Aşırı hayvancılık metan salınımını artırır.<br>IV. Yenilenebilir enerji ve geri dönüşüm küresel ısınmayı azaltır.<br>V. Toplu taşıma, ısı yalıtımı ve ağaçlandırma birer tedbirdir.<br>Yukarıdaki yargılardan hangileri doğrudur?",
    o:['I ve III','II ve IV','I, III ve V','I, III, IV ve V','I, II, III, IV ve V'], a:3,
    ex:"I, III, IV ve V doğru. II yanlış: orman kesilince CO₂'yi emen ağaç azalır; küresel ısınma <b>artar</b>.",
    mis:{0:'Yenilenebilir enerji ve toplu taşıma ne işe yarar?',1:'Ağaç azalınca emilen CO₂ ne olur?',2:'Yenilenebilir enerji ve geri dönüşüm ne yapar?',4:'Ağaç azalınca emilen CO₂ ne olur?'}},
   explain:{p:'Küveti kullanarak küresel ısınmanın nedenlerini ve tedbirlerini bir arkadaşınıza anlatın.', w:['musluk','orman','tedbir']}}
 ];
-/* 📋 özet kartları: her konunun sonunda (CH.cards) + konu özet sorusu (CH.q) — yalnızca öğrenci dosyasında */
-const earth=(y,c='#16a34a')=>`<path d="M0 ${y} Q100 ${y-14} 200 ${y} L200 115 L0 115 Z" fill="${c}"/>`;
-const SUMM = [
- {t:'Sera etkisi', c:'#e8590c',
-  pic:`<rect width="200" height="115" fill="#14213d"/><circle cx="26" cy="22" r="13" fill="#fbbf24"/>${earth(96)}<path d="M0 52 Q100 36 200 52" stroke="#94a3b8" stroke-width="10" fill="none" opacity=".6"/><line x1="120" y1="90" x2="135" y2="48" stroke="#ef4444" stroke-width="4"/><line x1="135" y1="48" x2="150" y2="88" stroke="#ef4444" stroke-width="3"/><text x="158" y="80" font-size="13" font-weight="800" fill="#fca5a5">14 °C</text>`,
-  lines:[['Güneş ışınlarının bir kısmı →',['uzaya yansır','hep yerde kalır'],0],
-         ['Isınan yeryüzü ısı yayar; bu ısının bir kısmını tutan gazlar →',['sera gazları','oksijen ve azot'],0],
-         ['Su buharı, CO₂ ve metan →',['sera gazıdır','sera gazı değildir'],0],
-         ['Isının sera gazlarınca tutulmasına →',['sera etkisi denir','küresel ısınma denir'],0],
-         ['Sera etkisiyle ortalama sıcaklık ≈ 14 °C; sera etkisi olmasaydı →',['≈ −18 °C','≈ 30 °C'],0],
-         ['Sera gazı miktarı artınca ortalama sıcaklık →',['azalır','artar'],1]]},
- {t:'Nedenler ve tedbirler', c:'#7c3aed',
-  pic:`<rect width="200" height="115" fill="#f5f3ff"/>${earth(100,'#a3a3a3')}<text x="14" y="88" font-size="28">🏭</text><text x="58" y="88" font-size="28">🪓</text><text x="110" y="88" font-size="28">🚌</text><text x="152" y="88" font-size="28">🌳</text>`,
-  lines:[['Baca, egzoz ve ısınma gazları küresel ısınmayı →',['artırır','azaltır'],0],
-         ['Orman kesilince CO₂\'yi emen ağaç azalır; küresel ısınma →',['azalır','artar'],1],
-         ['Aşırı hayvancılık →',['metanı artırır','metanı azaltır'],0],
-         ['Yenilenebilir enerji ve geri dönüşüm küresel ısınmayı →',['artırır','azaltır'],1],
-         ['Toplu taşıma ve ısı yalıtımı →',['tedbirdir','nedendir'],0],
-         ['Ağaçlandırma atmosferdeki CO₂\'yi →',['artırır','azaltır'],1]]}
-];
+/* 📋 konu özeti: ayrı özet kartı yok — deneylerin fikir soruları (pts) kullanılır (08.12.2026) */
 /* 📚 bölüm özeti (öğrenci dosyası, son konudan sonra) — benzetme YOK (benzetmeler yalnızca anlamak için).
    full = bölümün BÜTÜN fikirleri (konu özetlerinden farklı sözlerle, tablo gibi gruplar) · main = yalnızca en önemli fikirler (neden–sonuç zinciri) · qsFull / qsMain = her özetin altında, o özetin bütün fikirlerini kapsayan en az soru */
 const CHSUM = {
@@ -81,10 +65,6 @@ const CHSUM = {
                   ['Endüstriyel tarım ve aşırı hayvancılıkla artan sera gazı →',['metan','oksijen'],0]]],
   ['🌳 Tedbirler', [['Yenilenebilir enerji, enerji tasarrufu ve geri dönüşüm sera gazı salınımını →',['azaltır','artırır'],0],
                    ['Toplu taşıma, ısı yalıtımı ve ağaçlandırma küresel ısınmayı →',['yavaşlatır','hızlandırır'],0]]]],
- main:[['İnsan faaliyetleri ve orman kesimi →',['sera gazını artırır','sera gazını azaltır'],0],
-       ['Sera gazı artınca tutulan ısı →',['artar','azalır'],0],
-       ['Ortalama sıcaklığın yıllar içinde artmasına →',['küresel ısınma denir','sera etkisi denir'],0],
-       ['Küresel ısınmayı yavaşlatmak için →',['tedbirler alınır (yenilenebilir enerji, ağaçlandırma…)','daha çok yakıt yakılır'],0]],
  /* her özetin altında, o özetin BÜTÜN fikirlerini kapsayan en az soru */
  qsFull:[
   {q:'I. Güneş ışınlarının bir kısmı uzaya yansır.<br>II. Sera etkisi olmasaydı Dünya’nın ortalama sıcaklığı 14 °C yerine yaklaşık −18 °C olurdu.<br>III. Su buharı, CO₂ ve metan sera gazıdır; aşırı hayvancılık metanı artırır.<br>IV. Ağaçlandırma ve toplu taşıma sera gazı artışını hızlandırır.<br>Yukarıdaki yargılardan hangileri doğrudur?',
@@ -94,13 +74,7 @@ const CHSUM = {
   {q:'I. Sera gazları yeryüzünün yaydığı ısının bir kısmını tutar.<br>II. Sera gazı miktarı arttıkça ortalama sıcaklık artar.<br>III. Fabrika bacası, araç egzozu ve orman kesimi atmosferdeki sera gazını artırır.<br>IV. Yenilenebilir enerji ve geri dönüşüm sera gazı salınımını artırır.<br>Yukarıdaki yargılardan hangileri doğrudur?',
    o:['I ve II','II ve IV','I, II ve III','I, III ve IV','I, II, III ve IV'], a:2,
    ex:'I, II ve III doğru. IV yanlış: yenilenebilir enerji ve geri dönüşüm birer <b>tedbirdir</b>; sera gazı salınımını azaltır.',
-   mis:{0:'Orman kesilince emilen CO₂ ne olur?',1:'Sera gazı ısıyı tutar mı?',3:'Sera gazı arttıkça sıcaklık ne olur?',4:'Yenilenebilir enerji bir neden mi, tedbir mi?'}}],
- /* en önemli fikirler: 1 soru hepsini kapsar */
- qsMain:[
-  {q:'I. İnsan faaliyetleri ve orman kesimi atmosferdeki sera gazını artırır.<br>II. Sera gazı artınca daha çok ısı tutulur ve ortalama sıcaklık artar.<br>III. Ortalama sıcaklığın yıllar içinde artmasına sera etkisi denir.<br>IV. Yenilenebilir enerji ve ağaçlandırma küresel ısınmayı yavaşlatır.<br>Yukarıdaki yargılardan hangileri doğrudur?',
-   o:['I ve II','II ve III','I, II ve IV','I, III ve IV','I, II, III ve IV'], a:2,
-   ex:'I, II ve IV doğru. III yanlış: sıcaklığın yıllar içinde artmasına <b>küresel ısınma</b> denir; sera etkisi ısının sera gazlarınca tutulmasıdır.',
-   mis:{0:'Tedbirler küresel ısınmayı ne yapar?',1:'Sıcaklığın yıllarca artmasının adı nedir?',3:'Sera gazı artınca tutulan ısı ne olur?',4:'Sıcaklığın yıllarca artmasının adı nedir?'}}]
+   mis:{0:'Orman kesilince emilen CO₂ ne olur?',1:'Sera gazı ısıyı tutar mı?',3:'Sera gazı arttıkça sıcaklık ne olur?',4:'Yenilenebilir enerji bir neden mi, tedbir mi?'}}]
 };
 /* 📝 ödev: konu konu ayrı sayfa (t = konu) — her konunun bütün fikirleri, her konuda kolay + orta + zor */
 const K='#16a34a', O='#e8590c', Z='#e5484d';
