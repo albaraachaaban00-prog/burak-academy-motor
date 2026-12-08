@@ -40,7 +40,8 @@ There is **one engine and one lesson design** (06.12.2026). The old engine is ke
   - every 3-quantity formula gets a **formula triangle** (`tri` in `pts`): tap a letter → rearranged formula as a fraction, with names and units;
   - two-group classifications use the **two-column table** (`simSort` with `table:true`);
   - hard questions and Ödev hard questions are **step questions** (`steps`: a → b → c), like the board;
-  - practice order: main quantity first, then rearranged ones; definitions in full syllabus wording.
+  - practice order: main quantity first, then rearranged ones; definitions in full syllabus wording;
+  - **factor ideas** (e.g. length / area → resistance) as a **3-step chain** in `pts`: compare two pictures ("Which is harder to pass? A or B") → "So which has the bigger quantity?" → "So if X increases, Y ↗ or ↘?"; plus one **match-the-graph** question per relationship (08.12.2026, from G10 16.5).
 - **Every idea has its own question (08.12.2026):** no idea (definition, symbol, unit, rule) is only told — each is asked deductively in `pts`. **Topic summary** in the student file = the topic's `pts` questions (no separate SUMM cards are written).
 - **Summaries:** every **topic summary includes all ideas of its topic**. The chapter summaries ("Bütün fikirler" in the student file, "En önemli fikirler" in the Bölüm özeti file) are worded differently from the topic summaries (build.py rejects repeated lines). **After every summary come the minimum questions that cover all the ideas of that summary.**
 - **Answers:** a wrong answer never shows the correct option — the `mis` hint is shown and the student tries again until correct. Timer end → the answer is not shown either. **Points only for the first try**; the report shows the number of tries.
