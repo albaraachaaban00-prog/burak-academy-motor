@@ -182,7 +182,8 @@ const TXT2 = {
   rFirst:'İlk denemede doğru', rTries:'Deneme sayısı', rBonus:'💎 Bonus', rExpl:'🗣️ Anlattım', rRate:'⭐ Değerlendirme', rSugg:'💬 Öneri',
   rFirstOk:'✓ ilk denemede doğru', rFirstNo:'✗ ilk denemede yanlış', rNotDone:'— yapılmadı', rTO:' (⏰ süre doldu)', rFirstWrong:' ✘ ilk seçimi',
   qFirst:'İlk soru (puansız)', qAna:'Benzetme sorusu', qReal:'Tekrar sorusu', qEasy:'Kolay soru', qHard:'💎 Bonus soru', qHW:'Ödev sorusu', qSum:'Özet sorusu',
-  ptsTag:'💡 FİKİRLER · her fikri bir soruyla bulun', qPt:'Fikir', rRowPts:'💡 Fikir soruları', sumIntroP:n=>`Konunun bütün fikirleri ${n} soruda. Her soruyu çözün; doğru cevaptan sonra fikir açılır.`
+  ptsTag:'💡 FİKİRLER · her fikri bir soruyla bulun', qPt:'Fikir', rRowPts:'💡 Fikir soruları', sumIntroP:n=>`Konunun bütün fikirleri ${n} soruda. Her soruyu çözün; doğru cevaptan sonra fikir açılır.`,
+  sumExpTag:'📋 KISA ÖZET · boşlukları doldurun', step:'Adım', triQ:'Formül üçgeni: bir harfe dokunun; o harfi kapatınca formül ne olur?', triDone:'✓ Üç formülü de buldunuz.', matchTag:'🔗 EŞLEŞTİRİN: resimdeki her parça hangi fizik kavramı?', matchHelp:'Önce soldan bir parçaya, sonra sağdan eşine dokunun.', matchDone:'✓ Hepsi doğru eşleşti!'
  },
  en:{
   firstTag:'🤔 THINK FIRST', firstMsg:'Keep your answer in mind. We will ask this question again after the analogy and the experiment.',
@@ -230,7 +231,8 @@ const TXT2 = {
   rFirst:'Correct first time', rTries:'Tries', rBonus:'💎 Bonus', rExpl:'🗣️ Explained', rRate:'⭐ Rating', rSugg:'💬 Suggestion',
   rFirstOk:'✓ correct first time', rFirstNo:'✗ wrong first time', rNotDone:'— not done', rTO:' (⏰ time up)', rFirstWrong:' ✘ first choice',
   qFirst:'First question (no points)', qAna:'Analogy question', qReal:'Question again', qEasy:'Easy question', qHard:'💎 Bonus question', qHW:'Homework question', qSum:'Summary question',
-  ptsTag:'💡 IDEAS · find each idea with a question', qPt:'Idea', rRowPts:'💡 Idea questions', sumIntroP:n=>`All ideas of the topic are in ${n} questions. Solve each one; the idea opens after the right answer.`
+  ptsTag:'💡 IDEAS · find each idea with a question', qPt:'Idea', rRowPts:'💡 Idea questions', sumIntroP:n=>`All ideas of the topic are in ${n} questions. Solve each one; the idea opens after the right answer.`,
+  sumExpTag:'📋 SHORT SUMMARY · fill the gaps', step:'Step', triQ:'Formula triangle: tap a letter; covering it, what is the formula?', triDone:'✓ You found all three formulas.', matchTag:'🔗 MATCH: which physics idea is each part of the picture?', matchHelp:'Tap a part on the left, then its match on the right.', matchDone:'✓ All matched!'
  }
 };
 Object.assign(T, TXT2[LANG]);

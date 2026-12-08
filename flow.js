@@ -11,6 +11,9 @@ const addAns=Q=>{ if(Q&&Q.ex&&!/(Cevap|Answer):\s*[A-E]/.test(Q.ex)) Q.ex+=` <b>
 /* 💡 fikir noktaları (08.12.2026): l.pts = [{q,o,a,mis,t}] — her fikir 1 akıl yürütme sorusu; doğru cevaptan sonra kısa fikir (t) açılır */
 LV.forEach(l=>{ if(l.pts&&!l.idea) l.idea=l.pts.map(p=>'• '+p.t).join('<br>'); (l.pts||[]).forEach(p=>{ if(!p.ex) p.ex='✔ '+p.t; }); });
 const PTS = k => LV[k].pts||[];
+/* 🪜 adım adım soru (08.12.2026, öğretmenin tahta stili): Q.steps=[{q,o,a,mis,ex}] — a) çözülünce b) açılır. Rapor için son adımın şıkları kullanılır. */
+const stepFix=Q=>{ if(Q&&Q.steps&&!Q.o){ const L=Q.steps[Q.steps.length-1]; Q.o=L.o; Q.a=L.a; if(!Q.ex) Q.ex=L.ex||''; } };
+LV.forEach(l=>{ stepFix(l.pq); stepFix(l.hq); }); if(typeof HW!=='undefined') HW.forEach(stepFix);
 const ptsOk = (k,pre) => PTS(k).every((_,j)=>rec(pre+k+'_'+j).ok);
 LV.forEach(l=>{ addAns(l.pq); addAns(l.hq); }); CH.forEach(c=>addAns(c.q)); if(typeof SUMQ!=='undefined') addAns(SUMQ); if(typeof HW!=='undefined') HW.forEach(addAns); if(typeof PYQ!=='undefined') addAns(PYQ);
 const HASPYQ = typeof PYQ!=='undefined' && STU;
@@ -30,6 +33,10 @@ const nLv=(L,i)=>L.filter(x=>x.lvl===T.lv[i]).length;
 const chK = ci => Array.from({length:CH[ci].to-CH[ci].from+1},(_,j)=>CH[ci].from+j);
 const ONE = CH.length===1;
 const col = p => p==='A' ? '#2b8fd6' : p==='B' ? '#e8590c' : '#7c3aed';
+/* 📋 kısa özet kartları: her deneyin sum satırlarından (08.12.2026) — konu özeti bu kartlardan kurulur, ayrıca SUMM yazılmaz */
+const SUMX = (typeof SUMM!=='undefined'&&SUMM.length) ? SUMM : LV.map(l=>({t:l.title, c:col(l.part), pic:l.sumPic||'', lines:l.sum||[]}));
+CH.forEach((c,ci)=>{ if(!c.cards) c.cards=chK(ci).filter(k=>(LV[k].sum||[]).length); });
+const mixI=n=>{ const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const QSA = sel => document.querySelectorAll(sel);
 document.head.insertAdjacentHTML('beforeend',`<style>
 .sec2 { margin:14px 14px 0; border-radius:16px; padding:12px 14px; }
@@ -44,6 +51,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .link2 { margin-top:10px; background:#fef9c3; border:2px solid #facc15; border-radius:12px; padding:10px 12px; font-size:15.5px; line-height:1.5; color:#713f12; }
 .sec2.pts { background:#f0fdf4; border:2px solid #bbf7d0; } .sec2.pts > .sh2 { color:#15803d; }
 .fr { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 3px; font-size:.92em; line-height:1.15; } .fr > span:first-child { border-bottom:2px solid currentColor; padding:0 3px; }
+.tri { position:relative; max-width:260px; margin:10px auto 4px; } .tri svg { width:100%; display:block; } .tri button { position:absolute; transform:translate(-50%,-50%); font:inherit; font-size:24px; font-weight:800; min-width:52px; min-height:48px; border-radius:12px; border:2px solid #15803d; background:#fff; color:#15803d; cursor:pointer; } .tri button.on { background:#15803d; color:#fff; }
+.trif div { margin:6px 0; font-size:18px; font-weight:700; color:#14213d; }
+.mt { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; } .mt > div { display:flex; flex-direction:column; gap:8px; } .mt button { font:inherit; font-size:15px; font-weight:700; min-height:46px; padding:8px 10px; border-radius:12px; border:2px solid #cbd5e1; background:#fff; color:#14213d; cursor:pointer; text-align:left; } .mt button.sel { border-color:#ca8a04; box-shadow:0 0 0 3px rgba(202,138,4,.3); } .mt button.ok { border-color:#16a34a; background:#dcfce7; cursor:default; } .mt button.shake { animation:shake .35s; border-color:#e5484d; } .mt b.n { display:inline-block; min-width:22px; color:#16a34a; }
+.srt-bins.tbl { gap:0; border:3px solid #14213d; border-radius:12px; overflow:hidden; } .srt-bins.tbl .srt-bin { border:none; border-radius:0; border-left:2px solid #14213d; min-height:150px; } .srt-bins.tbl .srt-bin:first-child { border-left:none; } .srt-bins.tbl .srt-bin > b { text-align:center; border-bottom:2px solid #14213d; padding-bottom:6px; }
 .link2.wait { background:#f1f5f9; border-color:#cbd5e1; color:#64748b; font-size:14px; }
 details.gem2 { margin:14px; border:2px solid #fecdd3; border-radius:16px; background:#fff1f2; }
 details.gem2 > summary { cursor:pointer; padding:12px 14px; font-weight:800; color:#be123c; font-size:15.5px; }
@@ -91,7 +102,7 @@ const btns=(o,id)=>`<div class="opts" id="${id}">${o.map((t,k)=>`<button class="
    R[key] = {t: deneme sayısı, ok: bulundu mu, f: ilk denemede doğru mu (null = henüz), w: ilk yanlış şık, to: süre doldu} */
 const rec = key => R[key] || (R[key]={t:0, ok:false, f:null, w:null, to:false});
 const sid = key => 'q_'+key.replace(/[^\w]/g,'_');
-function askQ(box,key,Q,o={}){ if(!box) return; const r=rec(key), id=sid(key);
+function askQ(box,key,Q,o={}){ if(!box) return; if(Q.steps) return askSteps(box,key,Q,o); if(Q.tri) return triQ(box,key,Q,o); const r=rec(key), id=sid(key);
   const top = o.exam
     ? `<span class="tag" style="color:#fff;background:${o.c||'#0891b2'}">${o.tag}</span>${o.extra||''}${Q.fig||''}<div class="qrow tyt" style="margin-top:4px">${o.no?`<span class="qn" style="background:${o.c}">${o.no}</span>`:''}<div>${fmtQ(Q.q)}</div></div>${optsHTML(Q.o,Q.cols,id)}`
     : `${o.tag?`<span class="tag" style="color:#fff;background:${o.c||'#7c3aed'}">${o.tag}</span>`:''}<div class="qrow"><span class="qn" style="background:${o.c||'#7c3aed'}">?</span><div>${Q.q}</div></div>${btns(Q.o,id)}`;
@@ -108,6 +119,38 @@ function askQ(box,key,Q,o={}){ if(!box) return; const r=rec(key), id=sid(key);
     if(r.f===null){ r.f=false; r.w=k; if(o.code) markWrong(typeof o.code==='function'?o.code(k):o.code,Q,k); }
     b.disabled=true; b.classList.add('wrong'); const h=Q.mis&&Q.mis[k];
     fb.className='fb no'; fb.innerHTML=T.tryAgain+(h?`<div class="mis">${T.hint}${h}</div>`:''); hud(); }); }
+
+function askSteps(box,key,Q,o){ const S=Q.steps, sk=sid(key);
+  box.innerHTML=`<div class="qb2">${o.tag?`<span class="tag" style="color:#fff;background:${o.c||'#7c3aed'}">${o.tag}</span>`:''}${o.extra||''}${Q.fig||''}<div class="qrow tyt" style="margin-top:4px">${o.no?`<span class="qn" style="background:${o.c}">${o.no}</span>`:''}<div>${Q.q}</div></div>${S.map((_,i)=>`<div id="${sk}_s${i}"></div>`).join('')}</div>`;
+  const show=i=>{ if(i>=S.length){ const r=rec(key); if(!r.ok){ r.ok=true; r.t=S.reduce((a,_,x)=>a+rec(key+'.'+x).t,0); r.f=S.every((_,x)=>rec(key+'.'+x).f===true); hud(); if(o.onDone) o.onDone(); } return; }
+    const el=G(`${sk}_s${i}`); if(!el) return;
+    askQ(el,key+'.'+i,S[i],{tag:`${T.step} ${'abcdef'[i]})`,c:o.c,bonus:o.bonus,code:o.code?(typeof o.code==='function'?(k=>o.code(k)+'.'+'abcdef'[i]):o.code+'.'+'abcdef'[i]):null,onDone:()=>show(i+1)});
+    if(rec(key+'.'+i).ok) show(i+1); };
+  show(0); }
+/* 🔺 formül üçgeni (08.12.2026): Q.tri={top,l,r,n:{harf:'ad (birim)'}} — her harfe dokununca o harfin formülü kesirli yazılır; puansız */
+function triQ(box,key,Q,o){ const t=Q.tri, r=rec(key), sk=sid(key), seen={};
+  const F={[t.top]:`${t.top} = ${t.l} · ${t.r}`, [t.l]:`${t.l} = ${FR(t.top,t.r)}`, [t.r]:`${t.r} = ${FR(t.top,t.l)}`}, nm=v=>t.n&&t.n[v]?` <span class="mi" style="font-size:14px">(${v}: ${t.n[v]})</span>`:'';
+  box.innerHTML=`<div class="qb2"><span class="tag" style="color:#fff;background:${o.c||'#15803d'}">${o.tag||''}</span><div class="qrow"><span class="qn" style="background:${o.c||'#15803d'}">?</span><div>${Q.q||T.triQ}</div></div>
+   <div class="tri"><svg viewBox="0 0 220 170"><polygon points="110,6 214,164 6,164" fill="#f0fdf4" stroke="#15803d" stroke-width="4"/><line x1="58" y1="85" x2="162" y2="85" stroke="#15803d" stroke-width="4"/><line x1="110" y1="85" x2="110" y2="164" stroke="#15803d" stroke-width="4"/></svg>
+   <button data-v="${t.top}" style="left:50%;top:34%">${t.top}</button><button data-v="${t.l}" style="left:31%;top:74%">${t.l}</button><button data-v="${t.r}" style="left:69%;top:74%">${t.r}</button></div>
+   <div class="trif" id="${sk}_f"></div><div class="fb" id="${sk}_fb"></div><div id="${sk}_x"></div></div>`;
+  const bs=[...box.querySelectorAll('.tri button')], out=()=>{ G(sk+'_f').innerHTML=[t.top,t.l,t.r].filter(v=>seen[v]).map(v=>`<div>${F[v]}${nm(v)}</div>`).join('');
+    bs.forEach(b=>b.classList.toggle('on',!!seen[b.dataset.v]));
+    if([t.top,t.l,t.r].every(v=>seen[v])){ G(sk+'_fb').className='fb ok'; G(sk+'_fb').textContent=T.triDone; if(Q.ex) G(sk+'_x').innerHTML=`<div class="idea" style="margin-top:10px"><span class="bulb">💡</span><span>${Q.ex}</span></div>`;
+      if(!r.ok){ r.ok=true; r.f=true; r.t=1; hud(); if(o.onDone) o.onDone(); } } };
+  if(r.ok) [t.top,t.l,t.r].forEach(v=>seen[v]=1); out();
+  bs.forEach(b=>b.onclick=()=>{ seen[b.dataset.v]=1; out(); }); }
+/* 🔗 benzetme eşleştirme (08.12.2026): an.match=[['resimdeki parça','fizik kavramı'],…] — bir resim, bütün zor fikirler */
+function matchQ(box,key,M,o){ const r=rec(key), R2=mixI(M.length); let sel=null, n=0;
+  box.innerHTML=`<span class="tag" style="color:#fff;background:#ca8a04">${T.matchTag}</span><p class="mi" style="margin:6px 0 0;font-size:14px">${T.matchHelp}</p>
+   <div class="mt"><div>${M.map((p,i)=>`<button data-l="${i}">${p[0]}</button>`).join('')}</div><div>${R2.map(i=>`<button data-r="${i}">${M[i][1]}</button>`).join('')}</div></div><div class="fb" id="${sid(key)}_fb"></div>`;
+  const Ls=[...box.querySelectorAll('[data-l]')], Rs=[...box.querySelectorAll('[data-r]')], fb=G(sid(key)+'_fb');
+  const okPair=i=>{ n++; [Ls.find(b=>+b.dataset.l===i),Rs.find(b=>+b.dataset.r===i)].forEach(b=>{ b.classList.remove('sel'); b.classList.add('ok'); b.disabled=true; b.insertAdjacentHTML('afterbegin',`<b class="n">${i+1}</b>`); });
+    if(n===M.length){ fb.className='fb ok'; fb.textContent=T.matchDone; if(!r.ok){ r.ok=true; if(r.f===null) r.f=true; hud(); } if(o.onDone) o.onDone(); } };
+  if(r.ok){ M.forEach((_,i)=>okPair(i)); return; }
+  Ls.forEach(b=>b.onclick=()=>{ Ls.forEach(x=>x.classList.remove('sel')); sel=+b.dataset.l; b.classList.add('sel'); });
+  Rs.forEach(b=>b.onclick=()=>{ if(sel===null) return; const j=+b.dataset.r; r.t++;
+    if(j===sel){ okPair(j); sel=null; } else { if(r.f===null) r.f=false; markWrong(o.code||key,null,-1); b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),400); } }); }
 
 /* ---------- giriş ---------- */
 function nameOk(save){ const n=G('sname'), c=G('sclass'), ok=n.value.trim()&&c.value.trim();
@@ -130,8 +173,9 @@ function resumePlay(){ const p=loadP(); if(!p) return startPlay(); resetVars(); 
   R=R||{}; first=first||{}; expl=expl||{}; SF=SF||{}; wrong=wrong||[]; misL=misL||[]; hud(); if(CSF) return chapSum(CSP); if(STU&&pracDone()) return STUCS&&!csOk() ? chapSum('full') : homework(); chapter(curCh||0); }
 
 /* ---------- ilerleme ---------- */
-const expOk = k => KES ? !!(rec('R'+k).ok && rec('Q'+k).ok && ptsOk(k,'I')) : !!rec('Q'+k).ok;   // öğrenci dosyasında "Buna göre" sorusu yok (06.12.2026)
-const sumOk = ci => (CH[ci].cards||[]).every(c=>SUMM[c].lines.every((_,j)=>SF[c+'_'+j])) && chK(ci).every(k=>ptsOk(k,'U')) && (!CH[ci].q || rec('S'+ci).ok);
+const sumL = k => (LV[k].sum||[]).every((_,j)=>SF[k+'_'+j]);
+const expOk = k => KES ? !!(rec('R'+k).ok && rec('Q'+k).ok && ptsOk(k,'I') && sumL(k)) : !!rec('Q'+k).ok;   // öğrenci dosyasında "Buna göre" sorusu yok (06.12.2026)
+const sumOk = ci => (CH[ci].cards||[]).every(c=>SUMX[c].lines.every((_,j)=>SF[c+'_'+j])) && chK(ci).every(k=>ptsOk(k,'U')) && (!CH[ci].q || rec('S'+ci).ok);
 const chDone = ci => chK(ci).every(expOk) && (KES ? (!CH[ci].explain || !!expl[ci]) : sumOk(ci));
 const pracDone = () => CH.every((_,ci)=>chDone(ci)) && (!HASPYQ || rec('P').ok);
 const ITEMS = KES ? ['labs','end'] : CSF ? [CSP==='full'?'chsF':'chsM','end'] : STUCS ? ['labs','chsF','hw','end'] : ['labs','hw','end'];
@@ -173,10 +217,11 @@ function buildExp(k){ const l=LV[k], a=l.an||{}, el=G('ex'+k), S=SIM[k]||{};
   el.innerHTML = expHead(k)+`
    <div class="sec2 first"><div class="sh2">${T.firstTag}</div><div class="qrow"><span class="qn" style="background:#7c3aed">?</span><div>${l.q}</div></div>${btns(l.o,'f'+k)}<div class="fb" id="ff${k}" style="color:#6d28d9"></div></div>
    ${l.an?`<div class="sec2 ana"><div class="sh2">${T.anaTitle}${a.title?' · '+a.title:''}</div>
-     <div id="aq${k}"></div>${S.anaPic?`<div class="lab"><svg ${W} style="width:100%;height:auto;display:block">${S.anaPic()}</svg></div>`:''}<div id="lk${k}"></div></div>`:''}
+     <div id="aq${k}"></div>${S.anaPic?`<div class="lab"><svg ${W} style="width:100%;height:auto;display:block">${S.anaPic()}</svg></div>`:''}<div id="am${k}"></div><div id="lk${k}"></div></div>`:''}
    <div class="sec2 real"><div class="sh2">${T.realTitle}</div>
      <div id="rq${k}"></div><div class="simroot" id="sr${k}"></div><div class="task" id="tr${k}" style="margin:8px 0 0">🔬 ${l.task}</div></div>
    ${PTS(k).length?`<div class="sec2 pts"><div class="sh2">${T.ptsTag}</div>${PTS(k).map((_,j)=>`<div id="ip${k}_${j}"></div>`).join('')}</div>`:''}
+   ${(l.sum||[]).length?`<div class="sec2 pts" id="es${k}"><div class="sh2">${T.sumExpTag}</div><div class="sgrid">${sumCards([[SUMX[k],k]])}</div></div>`:''}
    <div class="sec2 easy"><div class="sh2">${T.easyTag} · ${STYLE_TAG}</div>${TIMED?tmrBox(k):''}<div id="pq${k}"></div></div>`;
   /* 1) ilk soru: puansız */
   const fb=[...el.querySelectorAll('#f'+k+' button')];
@@ -185,12 +230,14 @@ function buildExp(k){ const l=LV[k], a=l.an||{}, el=G('ex'+k), S=SIM[k]||{};
   /* 2) benzetme */
   /* 💡 benzetme = 1 resim + 1 soru (cevap resimde görülür); bağlantı cümlesi cevaptan sonra */
   const link=()=>{ const n=G('lk'+k); if(n&&a.link&&rec('A'+k).ok) n.innerHTML=`<div class="link2"><b>${T.linkTag}</b> ${a.link}</div>`; };
-  if(a.q) askQ(G('aq'+k),'A'+k,a.q,{tag:T.anaQTag,c:'#ca8a04',code:`Exp${k+1}-A`,onDone:link}); link();
+  if(a.match) matchQ(G('am'+k),'A'+k,a.match,{code:`Exp${k+1}-M`,onDone:link});
+  else if(a.q) askQ(G('aq'+k),'A'+k,a.q,{tag:T.anaQTag,c:'#ca8a04',code:`Exp${k+1}-A`,onDone:link}); link();
   /* 3) gerçek olay + aynı soru tekrar (puanlı) */
   if(S.real){ const r=G('sr'+k); r.innerHTML=S.real.html(); S.real.init(r,{},()=>{ const t=G('tr'+k); if(t){ t.className='task ok'; t.textContent=T.expDone; } }); }
   askQ(G('rq'+k),'R'+k,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.pts?'':l.idea},{tag:T.againTag,c:'#1d4ed8',code:`Exp${k+1}-R`,onDone:()=>done1(k)});
   /* 3b) 💡 fikir soruları: her fikir bir soru; doğru cevaptan sonra fikir (t) görünür = etkileşimli özet */
   PTS(k).forEach((p,j)=>askQ(G(`ip${k}_${j}`),'I'+k+'_'+j,p,{tag:`${T.qPt} ${j+1}`,c:'#15803d',code:`Exp${k+1}-P${j+1}`,onDone:()=>done1(k)}));
+  if((l.sum||[]).length) bindSum(G('es'+k),'Sum'+(k+1),()=>done1(k));
   /* 4) kolay soru (⏱ isteğe bağlı 1 dk) */
   askQ(G('pq'+k),'Q'+k,l.pq,{exam:true,tag:T.easyTag+' · '+STYLE_TAG,c:'#0891b2',code:`Exp${k+1}-Q`,onDone:()=>{ pqStop(k,true); done1(k); }});
   if(TIMED) tmrSetup(k); }
@@ -226,20 +273,32 @@ function pyqCard(){ const P=PYQ, s=P.src||{}, el=G('pyqc');
 
 /* ---------- 📋 Özet (yalnızca Sınıf çalışması) ---------- */
 const sumCards=list=>list.map(([c,k])=>`<div class="scard" style="--c:${c.c}"><div class="sh"><span class="sn">${k+1}</span><b>${c.t}</b></div>
-  <svg viewBox="0 0 200 115" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">${c.pic}</svg>
+  ${c.pic?`<svg viewBox="0 0 200 115" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">${c.pic}</svg>`:''}
   ${c.lines.map((ln,j)=>`<div class="sline" id="sl${k}_${j}"><span>${ln[0]}</span> <span class="blank">?</span><div class="sopts">${ln[1].map((o,q)=>`<button data-k="${k}" data-j="${j}" data-q="${q}">${o}</button>`).join('')}</div></div>`).join('')}</div>`).join('');
-function topicSum(ci){ const C=CH[ci], el=G('tsum'+ci), cards=C.cards||[]; const n=cards.reduce((a,k)=>a+SUMM[k].lines.length,0);
-  /* fikir noktalı konu (08.12.2026): konu özeti = deneylerin fikir soruları (ayrı özet kartı yazılmaz) */
-  if(!cards.length){ const P=chK(ci).flatMap(k=>PTS(k).map((p,j)=>[k,j,p])), fin=()=>{ if(sumOk(ci)){ el.dataset.todo='0'; hud(); refresh(); } };
+/* 📋 özet kartı satırları: doğru seçenek boşluğa yazılır (Keşif deney özeti + öğrenci konu özeti ortak) */
+function bindSum(root,codeP,onAny){ if(!root) return; root.querySelectorAll('.sline').forEach(row=>{ const [k,j]=row.id.slice(2).split('_').map(Number), ln=SUMX[k].lines[j]; if(SF[k+'_'+j]){ row.classList.add('ok'); row.querySelector('.blank').innerHTML=ln[1][ln[2]]; } });
+  root.querySelectorAll('.sopts button').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k, j=+b.dataset.j, q=+b.dataset.q, ln=SUMX[k].lines[j], row=G(`sl${k}_${j}`);
+    if(row.classList.contains('ok')) return;
+    if(q!==ln[2]){ b.classList.add('no'); b.disabled=true; const code=codeP+'.'+(j+1); if(!wrong.includes(code)) wrong.push(code); hud(); return; }
+    row.classList.add('ok'); row.querySelector('.blank').innerHTML=ln[1][q]; SF[k+'_'+j]=true; hud(); onAny(); }); }
+function topicSum(ci){ const C=CH[ci], el=G('tsum'+ci), cards=C.cards||[]; const n=cards.reduce((a,k)=>a+SUMX[k].lines.length,0);
+  /* fikir noktalı konu (08.12.2026): konu özeti = deneylerin fikir soruları + kısa özet kartları (ayrıca SUMM yazılmaz) */
+  const PP=chK(ci).flatMap(k=>PTS(k).map((p,j)=>[k,j,p]));
+  if(PP.length){ const fin=()=>{ if(sumOk(ci)){ el.dataset.todo='0'; hud(); refresh(); } };
+    el.innerHTML=`<div class="top"><span class="lvl" style="background:#14213d">${T.sumTopic}</span><h2>${C.num} ${C.name}${T.ideas}</h2></div><div class="body"><p class="mi">${T.sumIntroP(PP.length)}</p>${PP.map(([k,j])=>`<div id="up${k}_${j}"></div>`).join('')}${cards.length?`<p class="mi" style="margin-top:14px">${T.sumIntro(n)}</p><div class="sgrid" id="tsg${ci}">${sumCards(cards.map(k=>[SUMX[k],k]))}</div>`:''}<div id="sq${ci}"></div></div>`;
+    PP.forEach(([k,j,p],x)=>askQ(G(`up${k}_${j}`),'U'+k+'_'+j,p,{tag:`${T.qPt} ${x+1}`,c:'#15803d',code:`Sum${ci+1}.${x+1}`,onDone:fin}));
+    bindSum(G('tsg'+ci),'Sum'+(ci+1),fin);
+    if(C.q) askQ(G('sq'+ci),'S'+ci,C.q,{exam:true,tag:T.sumqTag+' · '+STYLE_TAG,c:'#e8590c',code:'SumQ'+(ci+1),onDone:fin}); return; }
+  if(false){ const P=chK(ci).flatMap(k=>PTS(k).map((p,j)=>[k,j,p])), fin=()=>{ if(sumOk(ci)){ el.dataset.todo='0'; hud(); refresh(); } };
     el.innerHTML=`<div class="top"><span class="lvl" style="background:#14213d">${T.sumTopic}</span><h2>${C.num} ${C.name}${T.ideas}</h2></div><div class="body"><p class="mi">${T.sumIntroP(P.length)}</p>${P.map(([k,j])=>`<div id="up${k}_${j}"></div>`).join('')}<div id="sq${ci}"></div></div>`;
     P.forEach(([k,j,p],x)=>askQ(G(`up${k}_${j}`),'U'+k+'_'+j,p,{tag:`${T.qPt} ${x+1}`,c:'#15803d',code:`Sum${ci+1}.${x+1}`,onDone:fin}));
     if(C.q) askQ(G('sq'+ci),'S'+ci,C.q,{exam:true,tag:T.sumqTag+' · '+STYLE_TAG,c:'#e8590c',code:'SumQ'+(ci+1),onDone:fin}); return; }
   el.innerHTML=`<div class="top"><span class="lvl" style="background:#14213d">${T.sumTopic}</span><h2>${C.num} ${C.name}${T.ideas}</h2></div><div class="body">
-   <p class="mi">${T.sumIntro(n)}</p><div class="sbar"><div id="sfill${ci}"></div></div><div class="sgrid">${sumCards(cards.map(k=>[SUMM[k],k]))}</div><div id="sq${ci}"></div></div>`;
-  const got=()=>cards.reduce((a,k)=>a+SUMM[k].lines.filter((_,j)=>SF[k+'_'+j]).length,0), bar=()=>{ G('sfill'+ci).style.width=(n?got()/n*100:100)+'%'; };
+   <p class="mi">${T.sumIntro(n)}</p><div class="sbar"><div id="sfill${ci}"></div></div><div class="sgrid">${sumCards(cards.map(k=>[SUMX[k],k]))}</div><div id="sq${ci}"></div></div>`;
+  const got=()=>cards.reduce((a,k)=>a+SUMX[k].lines.filter((_,j)=>SF[k+'_'+j]).length,0), bar=()=>{ G('sfill'+ci).style.width=(n?got()/n*100:100)+'%'; };
   const fin=()=>{ if(sumOk(ci)){ el.dataset.todo='0'; hud(); refresh(); } };
-  cards.forEach(k=>SUMM[k].lines.forEach((ln,j)=>{ if(SF[k+'_'+j]){ const row=G(`sl${k}_${j}`); row.classList.add('ok'); row.querySelector('.blank').textContent=ln[1][ln[2]]; } })); bar();
-  el.querySelectorAll('.sopts button').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k, j=+b.dataset.j, q=+b.dataset.q, ln=SUMM[k].lines[j], row=G(`sl${k}_${j}`);
+  cards.forEach(k=>SUMX[k].lines.forEach((ln,j)=>{ if(SF[k+'_'+j]){ const row=G(`sl${k}_${j}`); row.classList.add('ok'); row.querySelector('.blank').textContent=ln[1][ln[2]]; } })); bar();
+  el.querySelectorAll('.sopts button').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k, j=+b.dataset.j, q=+b.dataset.q, ln=SUMX[k].lines[j], row=G(`sl${k}_${j}`);
     if(row.classList.contains('ok')) return;
     if(q!==ln[2]){ b.classList.add('no'); b.disabled=true; const code='Sum'+(k+1)+'.'+(j+1); if(!wrong.includes(code)) wrong.push(code); hud(); return; }
     row.classList.add('ok'); row.querySelector('.blank').textContent=ln[1][q]; SF[k+'_'+j]=true; bar(); hud(); fin(); });
@@ -283,7 +342,7 @@ function homework(ci){ clearT(); pos=ITEMS.indexOf('hw'); drawMap();
 function scored(){ const L=[]; // [key, başlık, soru, renk]
   { if(!CSF) LV.forEach((l,k)=>{ if(KES&&l.an&&l.an.q) L.push(['A'+k,`${T.exp} ${k+1} · ${T.qAna}`,l.an.q,'#ca8a04']);
       if(KES) L.push(['R'+k,`${T.exp} ${k+1} · ${T.qReal}`,{q:l.q,o:l.o,a:l.a,mis:l.mis,ex:l.idea},'#1d4ed8']);
-      PTS(k).forEach((p,j)=>L.push([(KES?'I':'U')+k+'_'+j,`${T.exp} ${k+1} · ${T.qPt} ${j+1}`,p,'#15803d'])); L.push(['Q'+k,`${T.exp} ${k+1} · ${T.qEasy}`,l.pq,'#0891b2']); });
+      PTS(k).forEach((p,j)=>{ if(!p.tri) L.push([(KES?'I':'U')+k+'_'+j,`${T.exp} ${k+1} · ${T.qPt} ${j+1}`,p,'#15803d']); }); L.push(['Q'+k,`${T.exp} ${k+1} · ${T.qEasy}`,l.pq,'#0891b2']); });
     if(STU) CH.forEach((c,ci)=>{ if(c.q) L.push(['S'+ci,`${T.qSum} · ${c.num}`,c.q,'#e8590c']); }); if(HASPYQ) L.push(['P',T.pyqTitle,PYQ,'#1d4ed8']); if(HASCS) [STU?'full':CSP].forEach(pt=>csQ(pt).forEach((Q,i)=>L.push([csK(pt,i),`${T.qChs} · ${pt==='full'?T.mapChsF:T.mapChsM} ${i+1}`,Q,'#0f766e'])));
     if(STU) EXQ.forEach((e,i)=>L.push(['E'+i,`${T.qHW} ${i+1} · ${e.lvl}`,e,e.c])); }
   return L; }

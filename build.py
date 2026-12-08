@@ -22,6 +22,13 @@ def check():
     d=json.loads(r.stdout); err=[]
     def q(name,Q,ex=True):
         if not Q: err.append(name+': yok'); return
+        if Q.get('tri'):   # formül üçgeni: şık yok
+            t=Q['tri']
+            if not all(t.get(x) for x in ('top','l','r')): err.append(name+': tri için top, l, r gerekli')
+            return
+        if Q.get('steps'):   # adım adım soru: her adım ayrı kontrol
+            for i,S in enumerate(Q['steps']): q(f'{name} adım {"abcdef"[i]}',S,ex=False)
+            return
         if not (0<=Q.get('a',-1)<len(Q.get('o',[]))): err.append(name+': cevap şık dışında')
         if ex and not Q.get('ex'): err.append(name+': açıklama (ex) yok')
         for k in (Q.get('mis') or {}):
@@ -35,8 +42,12 @@ def check():
         for j,P in enumerate(l.get('pts') or []):
             q(f'{e} fikir {j+1}',P,ex=False)
             if not P.get('t'): err.append(f'{e} fikir {j+1}: kısa fikir (t) yok')
+        for j,ln in enumerate(l.get('sum') or []):
+            if not (isinstance(ln,list) and len(ln)==3 and 0<=ln[2]<len(ln[1])): err.append(f'{e} kısa özet satırı {j+1}: [metin,[seçenekler],cevap] olmalı')
         a=l.get('an')   # benzetme isteğe bağlı (08.12.2026): yalnızca zor fikirlerde
-        if a:
+        if a and a.get('match'):
+            if len(a['match'])<2: err.append(e+': an.match en az 2 çift')
+        elif a:
             q(e+' benzetme sorusu (an.q)',a.get('q'),ex=False)
             if not a.get('link'): err.append(e+': an.link yok')
         q(e+' kolay soru',l.get('pq')); q(e+' 💎 zor soru',l.get('hq'))
@@ -58,17 +69,20 @@ def check():
             if not (0<=ln[2]<len(ln[1])): err.append(f'Bölüm özeti satır {j+1}: cevap şık dışında')
         if not cs.get('qsFull') or (cs.get('main') and not (cs.get('qsMain') or cs.get('qs'))): err.append('Bölüm özeti: her özetin altında sorular gerekli — qsFull (+ main varsa qsMain)')
         for i,Q in enumerate((cs.get('qsFull') or [])+(cs.get('qsMain') or cs.get('qs') or [])): q(f'Bölüm özet sorusu {i+1}',Q)
-        tl=set(ln[0] for c in d['SUMM'] for ln in c['lines'])|set(P.get('t','') for l in d['LV'] for P in (l.get('pts') or []))
+        tl=set(ln[0] for c in d['SUMM'] for ln in c['lines'])|set(P.get('t','') for l in d['LV'] for P in (l.get('pts') or []))|set(ln[0] for l in d['LV'] for ln in (l.get('sum') or []))
         for ln in cl:
             if ln[0] in tl: err.append('Bölüm özeti konu özetini tekrar ediyor: '+ln[0])
     elif len(d['CH'])>1: print('  ! birden çok konu var ama bölüm özeti (CHSUM) yok')
     # benzetmeler yalnızca anlamak için: özetlerde ve özet sorularında benzetme kelimesi olmaz
     aw=[w.lower() for l in d['LV'] for w in ((l.get('an') or {}).get('words') or [(l.get('an') or {}).get('title','')]) if w]
     st=[ln[0]+' '+' '.join(ln[1]) for c in d['SUMM'] for ln in c['lines']]+[ln[0]+' '+' '.join(ln[1]) for ln in (cs and ([x for g in (cs.get('full') or []) for x in g[1]]+(cs.get('main') or [])) or [])]
-    QT=lambda Q: (Q or {}).get('q','')+' '+(Q or {}).get('ex','')+' '+' '.join((Q or {}).get('o',[]))+' '+' '.join(str(v) for v in ((Q or {}).get('mis') or {}).values())
+    def QT(Q):
+        Q=Q or {}
+        return Q.get('q','')+' '+Q.get('ex','')+' '+' '.join(Q.get('o',[]))+' '+' '.join(str(v) for v in (Q.get('mis') or {}).values())+' '+' '.join(QT(S) for S in (Q.get('steps') or []))
     # benzetme kelimesi yalnızca Keşif'in BENZETME bölümünde (an) ve anlatma kartında olur; hiçbir soruda, ipucunda, açıklamada ve özette olmaz (06.12.2026)
     st+=[QT(c.get('q')) for c in d['CH']]+[QT(Q) for Q in (((cs or {}).get('qsFull') or [])+((cs or {}).get('qsMain') or (cs or {}).get('qs') or []))]+[QT(Q) for Q in d['HW']]
     st+=[QT(P)+' '+P.get('t','') for l in d['LV'] for P in (l.get('pts') or [])]
+    st+=[ln[0]+' '+' '.join(ln[1]) for l in d['LV'] for ln in (l.get('sum') or [])]
     st+=[QT({'q':l['q'],'o':l['o'],'mis':l.get('mis')})+' '+l.get('idea','') for l in d['LV']]+[QT(l.get('pq')) for l in d['LV']]+[QT(l.get('hq')) for l in d['LV']]
     for t in st:
         for w in aw:

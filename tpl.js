@@ -50,7 +50,7 @@ function simCases(o){ return { html:()=>_box(o.panel)+_legend(o.legend)+`<div cl
 /* kartlar her açılışta karışık sırayla gösterilir (08.12.2026) — sıra cevabı ele vermez */
 const _mix=n=>{ const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function simSort(o){ return { html:()=>(o.draw?_box(o.panel):'')+`<div class="srt"><div class="srt-pool" id="pool">${_mix(o.items.length).map(i=>`<button class="srt-it" data-i="${i}">${o.items[i][0]}</button>`).join('')}</div>
-   <div class="srt-bins">${o.groups.map(([k,t,c])=>`<div class="srt-bin" data-g="${k}" style="--c:${c}"><b>${t}</b><div class="srt-in" id="in_${k}"></div></div>`).join('')}</div>
+   <div class="srt-bins${o.table?' tbl':''}" ${o.table?`style="grid-template-columns:repeat(${o.groups.length},1fr)"`:''}>${o.groups.map(([k,t,c])=>`<div class="srt-bin" data-g="${k}" style="--c:${c}"><b>${t}</b><div class="srt-in" id="in_${k}"></div></div>`).join('')}</div>
    <div class="fb" id="srtfb" aria-live="polite">${T.sortHelp}</div></div>`+_note(o.note),
   init(root,st,done){ const $=id=>root.querySelector('#'+id); st.placed={}; st.n=0; st.miss=0; let sel=null; if(o.setup) o.setup(st);
    const draw=o.draw?_base(o,root,st,done,()=>st.n>=o.items.length):()=>{ if(st.n>=o.items.length) done(); }; draw();

@@ -23,7 +23,7 @@ const SIM = [
        +lbl(x+115,292,lab,'#14213d',22); };
     return `<rect width="640" height="300" fill="#f8fafc"/>`+tub(40,.45,false,'Gider açık')+tub(370,.92,true,'Gider tıkalı')+lbl(510,70,'⬆','#e5484d',30); },
   /* gerçek: sınıflandırma (ezber yok) */
-  real: simSort({groups:[['up','⬆️ Küresel ısınmayı ARTIRIR','#e5484d'],['down','⬇️ AZALTIR (tedbir)','#16a34a']],
+  real: simSort({table:true, groups:[['up','⬆️ Küresel ısınmayı ARTIRIR','#e5484d'],['down','⬇️ AZALTIR (tedbir)','#16a34a']],
    items:[['🏭 Fabrika bacası','up'],['🚗 Araç egzozu','up'],['🪓 Orman kesimi','up'],['🐄 Aşırı hayvancılık','up'],['🔥 Kömürle ısınma','up'],
           ['☀️ Yenilenebilir enerji','down'],['🚌 Toplu taşıma','down'],['♻️ Geri dönüşüm','down'],['🌳 Ağaçlandırma','down'],['🧱 Isı yalıtımı','down']]})
  }

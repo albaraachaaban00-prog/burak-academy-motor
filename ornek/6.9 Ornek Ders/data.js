@@ -5,9 +5,9 @@ const LV = [
  {part:'B', title:'Sera gazları Dünya’yı nasıl ısıtır?',
   q:"Atmosferdeki sera gazı miktarı artarsa Dünya'nın ortalama sıcaklığı ne olur?", o:['Artar.','Değişmez.','Azalır.'], a:0,
   mis:{1:'Sera gazları ısıya ne yapar? Tutulan ısı sıcaklığı değiştirir mi?',2:'Sera gazları ısıyı uzaya mı gönderir, yoksa tutar mı?'},
+  /* 🔗 benzetme modeli: 1 resim + eşleştirme — konunun bütün zor fikirleri tek modelde (08.12.2026) */
   an:{title:'Mont', words:['mont'],
-   q:{q:'Soğuk bir günde giydiğiniz mont sayısı artarsa vücudunuzdan dışarı kaçan ısı ne olur?', o:['Azalır; daha sıcak hissedersiniz.','Artar; daha çok üşürsünüz.','Değişmez.'], a:0,
-      mis:{1:'Resimde 2 montlu kişide kaç kırmızı ok dışarı çıkıyor?',2:'İki kişinin termometrelerini karşılaştırın.'}},
+   match:[['🧥 Mont','Sera gazları'],['🔥 Vücudun yaydığı ısı','Yeryüzünün yaydığı ısı'],['🧥🧥 Mont sayısı artar','Sera gazı miktarı artar'],['🌡️ Daha sıcak hissedersiniz','Ortalama sıcaklık artar']],
    link:"Sera gazları Dünya'nın <b>montu</b> gibidir: yeryüzünün yaydığı ısının bir kısmını tutar. Sera gazı arttıkça mont <b>kalınlaşır</b>: daha az ısı kaçar, Dünya ısınır."},
   task:"1) Kaydırıcıyla sera gazı miktarını artırın. 2) Her miktarda 📋 Kaydet'e basın (en az 3 ölçüm). Uzaya kaçan okları ve termometreyi izleyin.",
   /* 💡 fikir soruları (08.12.2026): her fikir 1 akıl yürütme sorusu; doğru cevaptan sonra kısa fikir (t) açılır */
@@ -17,8 +17,14 @@ const LV = [
   pq:{q:"Sera etkisi ile ilgili;<br>I. Güneş ışınlarının bir kısmı uzaya yansır.<br>II. Sera gazları yeryüzünün yaydığı ısının bir kısmını tutar.<br>III. Sera gazı miktarı artarsa ortalama sıcaklık azalır.<br>yargılarından hangileri doğrudur?", o:ROM('I','II','I,II','I,III','I,II,III'), a:2,
    ex:"I ve II doğru. III yanlış: sera gazı arttıkça daha çok ısı tutulur, ortalama sıcaklık <b>artar</b>.",
    mis:{0:'Sera gazları yeryüzünün yaydığı ısıya ne yapar?',1:'Güneş ışınlarının hepsi yeryüzünde mi kalır?',3:'Daha çok ısı tutulursa sıcaklık azalır mı?',4:'Daha çok ısı tutulursa sıcaklık azalır mı?'}},
-  hq:{q:"Sera etkisi sayesinde Dünya'nın ortalama sıcaklığı yaklaşık 14 °C'dir. Sera etkisi olmasaydı bu sıcaklık yaklaşık −18 °C olurdu.<br>Buna göre, sera etkisi Dünya'nın ortalama sıcaklığını yaklaşık kaç °C artırır?", o:['4','14','18','32','36'], a:3,
-   ex:"Fark: 14 − (−18) = 14 + 18 = <b>32 °C</b>.", mis:{0:'Negatif sayıdan çıkarırken işarete dikkat edin.',1:'Soru ortalama sıcaklığı değil, farkı soruyor.',2:'Soru −18’i değil, iki sıcaklığın farkını soruyor.',4:'14 + 18 işlemini tekrar yapın.'}}},
+  /* 🪜 adım adım zor soru (öğretmenin tahta stili: küçük adımlar a → b) */
+  hq:{q:"Sera etkisi sayesinde Dünya'nın ortalama sıcaklığı yaklaşık 14 °C'dir. Sera etkisi olmasaydı bu sıcaklık yaklaşık −18 °C olurdu.",
+   steps:[{q:'a) Sıcaklık artışını bulmak için hangi işlem yapılır?', o:['14 − 18','14 − (−18)','−18 − 14'], a:1, mis:{0:'Sera etkisi olmasaydı sıcaklık −18 °C: eksi işaretini unutmayın.'}},
+          {q:'b) Sera etkisi ortalama sıcaklığı yaklaşık kaç °C artırır?', o:['4','14','18','32','−4'], a:3, ex:'14 − (−18) = 14 + 18 = <b>32 °C</b>.', mis:{0:'Eksiyi çıkarmak artı yapar: 14 + 18.'}}]},
+  /* 📋 kısa özet kartı (fikir sorularından sonra; öğrenci dosyasında konu özeti olur) */
+  sum:[['Güneş ışınlarının bir kısmı →',['uzaya yansır','hepsi yeryüzünde kalır'],0],
+       ['Yeryüzünün yaydığı ısıyı tutan gazlar →',['soy gazlar','sera gazları'],1],
+       ['Sera gazı artarsa ortalama sıcaklık →',['artar','azalır'],0]]},
  {part:'C', title:'Nedenler ve tedbirler',
   q:'Bir bölgedeki ormanlar kesilirse atmosferdeki karbondioksit miktarı ne olur?', o:['Artar.','Değişmez.','Azalır.'], a:0,
   mis:{1:'Ağaçlar CO₂ ile ne yapar? Ağaç azalınca bu değişir mi?',2:'Ağaçlar CO₂’yi emer. Ağaç azalınca emilen CO₂ artar mı?'},
@@ -34,7 +40,9 @@ const LV = [
   hq:{q:'Hayvancılık faaliyetlerinin artması ve ısı yalıtımının yaygınlaşması küresel ısınmayı nasıl etkiler?', cols:['Hayvancılığın artması','Isı yalıtımı'],
    o:TBO(['Artırır','Azaltır','Etkilemez'],'00','21','01','10','22'), a:2,
    ex:"Hayvancılık <b>metan</b> salar → artırır. Isı yalıtımı yakılan yakıtı ve gaz salınımını azaltır → azaltır.",
-   mis:{0:'Isı yalıtımı daha çok mu, daha az mı yakıt yaktırır?',1:'Hayvancılık hangi gazı salar?',3:'Hayvancılık hangi gazı salar?',4:'İkisi de gaz miktarını etkiler.'}}}
+   mis:{0:'Isı yalıtımı daha çok mu, daha az mı yakıt yaktırır?',1:'Hayvancılık hangi gazı salar?',3:'Hayvancılık hangi gazı salar?',4:'İkisi de gaz miktarını etkiler.'}},
+  sum:[['Baca, egzoz, orman kesimi ve aşırı hayvancılık →',['nedendir: ısınmayı artırır','tedbirdir'],0],
+       ['Yenilenebilir enerji, toplu taşıma ve ağaçlandırma →',['nedendir','tedbirdir: ısınmayı yavaşlatır'],1]]}
 ];
 const CH = [
  {name:'Sera Etkisi', num:'6.9.1', from:0, to:0, c:'#e8590c',
