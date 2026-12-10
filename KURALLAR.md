@@ -48,6 +48,8 @@ There is **one engine and one lesson design** (06.12.2026). The old engine is ke
 - **Nothing is locked:** every part is open from the start; the order is only a suggestion. "Deneyi tekrar oynat" exists. Plain language: short sentences, one idea per sentence. Turkish uses **"siz"**.
 - **End of every file:** ⭐ rating + "suggestions to improve" box — no send button; whatever the student chooses or writes goes into the report directly.
 
+- **📖 Konu anlatımı file (10.12.2026, test on branch `deneme-konu-anlatimi`):** for lessons where the simulation would be too long, ONE file `<no> <name> - Konu anlatımı.html` (Cambridge: `Lesson.html`): each topic is explained directly like the book (`LV[k].ders` blocks: text lines, `{h}` subtitle, `{f}` formula box, `{li}` list, `{fig}` drawing, `{note}` book side-note, `{ex:{q,s:[steps]}}` worked example in a → b steps, optional `{sim:1}` = a closed "İsterseniz deneyin" simulation) → ✏️ easy TYT question + 💎 hard step question → topic summary (`sum` gap card) + summary question → Ödev + report buttons. No first question, analogy, idea questions or teacher file. build.py makes this file when `ders:` exists.
+
 ## 4. Planning (before writing, teacher's OK)
 1. List of ideas from the source + curriculum check (missing ideas are reported separately).
 2. Each idea → 1 experiment (source order) + which template; for each experiment the analogy (question + picture) is planned. Group the experiments into topics (pages).

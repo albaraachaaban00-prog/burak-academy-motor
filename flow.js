@@ -6,7 +6,7 @@
    Sonuç ekranı: ⭐ değerlendirme + öneri kutusu → rapor. */
 const app = G('app');
 const PART = (typeof PART_SET!=='undefined') ? PART_SET : 'kesif';
-const KES = PART==='kesif', CSF = PART==='bolumF'||PART==='bolumM', CSP = PART==='bolumF'?'full':'main', STU = PART==='ogr', TST = STU, HWK = false, NOSIM = !KES, TIMED = KES, PQ_SEC = 60, LT = 'ABCDE';
+const KES = PART==='kesif', CSF = PART==='bolumF'||PART==='bolumM', CSP = PART==='bolumF'?'full':'main', ANL = PART==='anl', STU = PART==='ogr'||ANL, TST = STU, HWK = false, NOSIM = !KES, TIMED = KES, PQ_SEC = 60, LT = 'ABCDE';
 const addAns=Q=>{ if(Q&&Q.ex&&!/(Cevap|Answer):\s*[A-E]/.test(Q.ex)) Q.ex+=` <b>${LANG==='en'?'Answer':'Cevap'}: ${LT[Q.a]}</b>`; };
 /* 💡 fikir noktaları (08.12.2026): l.pts = [{q,o,a,mis,t}] — her fikir 1 akıl yürütme sorusu; doğru cevaptan sonra kısa fikir (t) açılır */
 LV.forEach(l=>{ if(l.pts&&!l.idea) l.idea=l.pts.map(p=>'• '+p.t).join('<br>'); (l.pts||[]).forEach(p=>{ if(!p.ex) p.ex='✔ '+p.t; }); });
@@ -32,6 +32,18 @@ const hwDone = ci => hwOf(ci).every(([,i])=>rec('E'+i).ok);
 const nLv=(L,i)=>L.filter(x=>x.lvl===T.lv[i]).length;
 const chK = ci => Array.from({length:CH[ci].to-CH[ci].from+1},(_,j)=>CH[ci].from+j);
 const ONE = CH.length===1;
+/* 📖 Konu anlatımı dosyası (10.12.2026): deney/benzetme/fikir sorusu yok — kitap gibi doğrudan anlatım (LV[k].ders) + kısa özet (sum) + sorular + ödev */
+if(ANL) CH.forEach((c,ci)=>{ if(!c.cards) c.cards=chK(ci).filter(k=>(LV[k].sum||[]).length); });
+function dersHTML(k){ const D=LV[k].ders||[];
+  return `<div class="ders">`+D.map(b=>typeof b==='string'?`<p class="dp">➤ ${b}</p>`
+   : b.h?`<h3 class="dh">${b.h}</h3>`
+   : b.f?`<div class="dfx">${b.f}</div>`
+   : b.fig?`<div class="lab"><svg ${b.w==='n'?W4:W} style="width:100%;height:auto;display:block">${b.fig}</svg></div>`
+   : b.note?`<div class="dnote">✍️ ${b.note}</div>`
+   : b.li?`<ul class="dli">${b.li.map(x=>`<li>${x}</li>`).join('')}</ul>`
+   : b.ex?`<div class="dex"><b>${T.dersEx}</b> ${b.ex.q}${b.ex.s.map(x=>`<div class="dst">${x}</div>`).join('')}</div>`
+   : b.sim?`<details class="dsim"><summary>${T.dersSim}</summary><div class="simroot" id="ds${k}"></div></details>`:'').join('')+`</div>`; }
+
 const col = p => p==='A' ? '#2b8fd6' : p==='B' ? '#e8590c' : '#7c3aed';
 /* 📋 kısa özet kartları: her deneyin sum satırlarından (08.12.2026) — konu özeti bu kartlardan kurulur, ayrıca SUMM yazılmaz */
 const SUMX = (typeof SUMM!=='undefined'&&SUMM.length) ? SUMM : LV.map(l=>({t:l.title, c:col(l.part), pic:l.sumPic||'', lines:l.sum||[]}));
@@ -77,7 +89,7 @@ details.gem2 > div { padding:0 14px 14px; }
 
 /* ---------- durum ---------- */
 let pts=0, bonus=0, R={}, first={}, expl={}, SF={}, sumDone=false, rate=0, sugg='', fbSent=false, wrong=[], misL=[], t0=0, attempt=0, who={name:'',cls:''}, pos=0, curCh=0;
-const GAME = {curriculum:CURR, id:TOPIC.id+(KES?'-kesif':CSF?'-bolum-ozeti-'+CSP:'-ogrenci'), title:TOPIC.no+' '+TOPIC.name+' · '+(KES?T.partTch:CSF?(CSP==='full'?T.partChsF:T.partChsM):T.partStu)};
+const GAME = {curriculum:CURR, id:TOPIC.id+(KES?'-kesif':CSF?'-bolum-ozeti-'+CSP:ANL?'-anlatim':'-ogrenci'), title:TOPIC.no+' '+TOPIC.name+' · '+(KES?T.partTch:CSF?(CSP==='full'?T.partChsF:T.partChsM):ANL?T.partAnl:T.partStu)};
 const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
 const PKEY = 'lab2_prog_'+GAME.id;
 function saveP(){ if(!t0) return; try{ store.set(PKEY, JSON.stringify({pts,bonus,R,first,expl,SF,sumDone,rate,sugg,fbSent,wrong,misL,t0,attempt,curCh,saved:Date.now()})); }catch(e){} }
@@ -209,7 +221,7 @@ function chapter(ci){ clearT(); Object.keys(PQT).forEach(pqStop); curCh=ci; pos=
   app.querySelectorAll('.ctab').forEach(b=>b.onclick=()=>chapter(+b.dataset.c));
   G('pgnext').onclick=()=>{ if(!last) chapter(ci+1); else if(KES) end(); else if(STUCS) chapSum('full'); else homework(); };
   fchip(); window.scrollTo({top:0,behavior:'smooth'}); }
-const expHead=k=>{ const l=LV[k]; return `<div class="top"><span class="lvl" style="background:${col(l.part)}">${T.expLv} ${k+1}</span><h2>${l.title}</h2></div>`; };
+const expHead=k=>{ const l=LV[k]; return `<div class="top"><span class="lvl" style="background:${col(l.part)}">${ANL?T.dersLv:T.expLv} ${k+1}</span><h2>${l.title}</h2></div>`; };
 const done1=k=>{ const el=G('ex'+k); if(el&&expOk(k)) el.dataset.todo='0'; refresh(); };
 
 /* Keşif deneyi: 🤔 → 💡 BENZETME → 🔬 GERÇEK (+ aynı soru) → ✏️ kolay soru */
@@ -243,10 +255,11 @@ function buildExp(k){ const l=LV[k], a=l.an||{}, el=G('ex'+k), S=SIM[k]||{};
   if(TIMED) tmrSetup(k); }
 /* Sınıf çalışması: deneysiz — aynı soru + kolay soru */
 function buildPrac(k){ const l=LV[k], el=G('ex'+k);
-  el.innerHTML=expHead(k)+`<div class="body"><div id="pq${k}"></div></div>`
+  el.innerHTML=expHead(k)+(ANL&&l.ders?`<div class="body">${dersHTML(k)}</div><div class="sh2" style="margin:4px 16px 0">${T.dersQ}</div>`:'')+`<div class="body"><div id="pq${k}"></div></div>`
    +(l.hq?`<details class="gem2"><summary>${T.hardBox}</summary><div><p class="mi" style="margin:0 0 4px;font-size:13.5px">${T.hardNote}</p><div id="hqb${k}"></div></div></details>`:'');
   if(l.hq) askQ(G('hqb'+k),'H'+k,l.hq,{exam:true,tag:T.hardTag+' · '+STYLE_TAG,c:'#be123c',bonus:true,code:`Exp${k+1}-H`,onDone:refresh});
-  askQ(G('pq'+k),'Q'+k,l.pq,{exam:true,tag:T.easyTag+' · '+STYLE_TAG,c:'#0891b2',code:`Exp${k+1}-Q`,onDone:()=>done1(k)}); }
+  askQ(G('pq'+k),'Q'+k,l.pq,{exam:true,tag:T.easyTag+' · '+STYLE_TAG,c:'#0891b2',code:`Exp${k+1}-Q`,onDone:()=>done1(k)});
+  const S=SIM[k]||{}, d=G('ds'+k); if(ANL&&d&&S.real){ d.innerHTML=S.real.html(); S.real.init(d,{},()=>{}); } }
 
 /* ⏱ 1 dk (yalnızca Keşif kolay sorusu): isteğe bağlı; bitince cevap GÖSTERİLMEZ, soru açık kalır, puan yok */
 const PQT={};

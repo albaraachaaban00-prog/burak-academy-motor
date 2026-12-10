@@ -11,6 +11,9 @@ _cm=re.search(r"curriculum:'([^']*)'",_t); CURR=_cm.group(1) if _cm else 'YKS'; 
 FILES=[('kesif','Teacher.html','Teacher'),('ogr','Student.html','Student')] if EN else [('kesif','Öğretmen.html','Öğretmen'),('ogr','Öğrenci.html','Öğrenci')]
 # 3. dosya (Bölüm özeti) yalnızca CHSUM.main yazılmışsa yapılır (07.12.2026: şimdilik durduruldu)
 if re.search(r'\bconst CHSUM\b',_t) and re.search(r'\n\s*main\s*:',_t): FILES+=([('bolumM','Chapter summary.html','Chapter summary')] if EN else [('bolumM','Bölüm özeti.html','Bölüm özeti')])
+# 📖 Konu anlatımı (10.12.2026): deneylerde 'ders:' varsa tek dosya — doğrudan anlatım + özet + sorular + ödev (öğretmen/öğrenci dosyası yapılmaz)
+ANL=bool(re.search(r'\n\s*ders\s*:',_t))
+if ANL: FILES=[('anl','Lesson.html','Lesson')] if EN else [('anl','Konu anlatımı.html','Konu anlatımı')]
 LEVELS=('EASY','MEDIUM','HARD') if EN else ('KOLAY','ORTA','ZOR')
 
 # ---------- veri kontrolü: cevap / şık / özet / benzetme hataları build'den önce yakalanır ----------
@@ -37,8 +40,9 @@ def check():
             for j,o in enumerate(Q['o']):
                 if len(o.split(' · '))!=len(Q['cols']): err.append(f'{name}: şık {j} sütun sayısı yanlış')
     for i,l in enumerate(d['LV']):
-        e=f'Deney {i+1}'; q(e+' ilk/tekrar soru',l,ex=False)
-        if not l.get('idea') and not l.get('pts'): err.append(e+': idea / pts yok')
+        e=f'Deney {i+1}'
+        if not l.get('ders'): q(e+' ilk/tekrar soru',l,ex=False)
+        if not l.get('idea') and not l.get('pts') and not l.get('ders'): err.append(e+': idea / pts / ders yok')
         for j,P in enumerate(l.get('pts') or []):
             q(f'{e} fikir {j+1}',P,ex=False)
             if not P.get('t'): err.append(f'{e} fikir {j+1}: kısa fikir (t) yok')
@@ -52,10 +56,10 @@ def check():
             if not a.get('link'): err.append(e+': an.link yok')
         q(e+' kolay soru',l.get('pq')); q(e+' 💎 zor soru',l.get('hq'))
     for i,c in enumerate(d['CH']):
-        if not c.get('cards') and not all(d['LV'][k].get('pts') for k in range(c['from'],c['to']+1)): err.append(f'Konu {i+1}: özet kartları (cards) ya da bütün deneylerde fikir soruları (pts) gerekli')
+        if not c.get('cards') and not ANL and not all(d['LV'][k].get('pts') for k in range(c['from'],c['to']+1)): err.append(f'Konu {i+1}: özet kartları (cards) ya da bütün deneylerde fikir soruları (pts) gerekli')
         q(f'Konu {i+1} özet sorusu',c.get('q'))
         x=c.get('explain') or {}
-        if not x.get('p') or len(x.get('w') or [])!=3: err.append(f'Konu {i+1}: explain {{p, w:[3 kelime]}} eksik')
+        if not ANL and not x.get('p') or not ANL and len(x.get('w') or [])!=3: err.append(f'Konu {i+1}: explain {{p, w:[3 kelime]}} eksik')
     for i,c in enumerate(d['SUMM']):
         for j,ln in enumerate(c['lines']):
             if not (0<=ln[2]<len(ln[1])): err.append(f'Özet {i+1}.{j+1}: cevap şık dışında')
@@ -83,7 +87,7 @@ def check():
     st+=[QT(c.get('q')) for c in d['CH']]+[QT(Q) for Q in (((cs or {}).get('qsFull') or [])+((cs or {}).get('qsMain') or (cs or {}).get('qs') or []))]+[QT(Q) for Q in d['HW']]
     st+=[QT(P)+' '+P.get('t','') for l in d['LV'] for P in (l.get('pts') or [])]
     st+=[ln[0]+' '+' '.join(ln[1]) for l in d['LV'] for ln in (l.get('sum') or [])]
-    st+=[QT({'q':l['q'],'o':l['o'],'mis':l.get('mis')})+' '+l.get('idea','') for l in d['LV']]+[QT(l.get('pq')) for l in d['LV']]+[QT(l.get('hq')) for l in d['LV']]
+    st+=[QT({'q':l.get('q',''),'o':l.get('o',[]),'mis':l.get('mis')})+' '+l.get('idea','') for l in d['LV']]+[QT(l.get('pq')) for l in d['LV']]+[QT(l.get('hq')) for l in d['LV']]
     for t in st:
         for w in aw:
             if w[:4] in t.lower(): err.append(f'Benzetme kelimesi soru/özette ("{w}"): '+t[:60])
@@ -133,6 +137,12 @@ css='''@media (max-width:520px) { .node { width:22px; height:22px; font-size:11p
 .anlock { opacity:.35; pointer-events:none; filter:grayscale(.6); }
 .ana-q { background:#fefce8; border-bottom:2px dashed #fde68a; }
 .ana-q button.opt { border-left:6px solid #ca8a04; }
+.ders { font-size:16px; line-height:1.6; color:#14213d; } .ders .dp { margin:8px 0; } .ders .dh { margin:14px 0 6px; color:#0e7490; font-size:18px; }
+.ders .dfx { margin:10px auto; padding:12px 16px; max-width:520px; text-align:center; font-weight:800; font-size:19px; background:#fde7e7; border-radius:12px; }
+.ders .dnote { margin:10px 0; padding:10px 12px; background:#fef9c3; border-left:5px solid #facc15; border-radius:10px; font-size:15px; }
+.ders .dli { margin:6px 0; padding-left:22px; } .ders .dli li { margin:4px 0; }
+.ders .dex { margin:10px 0; padding:10px 12px; background:#ecfeff; border:2px solid #a5f3fc; border-radius:12px; } .ders .dst { margin:4px 0 0 10px; }
+.ders .dsim { margin:10px 0; } .ders .dsim summary { cursor:pointer; font-weight:800; color:#0891b2; }
 .pyql { display:block; margin-top:10px; padding:10px 14px; border-radius:12px; background:#1d4ed8; color:#fff; font-weight:800; text-decoration:none; text-align:center; font-size:14.5px; }
 '''
 h=h.replace('</style></head>',css+'</style></head>')
